@@ -1,0 +1,287 @@
+package io.github.serifdrms.heyclaude.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.serifdrms.heyclaude.R
+import io.github.serifdrms.heyclaude.launch.LaunchMethod
+import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
+import io.github.serifdrms.heyclaude.wakeword.ModelCatalog
+import io.github.serifdrms.heyclaude.wakeword.PersonalStore
+
+internal enum class GuideStep { WELCOME, HEARING, OPENING, PHRASE, LOOK, READY }
+
+/** The first start: permissions, how Claude opens, the user's own voice and the look, one at a time. */
+@Composable
+internal fun Guide(
+    step: GuideStep,
+    onStep: (GuideStep) -> Unit,
+    onTrain: () -> Unit,
+    onSkip: () -> Unit,
+    onDone: () -> Unit,
+) {
+    val context = LocalContext.current
+    val handover = LocalHandover.current
+    val settings = remember { AppSettings(context) }
+    val shizuku by ShizukuBridge.status.collectAsStateWithLifecycle()
+    val loudness = rememberSmoothLoudness()
+    var setup by remember { mutableStateOf(readSetup(context)) }
+    var method by remember { mutableStateOf(settings.launchMethod) }
+    // Read once per visit: training leaves this screen and comes back to it.
+    val trained = remember { PersonalStore(context).list().firstOrNull { it.id == settings.activePhrase }?.phrase }
+    val phrase = trained ?: ModelCatalog.wakeWords.first().phrase
+
+    LifecycleResumeEffect(Unit) {
+        setup = readSetup(context)
+        ShizukuBridge.refresh()
+        onPauseOrDispose { }
+    }
+    val onSetupChanged = { setup = readSetup(context) }
+    SideEffect { handover.bright = step == GuideStep.WELCOME }
+
+    fun move(by: Int) = GuideStep.entries.getOrNull(step.ordinal + by)?.let(onStep) ?: Unit
+    BackHandler(enabled = step != GuideStep.WELCOME) { move(-1) }
+
+    val home = animateFloatAsState(if (step == GuideStep.WELCOME || step == GuideStep.READY) 1f else 0f, tween(700), label = "light")
+    Box(Modifier.fillMaxSize()) {
+        MicrophoneLight(1f, { loudness.value }, { home.value * handover.progress }, { handover.orb?.center })
+        LavaLight({ loudness.value }, { 1f - home.value })
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp, vertical = 8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp)) {
+                Text(
+                    stringResource(R.string.app_name),
+                    style = appNameStyle(),
+                    modifier = Modifier.handover(shown = { if (it.named) 1f else 0f }) { place, bounds -> place.title = bounds },
+                )
+                Spacer(Modifier.weight(1f))
+                if (step != GuideStep.READY) {
+                    TextButton(onClick = onSkip, modifier = Modifier.appear(3)) { Text(stringResource(R.string.guide_skip)) }
+                }
+            }
+            MeterBar(
+                step.ordinal / GuideStep.entries.lastIndex.toFloat(),
+                Modifier
+                    .padding(vertical = 8.dp)
+                    .appear(0),
+            )
+            AnimatedContent(
+                targetState = step,
+                transitionSpec = { slide(forward = targetState >= initialState) },
+                label = "guide",
+                modifier = Modifier.weight(1f),
+            ) { shown ->
+                Column(
+                    // The last page is short, so it sits in the middle.
+                    verticalArrangement = Arrangement.spacedBy(
+                        16.dp, if (shown == GuideStep.READY) Alignment.CenterVertically else Alignment.Top,
+                    ),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 12.dp),
+                ) {
+                    when (shown) {
+                        GuideStep.WELCOME -> Welcome(loudness, onNext = { move(1) })
+                        GuideStep.HEARING -> Step(R.string.guide_hearing, R.string.guide_hearing_text) {
+                            Panel {
+                                SetupSteps(
+                                    listOf(SetupStep.MICROPHONE, SetupStep.NOTIFICATIONS, SetupStep.BATTERY),
+                                    setup, shizuku, onSetupChanged,
+                                )
+                            }
+                        }
+                        GuideStep.OPENING -> Step(R.string.guide_opening, R.string.guide_opening_text) {
+                            Panel {
+                                LaunchMethodChoice(method, stringResource(R.string.launch_voice_desc)) {
+                                    method = it
+                                    settings.launchMethod = it
+                                }
+                                Hairline()
+                                SetupSteps(
+                                    if (method == LaunchMethod.ASSIST_KEY) {
+                                        listOf(SetupStep.CLAUDE, SetupStep.ASSISTANT, SetupStep.SHIZUKU)
+                                    } else {
+                                        listOf(SetupStep.CLAUDE, SetupStep.OVERLAY)
+                                    },
+                                    setup, shizuku, onSetupChanged,
+                                )
+                            }
+                        }
+                        GuideStep.PHRASE -> Step(R.string.guide_phrase, R.string.guide_phrase_text) {
+                            PhraseCard(phrase, trained != null, setup.microphone, onTrain)
+                        }
+                        GuideStep.LOOK -> Step(R.string.guide_look, R.string.guide_look_text) { LookPanel() }
+                        GuideStep.READY -> Ready(phrase, trained != null, method, setup.microphone, loudness, onDone)
+                    }
+                }
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .appear(3),
+            ) {
+                if (step != GuideStep.WELCOME) PillButton(stringResource(R.string.back), { move(-1) })
+                PillButton(
+                    stringResource(
+                        when {
+                            step == GuideStep.WELCOME -> R.string.guide_start
+                            step != GuideStep.READY -> R.string.next
+                            setup.microphone -> R.string.guide_finish
+                            else -> R.string.guide_finish_open
+                        },
+                    ),
+                    { if (step == GuideStep.READY) onDone() else move(1) },
+                    Modifier.weight(1f),
+                    main = true,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Welcome(loudness: State<Float>, onNext: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        Orb(OrbState.LISTENING, loudness, stringResource(R.string.guide_start), onNext)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.appear(1)) {
+            Text(
+                stringResource(R.string.guide_welcome),
+                style = MaterialTheme.typography.headlineLarge,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                stringResource(R.string.guide_welcome_text),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp, bottom = 18.dp),
+            )
+        }
+        PrivacyNote(Modifier.appear(2))
+    }
+}
+
+/** The phrase in use, and the offer to teach it the user's own voice. */
+@Composable
+private fun PhraseCard(phrase: String, trained: Boolean, mayTrain: Boolean, onTrain: () -> Unit) {
+    Panel {
+        Label(
+            phrase,
+            stringResource(if (trained) R.string.phrase_personal_desc else R.string.phrase_bundled_desc),
+            icon = if (trained) R.drawable.ic_check else R.drawable.ic_waves,
+        )
+        PillButton(
+            stringResource(R.string.train_open),
+            onTrain,
+            Modifier.fillMaxWidth(),
+            enabled = mayTrain,
+            icon = R.drawable.ic_mic,
+        )
+        if (!mayTrain) {
+            Text(
+                stringResource(R.string.status_error_permission),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** The end: the light with a check, the phrase to say, and what has been chosen. */
+@Composable
+private fun Ready(
+    phrase: String,
+    trained: Boolean,
+    method: LaunchMethod,
+    microphone: Boolean,
+    loudness: State<Float>,
+    onDone: () -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        Box(Modifier.size(230.dp)) {
+            Orb(
+                if (microphone) OrbState.HEARD else OrbState.OFF,
+                loudness,
+                stringResource(if (microphone) R.string.guide_finish else R.string.guide_finish_open),
+                onDone,
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.appear(1)) {
+            Text(
+                stringResource(R.string.guide_ready),
+                style = MaterialTheme.typography.displaySmall,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                if (microphone) stringResource(R.string.guide_ready_text, phrase) else stringResource(R.string.guide_ready_no_mic),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp),
+            )
+        }
+    }
+    val voice = method == LaunchMethod.ASSIST_KEY
+    Panel(Modifier.appear(3)) {
+        Label(
+            phrase,
+            stringResource(if (trained) R.string.phrase_personal_desc else R.string.phrase_bundled_desc),
+            icon = R.drawable.ic_waves,
+        )
+        Label(
+            stringResource(if (voice) R.string.launch_voice else R.string.launch_text),
+            stringResource(if (voice) R.string.launch_voice_desc else R.string.launch_text_desc),
+            icon = if (voice) R.drawable.ic_mic else R.drawable.ic_chat,
+        )
+        Label(stringResource(R.string.about_privacy), stringResource(R.string.privacy_short), icon = R.drawable.ic_lock)
+    }
+}
+
+/** The heading of a step and, a moment later, the card with what there is to do. */
+@Composable
+private fun Step(@StringRes title: Int, @StringRes text: Int, content: @Composable () -> Unit) {
+    Heading(stringResource(title), stringResource(text), Modifier.appear(1))
+    Box(Modifier.appear(2)) { content() }
+}

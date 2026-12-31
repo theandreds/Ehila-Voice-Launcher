@@ -1,5 +1,7 @@
 # How Hey Claude was built
 
+> Sections 1 to 8 tell the story of the original by serifdrms. [Section 9](#9-the-modified-version) covers what this version does differently.
+
 The goal was simple: say "Hey Claude" and talk to Claude, the way "Hey Google" works with Gemini. Getting there took a few detours. This page records them, because most of what's interesting about the project is in the problems.
 
 ## 1. Picking a wake word engine
@@ -89,3 +91,13 @@ On a real voice it works well with the threshold lowered to 20%. A retrain with 
 - **No accessibility service** and no screen reading.
 - **No audio storage.** Audio is processed in 80 ms chunks in memory and dropped.
 - **No analytics or crash reporting.**
+
+## 9. The modified version
+
+- **Listening with the screen off.** The service keeps the microphone open and holds a partial wake lock, because the processor would otherwise doze off in the middle of a word. A `SoundGate` in front of the neural networks lets them rest while the room is quiet; it hands over the last second when sound starts, so the beginning of the phrase isn't lost.
+- **Heard while locked.** Opening Claude over the lock screen started a session that was gone after unlocking. So the app asks Shizuku for Android's unlock prompt, waits up to 20 seconds and opens Claude only then. It never unlocks anything itself.
+- **After a reboot.** Android blocks a microphone service from starting in the background, but `adb` may start it. Once Shizuku is up, its helper does. Without Shizuku a notification brings the app to the front for a moment.
+- **Trained phrases.** The bundled model scores non-English voices low. Instead of training a network on the phone, the app keeps the embeddings of five recordings and compares live speech to them with dynamic time warping. A stretch of ordinary speech centres the embeddings and places the threshold.
+- **Several phrases at once.** The features are computed once per chunk and shared, so each further voice command costs only one more comparison.
+- **"You are already on your way home."** Asking Google Maps for a route while it navigates makes it ask whether to leave the current one. The helper therefore reports whether Maps has a foreground service running, and if so the app only brings Maps back to the front.
+- **Opening fast.** The models load on a background thread. Only the home page is built at first; the other two follow once the opening is over. The lava lamp stands still while it can't be seen.

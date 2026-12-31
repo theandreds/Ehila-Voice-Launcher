@@ -1,3 +1,4 @@
+// Modified by andreds; see CHANGELOG.md.
 package io.github.serifdrms.heyclaude.wakeword
 
 /**
@@ -6,6 +7,10 @@ package io.github.serifdrms.heyclaude.wakeword
 class WakeWord(
     val id: String,
     val inputFrames: Int,
+    /** Chunks in a row needed for a hit; null uses the detector's own setting. */
+    val patience: Int? = null,
+    /** A limit of its own, for a command that doesn't follow the sensitivity setting. */
+    val threshold: Float? = null,
     private val classify: (Array<FloatArray>) -> Float,
 ) {
     fun score(features: Array<FloatArray>): Float = classify(features)
@@ -26,7 +31,7 @@ class WakeWordDetector(
 ) {
     private val streaks = IntArray(wakeWords.size)
 
-    /** Highest score of the last processed chunk, for the level meter in the UI. */
+    /** Highest score of the last processed chunk, for trying the phrase. Commands don't count. */
     var lastScore: Float = 0f
         private set
 
@@ -49,10 +54,10 @@ class WakeWordDetector(
         for ((index, wakeWord) in wakeWords.withIndex()) {
             val window = extractor.latest(wakeWord.inputFrames) ?: continue
             val score = wakeWord.score(window)
-            if (score > top) top = score
+            if (wakeWord.threshold == null && score > top) top = score
 
-            streaks[index] = if (score >= threshold) streaks[index] + 1 else 0
-            if (streaks[index] >= patience && (best == null || score > best.score)) {
+            streaks[index] = if (score >= (wakeWord.threshold ?: threshold)) streaks[index] + 1 else 0
+            if (streaks[index] >= (wakeWord.patience ?: patience) && (best == null || score > best.score)) {
                 best = Detection(wakeWord.id, score)
             }
         }

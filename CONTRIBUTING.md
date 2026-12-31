@@ -1,0 +1,75 @@
+# Contributing
+
+Thanks for taking a look. Bug reports, translations, tests on other phones and code are all welcome.
+
+## Getting started
+
+1. Open the project in Android Studio and run the `app` configuration on a real phone. The emulator can't open Claude's voice mode.
+2. Run the unit tests with `./gradlew testDebugUnitTest`.
+3. Shizuku is only needed for voice mode and for resuming after a reboot. Everything else works without it.
+
+## Rules the project keeps to
+
+- **No internet permission.** Nothing may need one, not even an optional feature.
+- **No audio on disk and none in the log.** The same goes for the home address.
+- **The Shizuku helper only does fixed things.** Its methods never take a command, a path or any text.
+- **The app never unlocks the phone** and never weakens the lock screen. It may show Android's own prompt.
+- **Nothing slow on the main thread.** Loading models, Shizuku calls and opening other apps run in the background.
+
+## Map of the code
+
+Everything is under `app/src/main/java/io/github/serifdrms/heyclaude/`.
+
+| Package | What it does | Start reading at |
+|---|---|---|
+| `audio` | Microphone, loudness, and the gate that skips quiet moments | `MicCapture` |
+| `wakeword` | Recognition: feature extraction, the bundled model, trained phrases | `WakeWordEngine` |
+| `service` | Listening in the background, edge light, notifications, tile, resuming after a reboot | `ListenerService` |
+| `launch` | What happens once a phrase is heard: Claude and the voice commands | `ClaudeLauncher`, `VoiceCommand` |
+| `shizuku` | The helper process with `adb` rights, and the connection to it | `ShizukuBridge` |
+| `settings` | Saved choices and the backup file | `AppSettings` |
+| `ui` | The screens, in Jetpack Compose | `App` |
+
+What happens when somebody speaks:
+
+```mermaid
+flowchart LR
+    MicCapture -->|80 ms| SoundGate -->|if not quiet| WakeWordDetector -->|match| ListenerService
+    ListenerService --> ClaudeLauncher --> ShizukuBridge
+    ListenerService --> VoiceCommands
+    ListenerService -->|status, loudness| ListenerState --> ui
+```
+
+The service and the screens don't know each other. They meet in `ListenerState`, which holds what is going on, and in `AppSettings`, which holds what the user wants.
+
+### Inside `ui`
+
+| Files | Contents |
+|---|---|
+| `App`, `MainPages` | Which screen is shown; the three pages and what they share |
+| `HomePage`, `VoicePage`, `SettingsPage` | One page each. Larger parts have their own `…Panel` or `…Card` file |
+| `Guide`, `Tour`, `TrainScreen`, `Intro` | First start, quick tour, voice training, opening animation |
+| `Components`, `Controls`, `Section`, `Motion`, `Entrance` | Building blocks. Look here before writing a new button, slider or animation |
+| `Hero`, `Ambient` | The microphone's light and the lava lamp behind the other pages |
+| `Options`, `OptionSearch`, `SettingsSearch` | The list of searchable options, the matching, and the search bar |
+| `theme/Look`, `theme/Theme` | The chosen theme and its colours; light and dark schemes, typography |
+
+## Recipes
+
+**A setting.** Add a key and a property to `AppSettings`, and list the key under `PORTABLE` if it should go into a backup. Show it in `SettingsPage`, usually as a `ToggleRow`. Add it to `Option` so the search finds it, and mark its row with `Modifier.findable(...)`.
+
+**A voice command.** Add it to `VoiceCommand` and say what it does in `VoiceCommands.launch`. Describe it in `VoiceCommand.texts` (`ui/Commands.kt`) and add an `Option`. The compiler points out what is missing. If it opens another app, list that app under `<queries>` in the manifest.
+
+**Another bundled model.** Copy the `.onnx` file into `assets/models` and add it to `ModelCatalog` with its SHA-256 hash.
+
+**A language.** Copy `values/strings.xml` into `values-xx/` and translate the texts, but leave out any text marked `translatable="false"`. Add the language to `res/xml/locales_config.xml` and to `ui/LanguagePanel.kt`.
+
+**A change to the Shizuku helper.** Raise `versionCode` in `app/build.gradle.kts` whenever `IAssistKeyService.aidl` changes. Otherwise an old helper that is still running gets the new calls.
+
+## Style
+
+- Texts always go into `strings.xml`, in every language and under the same heading. A text that exists only in a translation stops the build.
+- Comments say *why*, not *what*. One line above a function is usually enough.
+- Animated values are read while drawing (`graphicsLayer`, `drawBehind`, `Canvas`), not while composing, so that an animation doesn't rebuild the page on every frame.
+- Classes that don't need Android, such as `HomePlace` or `PersonalModel`, stay free of it, so that they can be tested without a phone.
+- `.editorconfig` holds the formatting; Android Studio picks it up by itself.

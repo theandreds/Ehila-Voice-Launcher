@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by andreds; see CHANGELOG.md. -->
 <resources>
+
+    <!-- Buttons used in several places. -->
+    <string name="action_stop">Durdur</string>
+    <string name="grant">İzin ver</string>
+    <string name="open_settings">Ayarlar</string>
+    <string name="open_store">Play Store</string>
+
+    <!-- Notifications and the Quick Settings tile. -->
     <string name="notification_channel">Dinleme</string>
     <string name="notification_title">Tetikleme kelimesi dinleniyor</string>
-    <string name="notification_text">Ses telefondan çıkmaz. Ekran kilitliyken duraklar.</string>
+    <string name="notification_text">Ses bu telefonda kalır.</string>
 
-    <string name="action_start">Dinlemeyi başlat</string>
-    <string name="action_stop">Durdur</string>
-    <string name="start_needs_mic">Önce mikrofon izni ver.</string>
-
-    <string name="status_title">Durum</string>
+    <!-- Home page: what the app is doing. -->
     <string name="status_stopped">Kapalı</string>
     <string name="status_listening">Dinliyor</string>
     <string name="status_paused_locked">Duraklatıldı — ekran kilitli</string>
@@ -17,12 +22,9 @@
     <string name="status_error_models">Tetikleme modelleri yüklenemedi.</string>
     <string name="status_error_mic">Mikrofon açılamadı.</string>
     <string name="status_error_permission">Mikrofon izni yok.</string>
-    <string name="level_label">Skor: %%%1$d (tetikleme %%%2$d)</string>
 
+    <!-- What the app needs. -->
     <string name="setup_title">Kurulum</string>
-    <string name="grant">İzin ver</string>
-    <string name="open_settings">Ayarlar</string>
-    <string name="open_store">Play Store</string>
     <string name="setup_mic">Mikrofon</string>
     <string name="setup_mic_desc">Tetikleme kelimesini duymak için gerekli.</string>
     <string name="setup_notifications">Bildirimler</string>
@@ -42,9 +44,7 @@
     <string name="shizuku_open">Aç</string>
     <string name="shizuku_grant_in_app">Shizuku uygulamasındaki listede Hey Claude\'a izin ver.</string>
 
-    <string name="wake_words_title">Tetikleme kelimeleri</string>
-
-    <string name="launch_title">Claude nasıl açılsın</string>
+    <!-- Settings: opening Claude. -->
     <string name="launch_voice">Sesli mod, yan tuş gibi (önerilen)</string>
     <string name="launch_voice_needs_shizuku">Shizuku gerekli. Hazır olana kadar yazılı sohbet açılır.</string>
     <string name="launch_text">Yazılı sohbet (Shizuku gerekmez)</string>
@@ -52,12 +52,13 @@
     <string name="launch_test_delayed">5 sn sonra dene</string>
     <string name="launch_test_delayed_toast">Ana ekrana dön. Claude 5 saniye sonra açılacak.</string>
 
-    <string name="tuning_title">Ayarlar</string>
-    <string name="threshold_label">Tetikleme eşiği: %%%1$d</string>
-    <string name="threshold_desc">Düşük değer daha kolay tetiklenir ama başka konuşmalara da tepki verebilir. Yüksek değer daha seçicidir.</string>
+    <!-- Settings: while listening. -->
+    <string name="locked_title">Ekran kapalıyken dinle</string>
+    <string name="locked_desc">Telefon kilitliyken de dinler. Daha fazla pil kullanır.</string>
     <string name="cooldown_label">Claude açılınca bekleme: %1$d sn</string>
     <string name="cooldown_desc">Dinleme en az bu kadar kapalı kalır. Ayrıca mikrofonu başka bir uygulama kullanırken hiç açılmaz.</string>
 
+    <!-- Settings: about. -->
     <string name="footer_privacy">Bu uygulamanın internet izni yoktur. Ses telefonda 80 ms\'lik parçalar halinde işlenir ve hiçbir yere kaydedilmez.</string>
     <string name="footer_unofficial">Resmi olmayan bir projedir. Anthropic ile bağlantısı yoktur.</string>
 </resources>

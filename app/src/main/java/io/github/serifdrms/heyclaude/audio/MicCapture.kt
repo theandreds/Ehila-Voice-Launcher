@@ -1,9 +1,8 @@
+// Modified by andreds; see CHANGELOG.md.
 package io.github.serifdrms.heyclaude.audio
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
@@ -11,6 +10,7 @@ import android.media.AudioRecordingConfiguration
 import android.media.MediaRecorder
 import android.os.Build
 import android.util.Log
+import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.wakeword.FeatureExtractor
 import java.util.concurrent.Executors
 
@@ -50,7 +50,7 @@ class MicCapture(
     @Synchronized
     fun start() {
         if (running) return
-        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (!context.mayRecord) {
             onError(SecurityException("RECORD_AUDIO not granted"))
             return
         }

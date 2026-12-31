@@ -1,0 +1,286 @@
+package io.github.serifdrms.heyclaude.ui
+
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import io.github.serifdrms.heyclaude.R
+import io.github.serifdrms.heyclaude.launch.ClaudeLauncher
+import io.github.serifdrms.heyclaude.launch.LaunchMethod
+import io.github.serifdrms.heyclaude.launch.LaunchResult
+import io.github.serifdrms.heyclaude.launch.VoiceCommand
+import io.github.serifdrms.heyclaude.open
+import io.github.serifdrms.heyclaude.service.EdgeGlow
+import io.github.serifdrms.heyclaude.service.ListenerService
+import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.GlowMode
+import io.github.serifdrms.heyclaude.shizuku.ShizukuStatus
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+internal fun SettingsPage(
+    settings: AppSettings,
+    method: LaunchMethod,
+    shizuku: ShizukuStatus,
+    onRestored: (message: Int) -> Unit,
+    onFind: (Option) -> Unit,
+    onGuide: () -> Unit,
+    onTour: () -> Unit,
+    commands: CommandStates,
+    onTrainCommand: (VoiceCommand) -> Unit,
+    onMethod: (LaunchMethod) -> Unit,
+) {
+    PageTitle(stringResource(R.string.tab_settings))
+    SettingsSearch(onFind)
+    SettingsGroup(R.string.category_listening) {
+        SettingsSection(Section.OPENING, Standing.FIRST) {
+            Box(Modifier.findable(Option.OPENING)) { OpeningPanel(method, shizuku, onMethod) }
+        }
+        SettingsSection(Section.COMMANDS) {
+            VoiceCommand.entries.forEach { command ->
+                Box(Modifier.findable(command.texts.option)) {
+                    CommandPanel(commands, command) { onTrainCommand(command) }
+                }
+            }
+        }
+        SettingsSection(Section.BEHAVIOUR, Standing.LAST) { BehaviourPanel(settings) }
+    }
+    SettingsGroup(R.string.category_look) {
+        SettingsSection(Section.LOOK, Standing.FIRST) { LookPanel() }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            SettingsSection(Section.LANGUAGE, summary = currentLanguage()) {
+                Box(Modifier.findable(Option.LANGUAGE)) { LanguagePanel() }
+            }
+        }
+        SettingsSection(Section.SHADE, Standing.LAST) { ShadePanel(settings) }
+    }
+    SettingsGroup(R.string.category_more) {
+        SettingsSection(Section.BACKUP, Standing.FIRST) {
+            Box(Modifier.findable(Option.BACKUP)) {
+                BackupPanel(onRestored = { onRestored(R.string.backup_restored) })
+            }
+            Box(Modifier.findable(Option.RESET)) {
+                ResetPanel(onReset = { onRestored(R.string.reset_done) })
+            }
+        }
+        SettingsSection(Section.HELP) {
+            Box(Modifier.findable(Option.HELP)) { HelpPanel(onGuide, onTour) }
+        }
+        if (Support.available) {
+            SettingsSection(Section.SUPPORT) {
+                Box(Modifier.findable(Option.SUPPORT)) { SupportPanel() }
+            }
+        }
+        SettingsSection(Section.ABOUT, Standing.LAST) {
+            Box(Modifier.findable(Option.ABOUT)) { AboutPanel() }
+        }
+    }
+}
+
+@Composable
+private fun HelpPanel(onGuide: () -> Unit, onTour: () -> Unit) {
+    Panel {
+        ActionRow(
+            R.drawable.ic_list, stringResource(R.string.help_guide), stringResource(R.string.help_guide_desc),
+            onClick = onGuide,
+        )
+        ActionRow(
+            R.drawable.ic_compass, stringResource(R.string.help_tour), stringResource(R.string.help_tour_desc),
+            onClick = onTour,
+        )
+    }
+}
+
+/** Voice mode or text chat. */
+@Composable
+internal fun LaunchMethodChoice(method: LaunchMethod, voiceDescription: String, onChoose: (LaunchMethod) -> Unit) {
+    ChoiceRow(
+        title = stringResource(R.string.launch_voice),
+        description = voiceDescription,
+        selected = method == LaunchMethod.ASSIST_KEY,
+        onClick = { onChoose(LaunchMethod.ASSIST_KEY) },
+        icon = R.drawable.ic_mic,
+    )
+    ChoiceRow(
+        title = stringResource(R.string.launch_text),
+        description = stringResource(R.string.launch_text_desc),
+        selected = method == LaunchMethod.ASSIST_INTENT,
+        onClick = { onChoose(LaunchMethod.ASSIST_INTENT) },
+        icon = R.drawable.ic_chat,
+    )
+}
+
+@Composable
+private fun OpeningPanel(method: LaunchMethod, shizuku: ShizukuStatus, onChoose: (LaunchMethod) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var tested by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<LaunchResult?>(null) }
+
+    fun test(delayMs: Long) {
+        val app = context.applicationContext
+        if (delayMs > 0) Toast.makeText(app, R.string.launch_test_delayed_toast, Toast.LENGTH_LONG).show()
+        scope.launch {
+            delay(delayMs)
+            tested = true
+            result = null
+            result = withContext(Dispatchers.IO) { ClaudeLauncher.launch(app, method) }
+        }
+    }
+
+    Panel {
+        LaunchMethodChoice(
+            method,
+            stringResource(
+                if (shizuku == ShizukuStatus.READY) R.string.launch_voice_desc else R.string.launch_voice_needs_shizuku,
+            ),
+            onChoose,
+        )
+        Hairline()
+        Box(Modifier.findable(Option.OPENING_TEST)) {
+            Label(stringResource(R.string.launch_test_title), stringResource(R.string.launch_test_desc), icon = R.drawable.ic_flask)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton(stringResource(R.string.launch_test_now), { test(0) })
+            PillButton(stringResource(R.string.launch_test_delayed), { test(5_000) })
+        }
+        if (tested) {
+            Text(
+                resultText(result),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BehaviourPanel(settings: AppSettings) {
+    val context = LocalContext.current
+    var locked by remember { mutableStateOf(settings.listenWhenLocked) }
+    var vibrate by remember { mutableStateOf(settings.vibrate) }
+    var autoStart by remember { mutableStateOf(settings.autoStart) }
+    var cooldown by remember { mutableIntStateOf(settings.cooldownSeconds) }
+
+    Panel {
+        Box(Modifier.findable(Option.LOCKED)) {
+            ToggleRow(stringResource(R.string.locked_title), stringResource(R.string.locked_desc), locked, R.drawable.ic_lock) {
+                locked = it
+                settings.listenWhenLocked = it
+                ListenerService.recheck(context)
+            }
+        }
+        Box(Modifier.findable(Option.AUTO_START)) {
+            ToggleRow(
+                stringResource(R.string.auto_start_title), stringResource(R.string.auto_start_desc),
+                autoStart, R.drawable.ic_power,
+            ) {
+                autoStart = it
+                settings.autoStart = it
+            }
+        }
+        Box(Modifier.findable(Option.VIBRATE)) {
+            ToggleRow(stringResource(R.string.vibrate_title), stringResource(R.string.vibrate_desc), vibrate, R.drawable.ic_vibration) {
+                vibrate = it
+                settings.vibrate = it
+            }
+        }
+        Box(Modifier.findable(Option.GLOW)) { GlowChoice(settings) }
+        Hairline()
+        Box(Modifier.findable(Option.COOLDOWN)) {
+            Label(stringResource(R.string.cooldown_label, cooldown), stringResource(R.string.cooldown_desc), icon = R.drawable.ic_timer)
+        }
+        CooldownSlider(cooldown, onChange = { cooldown = it }, onFinished = { settings.cooldownSeconds = cooldown })
+    }
+}
+
+/** Off, for a moment, or as long as Claude listens. Each choice shows itself on the real screen. */
+@Composable
+private fun GlowChoice(settings: AppSettings) {
+    val context = LocalContext.current
+    var mode by remember { mutableStateOf(settings.glowMode) }
+    var allowed by remember { mutableStateOf(EdgeGlow.isAllowed(context)) }
+    LifecycleResumeEffect(Unit) {
+        allowed = EdgeGlow.isAllowed(context)
+        onPauseOrDispose { }
+    }
+
+    fun choose(value: GlowMode) {
+        mode = value
+        settings.glowMode = value
+        if (value != GlowMode.OFF) EdgeGlow.preview(context)
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        ToggleRow(
+            stringResource(R.string.glow_title), stringResource(R.string.glow_desc), mode != GlowMode.OFF, R.drawable.ic_glow,
+        ) { choose(if (it) GlowMode.LISTENING else GlowMode.OFF) }
+        AnimatedVisibility(mode != GlowMode.OFF) {
+            if (allowed) {
+                Segmented(
+                    options = listOf(stringResource(R.string.glow_heard), stringResource(R.string.glow_listening)),
+                    selected = if (mode == GlowMode.LISTENING) 1 else 0,
+                    onSelect = { choose(if (it == 1) GlowMode.LISTENING else GlowMode.HEARD) },
+                )
+            } else {
+                SetupRow(
+                    R.drawable.ic_layers, R.string.setup_overlay, stringResource(R.string.glow_overlay_desc),
+                    done = false, action = R.string.open_settings,
+                ) { context.open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CooldownSlider(seconds: Int, onChange: (Int) -> Unit, onFinished: () -> Unit) {
+    val stops = AppSettings.COOLDOWN_STOPS
+    Column {
+        StopSlider(
+            count = stops.size,
+            index = stops.indexOf(seconds).coerceAtLeast(0),
+            onChange = { onChange(stops[it]) },
+            onFinished = onFinished,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
+        // The stops in between are dots without a number.
+        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            stops.filterIndexed { index, _ -> index % 2 == 0 }.forEach { stop ->
+                Text(
+                    stop.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (stop == seconds) FontWeight.SemiBold else FontWeight.Normal,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.width(28.dp),
+                )
+            }
+        }
+    }
+}

@@ -1,3 +1,4 @@
+// Modified by andreds; see CHANGELOG.md.
 package io.github.serifdrms.heyclaude.wakeword
 
 import ai.onnxruntime.OrtEnvironment
@@ -24,33 +25,30 @@ class WakeWordEngine private constructor(
     companion object {
         private const val TAG = "WakeWordEngine"
 
-        fun load(context: Context, threshold: Float): WakeWordEngine {
+        /** The bundled model scores non-English voices low. */
+        private const val BUNDLED_BOOST = 1.2f
+
+        // Fixed, from simulated speech: higher misses it too often, lower also hears similar sentences.
+        private const val COMMAND_THRESHOLD = 0.6f
+
+        /**
+         * [activeId] picks a trained phrase; anything unknown falls back to the bundled model.
+         * [commands] are the trained voice commands in use, by id.
+         */
+        fun load(context: Context, threshold: Float, activeId: String, commands: Map<String, PersonalModel> = emptyMap()): WakeWordEngine {
             val env = OrtEnvironment.getEnvironment()
             val loaded = mutableListOf<OnnxModel>()
             try {
-                val mel = OnnxModel(env, readVerified(context, ModelCatalog.melSpectrogram)).also(loaded::add)
-                val emb = OnnxModel(env, readVerified(context, ModelCatalog.embedding)).also(loaded::add)
-
-                val extractor = FeatureExtractor(
-                    melSpectrogram = { samples ->
-                        val out = mel.run(samples, longArrayOf(1, samples.size.toLong()))
-                        Array(out.size / FeatureExtractor.MEL_BINS) { frame ->
-                            out.copyOfRange(frame * FeatureExtractor.MEL_BINS, (frame + 1) * FeatureExtractor.MEL_BINS)
-                        }
-                    },
-                    embedding = { window ->
-                        val flat = FloatArray(FeatureExtractor.MEL_WINDOW * FeatureExtractor.MEL_BINS)
-                        window.forEachIndexed { i, row -> row.copyInto(flat, i * FeatureExtractor.MEL_BINS) }
-                        emb.run(
-                            flat,
-                            longArrayOf(1, FeatureExtractor.MEL_WINDOW.toLong(), FeatureExtractor.MEL_BINS.toLong(), 1),
-                        )
-                    },
-                )
+                val extractor = buildExtractor(context, env, loaded)
 
                 val wakeWords = mutableListOf<WakeWord>()
                 val phrases = mutableListOf<String>()
+                PersonalStore(context).load(activeId)?.let { personal ->
+                    wakeWords += WakeWord(activeId, personal.inputFrames, patience = 1, classify = personal::score)
+                    phrases += personal.phrase
+                }
                 for (spec in ModelCatalog.wakeWords) {
+                    if (wakeWords.isNotEmpty()) break
                     val bytes = try {
                         readVerified(context, spec.asset)
                     } catch (e: FileNotFoundException) {
@@ -63,10 +61,17 @@ class WakeWordEngine private constructor(
                         val flat = FloatArray(frames * FeatureExtractor.EMBEDDING_SIZE)
                         features.forEachIndexed { i, row -> row.copyInto(flat, i * FeatureExtractor.EMBEDDING_SIZE) }
                         model.run(flat, longArrayOf(1, frames.toLong(), FeatureExtractor.EMBEDDING_SIZE.toLong()))[0]
+                            .times(BUNDLED_BOOST).coerceAtMost(1f)
                     }
                     phrases += spec.phrase
                 }
                 if (wakeWords.isEmpty()) throw FileNotFoundException("No wake word model is bundled")
+
+                for ((id, command) in commands) {
+                    wakeWords += WakeWord(
+                        id, command.inputFrames, patience = 1, threshold = COMMAND_THRESHOLD, classify = command::score,
+                    )
+                }
 
                 val detector = WakeWordDetector(extractor, wakeWords, threshold)
                 return WakeWordEngine(detector, phrases, loaded)
@@ -74,6 +79,42 @@ class WakeWordEngine private constructor(
                 loaded.forEach { it.close() }
                 throw e
             }
+        }
+
+        /** Runs [block] with the feature models only, for voice training. */
+        fun <T> withExtractor(context: Context, block: (FeatureExtractor) -> T): T {
+            val loaded = mutableListOf<OnnxModel>()
+            try {
+                return block(buildExtractor(context, OrtEnvironment.getEnvironment(), loaded))
+            } finally {
+                loaded.forEach { it.close() }
+            }
+        }
+
+        private fun buildExtractor(
+            context: Context,
+            env: OrtEnvironment,
+            loaded: MutableList<OnnxModel>,
+        ): FeatureExtractor {
+            val mel = OnnxModel(env, readVerified(context, ModelCatalog.melSpectrogram)).also(loaded::add)
+            val emb = OnnxModel(env, readVerified(context, ModelCatalog.embedding)).also(loaded::add)
+
+            return FeatureExtractor(
+                melSpectrogram = { samples ->
+                    val out = mel.run(samples, longArrayOf(1, samples.size.toLong()))
+                    Array(out.size / FeatureExtractor.MEL_BINS) { frame ->
+                        out.copyOfRange(frame * FeatureExtractor.MEL_BINS, (frame + 1) * FeatureExtractor.MEL_BINS)
+                    }
+                },
+                embedding = { window ->
+                    val flat = FloatArray(FeatureExtractor.MEL_WINDOW * FeatureExtractor.MEL_BINS)
+                    window.forEachIndexed { i, row -> row.copyInto(flat, i * FeatureExtractor.MEL_BINS) }
+                    emb.run(
+                        flat,
+                        longArrayOf(1, FeatureExtractor.MEL_WINDOW.toLong(), FeatureExtractor.MEL_BINS.toLong(), 1),
+                    )
+                },
+            )
         }
 
         private fun readVerified(context: Context, asset: ModelAsset): ByteArray {

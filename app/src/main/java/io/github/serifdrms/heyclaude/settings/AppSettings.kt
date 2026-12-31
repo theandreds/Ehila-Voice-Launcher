@@ -1,18 +1,78 @@
+// Modified by andreds; see CHANGELOG.md.
 package io.github.serifdrms.heyclaude.settings
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import io.github.serifdrms.heyclaude.launch.LaunchMethod
-import io.github.serifdrms.heyclaude.wakeword.WakeWordDetector
+import io.github.serifdrms.heyclaude.launch.VoiceCommand
+import io.github.serifdrms.heyclaude.wakeword.ModelCatalog
+import io.github.serifdrms.heyclaude.wakeword.PersonalStore
+import kotlin.math.abs
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+import org.json.JSONObject
 
+/** When the edge of the screen lights up. */
+enum class GlowMode {
+    OFF,
+
+    /** For a moment, when the phrase is recognised. */
+    HEARD,
+
+    /** From then on until Claude stops listening. */
+    LISTENING,
+}
+
+/**
+ * Everything the user can choose. Cheap to create, so make one wherever it is needed; all of them
+ * share the same values. To add a setting, add a key and a property, and list the key under
+ * PORTABLE if it should go into a backup.
+ */
 class AppSettings(context: Context) {
 
     private val prefs = context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    var threshold: Float
-        get() = prefs.getFloat(KEY_THRESHOLD, WakeWordDetector.DEFAULT_THRESHOLD)
-        set(value) = prefs.edit { putFloat(KEY_THRESHOLD, value.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)) }
+    /** Bring listening back after a reboot. */
+    var autoStart by flag(KEY_AUTO_START, true)
+
+    /** True from when the user starts listening until they stop it themselves. */
+    var listeningWanted by flag(KEY_WANTED, false)
+
+    /** The first-start guide has been completed or skipped. */
+    var guideSeen by flag(KEY_GUIDE_SEEN, false)
+
+    /** Keep the permanent notification visible while listening. */
+    var showNotification by flag(KEY_NOTIFICATION, false)
+
+    /** Vibrate when the phrase is recognised. */
+    var vibrate by flag(KEY_VIBRATE, true)
+
+    /** Light around the edge of the screen. */
+    var glowMode: GlowMode
+        get() = prefs.getString(KEY_GLOW, null)?.let { name -> GlowMode.entries.firstOrNull { it.name == name } }
+            ?: GlowMode.LISTENING
+        set(value) = prefs.edit { putString(KEY_GLOW, value.name) }
+
+    /** Keep listening while the screen is off or locked. Uses more battery. */
+    var listenWhenLocked by flag(KEY_LISTEN_LOCKED, true)
+
+    /** Name of the light/dark choice; see ThemeMode. */
+    var themeMode by text(KEY_THEME_MODE)
+
+    /** The two custom colours as six numbers: hue, saturation and lightness of each. */
+    var customColors by text(KEY_CUSTOM_COLORS)
+
+    /** Name of the colour theme; see ThemePreset. */
+    var themeName: String?
+        // Before there were themes, there was only a switch for the phone's colours.
+        get() = prefs.getString(KEY_THEME, null) ?: if (prefs.getBoolean(KEY_PHONE_COLORS, false)) "PHONE" else null
+        set(value) = prefs.edit { putString(KEY_THEME, value) }
+
+    /** Id of the phrase to listen for: a bundled one or one the user trained. */
+    var activePhrase: String
+        get() = prefs.getString(KEY_PHRASE, null) ?: ModelCatalog.wakeWords.first().id
+        set(value) = prefs.edit { putString(KEY_PHRASE, value) }
 
     var launchMethod: LaunchMethod
         get() = prefs.getString(KEY_LAUNCH_METHOD, null)
@@ -22,8 +82,23 @@ class AppSettings(context: Context) {
 
     /** How long to stay quiet after a detection, so Claude gets the microphone to itself. */
     var cooldownSeconds: Int
-        get() = prefs.getInt(KEY_COOLDOWN, DEFAULT_COOLDOWN)
-        set(value) = prefs.edit { putInt(KEY_COOLDOWN, value.coerceIn(MIN_COOLDOWN, MAX_COOLDOWN)) }
+        get() {
+            // Older versions allowed any value up to 60, so move to the nearest stop.
+            val saved = prefs.getInt(KEY_COOLDOWN, DEFAULT_COOLDOWN)
+            return COOLDOWN_STOPS.minBy { abs(it - saved) }
+        }
+        set(value) = prefs.edit { putInt(KEY_COOLDOWN, value) }
+
+    // The bundled model and trained phrases score on different scales.
+    private val isPersonal: Boolean get() = PersonalStore.isPersonal(activePhrase)
+    private val thresholdKey: String get() = if (isPersonal) KEY_THRESHOLD_PERSONAL else KEY_THRESHOLD_BUNDLED
+
+    var threshold: Float
+        get() = prefs.getFloat(thresholdKey, if (isPersonal) PERSONAL_THRESHOLD else BUNDLED_THRESHOLD)
+        set(value) = prefs.edit { putFloat(thresholdKey, value.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)) }
+
+    /** Levels the sensitivity slider stops at for the active phrase, from strictest to most sensitive. */
+    val sensitivityStops: List<Float> get() = if (isPersonal) PERSONAL_STOPS else BUNDLED_STOPS
 
     private var thresholdListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
@@ -32,20 +107,131 @@ class AppSettings(context: Context) {
         thresholdListener?.let(prefs::unregisterOnSharedPreferenceChangeListener)
         thresholdListener = block?.let { callback ->
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == KEY_THRESHOLD) callback(threshold)
+                if (key == KEY_THRESHOLD_BUNDLED || key == KEY_THRESHOLD_PERSONAL) callback(threshold)
             }.also(prefs::registerOnSharedPreferenceChangeListener)
         }
     }
 
+    // Voice commands
+
+    /** Whether to listen for a voice command. */
+    fun isOn(command: VoiceCommand): Boolean = prefs.getBoolean(switchKey(command), false)
+
+    fun setOn(command: VoiceCommand, value: Boolean) = prefs.edit { putBoolean(switchKey(command), value) }
+
+    /** Which of its variants a command uses, as a position in the choices shown in the settings. */
+    fun commandMode(command: VoiceCommand): Int = prefs.getInt(modeKey(command), 0)
+
+    fun setCommandMode(command: VoiceCommand, value: Int) = prefs.edit {
+        putInt(modeKey(command), value)
+        if (command == VoiceCommand.HOME) remove(KEY_HOME_STARTED)
+    }
+
+    /** Where home is. Never leaves the phone with a backup, so it is not in [PORTABLE]. */
+    var homeAddress: String
+        get() = prefs.getString(KEY_HOME_ADDRESS, null).orEmpty()
+        set(value) = prefs.edit {
+            putString(KEY_HOME_ADDRESS, value)
+            remove(KEY_HOME_STARTED)
+        }
+
+    /** When the way home was last started, or 0 if it leads somewhere else by now. */
+    var homeStarted: Long
+        get() = prefs.getLong(KEY_HOME_STARTED, 0L)
+        set(value) = prefs.edit { putLong(KEY_HOME_STARTED, value) }
+
+    private fun switchKey(command: VoiceCommand) = command.id + "_command"
+    private fun modeKey(command: VoiceCommand) = command.id + "_mode"
+
+    // Backup and reset
+
+    /** Everything worth taking to another phone. */
+    fun toJson(): JSONObject = JSONObject().also { json ->
+        val all = prefs.all
+        for (key in PORTABLE) all[key]?.let { json.put(key, if (it is Float) it.toDouble() else it) }
+    }
+
+    /** Takes over known settings of the right type; anything else in [json] is ignored. */
+    fun fromJson(json: JSONObject) = prefs.edit {
+        for (key in PORTABLE) {
+            val value = json.opt(key)
+            when (key) {
+                in PORTABLE_FLAGS -> if (value is Boolean) putBoolean(key, value)
+                in PORTABLE_THRESHOLDS ->
+                    if (value is Number) putFloat(key, value.toFloat().coerceIn(MIN_THRESHOLD, MAX_THRESHOLD))
+                KEY_COOLDOWN -> if (value is Number) putInt(key, value.toInt())
+                // Becomes part of a file name, so take only ids the app could have made itself.
+                KEY_PHRASE -> if (value is String && isKnownPhrase(value)) putString(key, value)
+                else -> if (value is String) putString(key, value)
+            }
+        }
+    }
+
+    private fun isKnownPhrase(id: String) =
+        PersonalStore.isValidId(id) || ModelCatalog.wakeWords.any { it.id == id }
+
+    /** Forgets every choice, so the defaults apply again. Whether to listen is not a setting. */
+    fun reset() = prefs.edit {
+        for (key in PORTABLE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
+        for (command in VoiceCommand.entries) {
+            remove(switchKey(command))
+            remove(modeKey(command))
+        }
+    }
+
+    // Properties that are nothing but a saved value
+
+    private fun flag(key: String, default: Boolean) = object : ReadWriteProperty<AppSettings, Boolean> {
+        override fun getValue(thisRef: AppSettings, property: KProperty<*>) = prefs.getBoolean(key, default)
+        override fun setValue(thisRef: AppSettings, property: KProperty<*>, value: Boolean) =
+            prefs.edit { putBoolean(key, value) }
+    }
+
+    private fun text(key: String) = object : ReadWriteProperty<AppSettings, String?> {
+        override fun getValue(thisRef: AppSettings, property: KProperty<*>) = prefs.getString(key, null)
+        override fun setValue(thisRef: AppSettings, property: KProperty<*>, value: String?) =
+            prefs.edit { putString(key, value) }
+    }
+
     companion object {
-        private const val KEY_THRESHOLD = "threshold"
+        // The number goes up whenever the scale changes, because old values would mean something else.
+        private const val KEY_THRESHOLD_BUNDLED = "threshold_bundled_2"
+        private const val KEY_THRESHOLD_PERSONAL = "threshold_personal_3"
+        private const val KEY_PHRASE = "active_phrase"
+        private const val KEY_AUTO_START = "auto_start"
+        private const val KEY_HOME_ADDRESS = "home_address"
+        private const val KEY_HOME_STARTED = "home_started"
+        private const val KEY_GUIDE_SEEN = "guide_seen"
+        private const val KEY_WANTED = "listening_wanted"
+        private const val KEY_NOTIFICATION = "show_notification"
+        private const val KEY_PHONE_COLORS = "phone_colors"
+        private const val KEY_THEME = "theme"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_CUSTOM_COLORS = "custom_colors"
+        private const val KEY_VIBRATE = "vibrate"
+        private const val KEY_GLOW = "edge_glow"
         private const val KEY_LAUNCH_METHOD = "launch_method"
+        private const val KEY_LISTEN_LOCKED = "listen_when_locked"
         private const val KEY_COOLDOWN = "cooldown_seconds"
 
-        const val MIN_THRESHOLD = 0.2f
-        const val MAX_THRESHOLD = 0.9f
-        const val DEFAULT_COOLDOWN = 10
-        const val MIN_COOLDOWN = 3
-        const val MAX_COOLDOWN = 60
+        private val PORTABLE_FLAGS =
+            setOf(KEY_AUTO_START, KEY_NOTIFICATION, KEY_PHONE_COLORS, KEY_VIBRATE, KEY_LISTEN_LOCKED)
+        private val PORTABLE_THRESHOLDS = setOf(KEY_THRESHOLD_BUNDLED, KEY_THRESHOLD_PERSONAL)
+        private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS +
+            setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_GLOW)
+
+        // The model's author found that real voices need a low threshold.
+        private const val BUNDLED_THRESHOLD = 0.25f
+        private const val PERSONAL_THRESHOLD = 0.59f
+        private const val MIN_THRESHOLD = 0.05f
+        private const val MAX_THRESHOLD = 0.9f
+        private const val DEFAULT_COOLDOWN = 10
+
+        // Chosen by measuring recognition against false alarms on simulated Italian speech.
+        private val PERSONAL_STOPS = listOf(0.8f, 0.73f, 0.66f, 0.59f, 0.52f, 0.45f, 0.38f)
+        private val BUNDLED_STOPS = listOf(0.7f, 0.5f, 0.35f, 0.25f, 0.18f, 0.12f, 0.08f)
+
+        /** Seconds the slider can stop at. Every other one is labelled. */
+        val COOLDOWN_STOPS = listOf(3, 4, 5, 7, 10, 12, 15)
     }
 }

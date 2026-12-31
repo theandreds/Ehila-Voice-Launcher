@@ -1,4 +1,8 @@
+![Hey Claude: say it, and Claude opens ready to listen](docs/images/banner.png)
+
 # Hey Claude for Android
+
+[![Build](https://github.com/theandreds/hey-claudio-android/actions/workflows/build.yml/badge.svg)](https://github.com/theandreds/hey-claudio-android/actions/workflows/build.yml)
 
 **Say "Hey Claude" and Claude opens in voice mode, ready to listen. No button, no tap.**
 
@@ -6,8 +10,20 @@ Android lets you set Claude as your default digital assistant, but the only way 
 
 - 🎙️ **Hands-free.** Say the wake word from across the room; Claude comes up already listening.
 - 🔒 **Private by design.** No internet permission, nothing recorded, nothing leaves the phone.
-- 🔋 **Light.** Listens only while the phone is unlocked and steps aside whenever another app needs the microphone.
-- 🧠 **On-device detection.** A small neural network runs locally with ONNX Runtime, every 80 ms.
+- 🌙 **Screen off too.** Hears you while the phone is locked and opens Claude once you unlock it. Can be switched off.
+- 🗣️ **Your own phrase.** Teach it any phrase in your voice and language in about a minute.
+- ✨ **You see that it heard you.** The edge of the screen lights up, above any app, and can stay lit while Claude listens.
+- 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app.
+- 🔋 **Light.** The neural networks rest while the room is quiet, and the app steps aside whenever another app needs the microphone.
+- 🌍 **Seven languages.** English, Italian, Spanish, French, German, Portuguese and Chinese.
+
+<p align="center">
+  <img src="docs/images/home.png" width="30%" alt="Home page: the phrase was heard, with the voice commands below">
+  <img src="docs/images/voice.png" width="30%" alt="Voice page: choose, train and try the phrase, and set the sensitivity">
+  <img src="docs/images/settings.png" width="30%" alt="Settings page">
+</p>
+
+> **Where it comes from.** This is a modified version, by andreds, of [serifdrms/hey-claude-android](https://github.com/serifdrms/hey-claude-android) by Ömer Şerif Durmuş, who solved the hard parts: recognising the phrase on the phone and opening Claude in voice mode. [CHANGELOG.md](CHANGELOG.md) lists what is different.
 
 > **Unofficial project.** Not affiliated with, sponsored by, or endorsed by Anthropic. "Claude" is a trademark of Anthropic, PBC.
 
@@ -20,13 +36,14 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - [Requirements](#requirements)
 - [Setup](#setup)
 - [Using it without Shizuku](#using-it-without-shizuku)
+- [Voice commands](#voice-commands)
 - [Tuning](#tuning)
 - [Privacy and security](#privacy-and-security)
 - [Battery](#battery)
 - [Training your own wake word](#training-your-own-wake-word)
 - [Building from source](#building-from-source)
-- [Project structure](#project-structure)
-- [Roadmap](#roadmap)
+- [Ideas for later](#ideas-for-later)
+- [Contributing](#contributing)
 - [How this was built](#how-this-was-built)
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
@@ -50,6 +67,8 @@ Detection uses the [openWakeWord](https://github.com/dscripka/openWakeWord) mode
 2. The last 76 mel frames are turned into a 96-dimensional speech embedding by Google's speech embedding model.
 3. The wake word model scores the last 16 embeddings (about 1.3 seconds of speech). A detection needs **two consecutive chunks** above the threshold, which filters out most one-off spikes from TV or music.
 
+A phrase you train yourself skips the third step. The app keeps the embeddings of your recordings and compares live speech to them with dynamic time warping ([`PersonalModel.kt`](app/src/main/java/io/github/serifdrms/heyclaude/wakeword/PersonalModel.kt)).
+
 The Kotlin pipeline was checked against the reference Python implementation of openWakeWord on its test recordings and produces **bit-identical scores**.
 
 When the wake word is detected, the app releases the microphone and presses the assistant key. Android then starts the default assistant, and Claude opens in the same listening overlay you get from the side key. While Claude (or any other app) is recording, the app stays quiet; it picks up again a few seconds after the microphone is free.
@@ -72,8 +91,8 @@ Regular apps aren't allowed to inject key events, though. That's where **[Shizuk
 How this app uses it:
 
 - **Where:** [`shizuku/AssistKeyService.kt`](app/src/main/java/io/github/serifdrms/heyclaude/shizuku/AssistKeyService.kt) runs in a separate process that Shizuku starts. [`shizuku/ShizukuBridge.kt`](app/src/main/java/io/github/serifdrms/heyclaude/shizuku/ShizukuBridge.kt) tracks Shizuku's state, asks for permission and talks to that process.
-- **What:** the helper exposes exactly **one** call, which runs `input keyevent KEYCODE_ASSIST`. It takes no arguments, so it can't be used to run anything else.
-- **When:** only at the moment the wake word is detected (and when you press the test button).
+- **What:** a short list of fixed actions, all in [`IAssistKeyService.aidl`](app/src/main/aidl/io/github/serifdrms/heyclaude/shizuku/IAssistKeyService.aidl): press the assistant key, turn the screen on, show the unlock prompt, start the app's own listening service, add or remove its own Quick Settings tile, and tell whether Google Maps is navigating. None of them takes a command or any text, so the helper can't be used to run anything else.
+- **When:** at the moment a phrase is recognised, when you use the test button or the tile, and once after a reboot.
 
 Integration follows the official [Shizuku-API](https://github.com/RikkaApps/Shizuku-API) guide, using a `UserService` rather than the deprecated `newProcess`.
 
@@ -81,7 +100,7 @@ Integration follows the official [Shizuku-API](https://github.com/RikkaApps/Shiz
 
 ## Requirements
 
-- Android 10 (API 29) or newer. Tested on a Samsung Galaxy A17 5G.
+- Android 10 (API 29) or newer. The original was tested on a Samsung Galaxy A17 5G, this version on a Nothing phone with Android 17.
 - The [Claude app](https://play.google.com/store/apps/details?id=com.anthropic.claude), set as the **default digital assistant**
 - [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) for voice mode (optional, see [below](#using-it-without-shizuku))
 - A Wi-Fi network, only when starting Shizuku
@@ -105,46 +124,56 @@ Pairing is a one-time step.
 
 ### 3. Set up Hey Claude
 
-1. Install the app and open it.
-2. Under **Setup**, grant microphone and notifications, turn off battery optimization, and allow the app in Shizuku.
-3. Under **How to open Claude**, keep **Voice mode, like the side key** selected.
-4. Tap **Test in 5 s**, go to the home screen and check that Claude opens listening.
-5. Tap **Start listening** and say **"Hey Claude"**.
+There is no ready-made download yet, so [build the app](#building-from-source) first. Then open it: a short guide asks for what it needs, lets you choose how Claude opens and offers to learn your voice. Then say **"Hey Claude"**.
+
+You can repeat the guide from **Settings → Help**. What is still missing is always listed under **Setup** on the home page.
 
 ### After a reboot
 
-Android doesn't let microphone services start by themselves, and Shizuku stops on reboot. So after restarting the phone:
-
-1. Open Shizuku and tap **Start** (while connected to Wi-Fi).
-2. Open Hey Claude and tap **Start listening**.
+Android doesn't let an app open the microphone by itself after booting, and Shizuku stops on reboot. Open Shizuku and tap **Start** (while connected to Wi-Fi): listening then comes back by itself. Without Shizuku, tap the notification that offers to resume.
 
 Once Shizuku is running you can turn Wi-Fi and wireless debugging off; it keeps working. **Don't disable Developer options or USB debugging**, as that stops Shizuku.
 
 ## Using it without Shizuku
 
-Shizuku is optional. Choose **Text chat (works without Shizuku)** under **How to open Claude**, and also grant **Display over other apps**, which is what lets the app bring Claude up while you're in another app. The wake word then opens Claude's text chat instead of voice mode.
+Shizuku is optional. Choose **Text chat** under **Settings → Opening Claude**, and also grant **Display over other apps**, which is what lets the app bring Claude up while you're in another app. The wake word then opens Claude's text chat instead of voice mode.
 
 The app falls back to this automatically if Shizuku stops (for example after a reboot), so saying the wake word always opens Claude in some form.
 
+## Voice commands
+
+Each command is switched on from the home page and set up under **Settings → Voice commands**, where you also teach it a phrase in your own voice.
+
+| Command | What it does | Needs |
+|---|---|---|
+| Way home | Starts navigation in Google Maps from wherever you are | Google Maps and your address |
+| Music | Opens Spotify and presses play | Spotify |
+| Phone | Opens the phone app or its keypad. Never calls anyone | – |
+
+They also need **Display over other apps**, because Android otherwise keeps an app in the background from opening another one. Your address stays on the phone: it isn't logged and isn't part of a backup.
+
 ## Tuning
 
-- **Trigger threshold.** Lower values trigger more easily but may react to other speech. If the wake word is missed, lower it; if Claude opens by itself, raise it. The score bar shows live how close you get.
-- **Pause after opening Claude.** The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
+- **Sensitivity** (Voice page). Move it towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try your phrase** shows whether you were understood, without opening Claude.
+- **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
+- **Pause after opening Claude** (Settings). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
 
 ## Privacy and security
 
 - **No network access.** The manifest strips `INTERNET` and `ACCESS_NETWORK_STATE`, even if a dependency asks for them. Audio can't leave the phone through this app.
-- **Nothing is recorded.** Audio lives in a single reusable 80 ms buffer. It is never written to disk or logged.
-- **Listens only while unlocked.** The microphone is released when the screen turns off and reopened after unlock.
+- **Nothing is recorded.** At most the last second of audio is kept in memory. It is never written to disk or logged. Training keeps only the embeddings of your phrase, not the recordings.
+- **Never unlocks the phone.** Heard while locked, it shows Android's own unlock prompt and waits for you.
 - **Steps aside for other apps.** The app doesn't reopen the microphone while any other app is recording. Android only reports that some recording is active; the app never learns which app it is or what it hears.
-- **No screen access.** No accessibility service. The app can't see what's on screen.
-- **Narrow privileged code.** The only code running with Shizuku's rights is the single fixed key press described above.
+- **No screen access.** No accessibility service. The edge light only draws above other apps; touches go through it. The app can't see what's on screen.
+- **Narrow privileged code.** The only code running with Shizuku's rights is the list of fixed actions described above.
 - **Pinned models.** Every bundled model is checked against a SHA-256 hash before it's loaded.
-- **Minimal surface.** The service isn't exported, broadcasts are registered as not-exported, and backups and device transfers are disabled. The only exported component is Shizuku's provider, which only the system can call.
+- **Minimal surface.** Apart from the launcher screen, everything exported is behind a permission that only the system or `adb` holds: the listening service (`DUMP`), the tile and Shizuku's provider. Android's automatic backups are disabled; the backup in the settings is a file you save yourself.
 
 ## Battery
 
-Shizuku sleeps until it's needed and costs practically nothing. The detection pipeline takes about 1.9 ms per 80 ms chunk on a single desktop CPU core (about 2.4%); phone cores are slower, but it stays a small fraction of one core. Nothing runs while the screen is off.
+Shizuku sleeps until it's needed and costs practically nothing. The detection pipeline takes about 1.9 ms per 80 ms chunk on a single desktop CPU core (about 2.4%); phone cores are slower, but it stays a small fraction of one core. While the room is quiet a [sound gate](app/src/main/java/io/github/serifdrms/heyclaude/audio/SoundGate.kt) skips it altogether.
+
+Listening with the screen off keeps the processor awake, which is the largest part of the consumption. Turn off **Listen with the screen off** to avoid it.
 
 ## Training your own wake word
 
@@ -167,42 +196,30 @@ To add the model to the app, copy it into `app/src/main/assets/models/` and regi
 
 ## Building from source
 
-1. Clone the repository and open it in Android Studio.
+1. Clone the repository (`git clone https://github.com/theandreds/hey-claudio-android.git`) and open it in Android Studio.
 2. The project uses AGP 9.4, Kotlin 2.4 and Gradle 9.8, so the JDK bundled with a recent Android Studio works. If sync complains about the JVM, check **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**.
 3. Run the `app` configuration, or build an APK with **Build → Build App Bundle(s) / APK(s) → Build APK(s)**.
 
-Unit tests for the detection pipeline run on the plain JVM:
+There are two variants, chosen in **Build → Select Build Variant**. `debug` builds quickly. `release` takes longer to build but is smaller and opens faster. Both are signed with your debug key, so one installs over the other without losing any data.
+
+Unit tests run on the plain JVM:
 
 ```
 ./gradlew testDebugUnitTest
 ```
 
-## Project structure
+## Ideas for later
 
-```
-app/src/main/java/io/github/serifdrms/heyclaude/
-├── audio/MicCapture.kt          microphone capture thread
-├── launch/ClaudeLauncher.kt     opens Claude (voice via Shizuku, text as fallback)
-├── service/ListenerService.kt   foreground service, screen lock and microphone sharing
-├── service/ListenerState.kt     state shared with the UI
-├── settings/AppSettings.kt      threshold, cooldown, launch method
-├── shizuku/
-│   ├── ShizukuBridge.kt         Shizuku status, permission and helper binding
-│   └── AssistKeyService.kt      helper process: presses the assistant key
-├── ui/HomeScreen.kt             Compose UI
-└── wakeword/
-    ├── FeatureExtractor.kt      streaming mel → embedding pipeline (pure Kotlin)
-    ├── WakeWordDetector.kt      scoring, threshold and patience (pure Kotlin)
-    ├── OnnxModel.kt             ONNX Runtime wrapper
-    ├── ModelCatalog.kt          bundled models and their hashes
-    └── WakeWordEngine.kt        loads and wires everything together
-```
+Not promises, but good places to help:
 
-## Roadmap
+- **When to listen.** Only at certain hours, in the car, while charging, or not with a low battery.
+- **Commands of your own.** A phrase of your choice, followed by one or more actions.
+- **A diary of what was heard.** Mark mistakes, so that the app adjusts its sensitivity.
+- **A desk clock** that keeps listening while the phone charges.
 
-- A second wake phrase in Turkish, trained with real voice recordings on top of synthetic speech
-- A sound gate that skips the neural network while the room is silent, to save more battery
-- "Hey GPT" / "Hey Gemini": switching the default assistant on the fly before pressing the assistant key
+## Contributing
+
+Help is welcome: translations, testing on other phones, bug reports, code. [CONTRIBUTING.md](CONTRIBUTING.md) has a map of the code, the rules the project keeps to, and recipes for common changes such as adding a voice command, a setting or a language.
 
 ## How this was built
 
@@ -212,6 +229,7 @@ The full story, including every dead end on the way to voice mode, is in **[docs
 
 - **[openWakeWord](https://github.com/dscripka/openWakeWord)** by David Scripka: model architecture, feature models and training pipeline
 - **[Shizuku](https://github.com/RikkaApps/Shizuku)** and **[Shizuku-API](https://github.com/RikkaApps/Shizuku-API)** by RikkaW: privileged access without root
+- **[Hey Claude for Android](https://github.com/serifdrms/hey-claude-android)** by Ömer Şerif Durmuş: the original this version is built on, including its wake word model
 - **[ONNX Runtime](https://github.com/microsoft/onnxruntime)** by Microsoft: on-device inference
 - **[Piper](https://github.com/rhasspy/piper)**: the synthetic voices used for training
 - **[@Oreozisbored](https://github.com/Oreozisbored)**: the updated Colab training notebook
@@ -220,4 +238,4 @@ The full story, including every dead end on the way to voice mode, is in **[docs
 
 The code is released under the [Apache License 2.0](LICENSE).
 
-The bundled `hey_claude.onnx` wake word model is released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), because part of its training data uses that license. Third-party components are listed in [NOTICE](NOTICE).
+The bundled `hey_claude.onnx` wake word model is **not for commercial use**: it is released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), because part of its training data uses that license. Third-party components are listed in [NOTICE](NOTICE).

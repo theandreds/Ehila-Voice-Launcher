@@ -1,17 +1,13 @@
+// Modified by andreds; see CHANGELOG.md.
 package io.github.serifdrms.heyclaude.service
 
-import android.Manifest
+import android.annotation.SuppressLint
 import android.app.KeyguardManager
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
@@ -19,41 +15,61 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.util.Log
-import androidx.core.app.NotificationCompat
+import android.widget.Toast
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import io.github.serifdrms.heyclaude.MainActivity
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.audio.MicCapture
+import io.github.serifdrms.heyclaude.audio.SoundGate
+import io.github.serifdrms.heyclaude.audio.loudness
 import io.github.serifdrms.heyclaude.launch.ClaudeLauncher
+import io.github.serifdrms.heyclaude.launch.LaunchMethod
 import io.github.serifdrms.heyclaude.launch.LaunchResult
+import io.github.serifdrms.heyclaude.launch.VoiceCommand
+import io.github.serifdrms.heyclaude.launch.VoiceCommands
+import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.GlowMode
 import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
-import io.github.serifdrms.heyclaude.wakeword.ModelIntegrityException
 import io.github.serifdrms.heyclaude.wakeword.WakeWordEngine
 import java.util.concurrent.Executors
 
 /**
- * Foreground service that listens for the wake word while the phone is unlocked.
+ * Foreground service that listens for the wake word, by default also while the phone is locked.
  *
  * Android only lets a microphone foreground service start while the app is on screen, so it
  * is started from the Start button and then keeps running. The microphone itself is opened
- * and closed as the screen is unlocked and locked.
+ * and closed as the screen is unlocked and locked, unless listening while locked is on.
  */
 class ListenerService : Service() {
 
     private val main = Handler(Looper.getMainLooper())
     private lateinit var settings: AppSettings
-    private var engine: WakeWordEngine? = null
+    @Volatile private var engine: WakeWordEngine? = null
     private var mic: MicCapture? = null
+    private val gate = SoundGate()
+    private val glow by lazy { EdgeGlow(this) }
     private var receiverRegistered = false
+    private var started = false
+    private var destroyed = false
+    private var announced = false
     private var inCooldown = false
 
-    // Shizuku calls block briefly, so they run here instead of on the main thread.
+    // Loading the models and calls to Shizuku block briefly, so they stay off the main thread.
     private val background = Executors.newSingleThreadExecutor()
 
     private lateinit var audio: AudioManager
+
+    // Without this the CPU may sleep with the screen off and detection would stall.
+    private val wakeLock by lazy {
+        getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HeyClaude:listening")
+            .apply { setReferenceCounted(false) }
+    }
 
     // Claude keeps the microphone open while its voice mode is up. Listening at the same time
     // can leave Claude hearing silence, so we stay off until nobody else is recording.
@@ -63,11 +79,11 @@ class ListenerService : Service() {
             onMicUsageChanged()
         }
     }
-    private val resumeWhenMicFree = Runnable { resumeIfUnlocked() }
+    private val resumeWhenMicFree = Runnable { resumeIfAllowed() }
 
     private val resumeAfterCooldown = Runnable {
         inCooldown = false
-        resumeIfUnlocked()
+        resumeIfAllowed()
     }
 
     // USER_PRESENT can arrive a moment before the keyguard reports itself unlocked, so a
@@ -75,8 +91,8 @@ class ListenerService : Service() {
     private var unlockChecks = 0
     private val unlockWatch = object : Runnable {
         override fun run() {
-            if (isUnlocked()) {
-                resumeIfUnlocked()
+            if (mayListen()) {
+                resumeIfAllowed()
                 return
             }
             val screenOn = getSystemService(PowerManager::class.java).isInteractive
@@ -91,7 +107,8 @@ class ListenerService : Service() {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     main.removeCallbacks(unlockWatch)
-                    pause(ListenerStatus.PausedLocked)
+                    glow.remove()
+                    if (settings.listenWhenLocked) resumeIfAllowed() else pause(ListenerStatus.PausedLocked)
                 }
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> watchForUnlock()
             }
@@ -106,45 +123,70 @@ class ListenerService : Service() {
         settings.onThresholdChanged { engine?.detector?.threshold = it }
         audio = getSystemService(AudioManager::class.java)
         audio.registerAudioRecordingCallback(recordingWatch, main)
-        createChannel()
+        Notifications.createChannels(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        if (intent?.action == ACTION_RECHECK) {
+        when (intent?.action) {
+            ACTION_STOP -> {
+                settings.listeningWanted = false
+                stopSelf()
+            }
             // The UI is on screen, so the phone is certainly unlocked.
-            if (engine != null) watchForUnlock() else stopSelf()
-            return START_NOT_STICKY
+            ACTION_RECHECK -> if (started) watchForUnlock() else stopSelf()
+            ACTION_NOTIFICATION -> if (started) enterForeground() else stopSelf()
+            else -> start()
         }
+        return START_NOT_STICKY
+    }
 
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            ListenerState.setStatus(ListenerStatus.Error(ErrorReason.PERMISSION))
-            stopSelf()
-            return START_NOT_STICKY
+    private fun start() {
+        when {
+            !mayRecord -> fail(ErrorReason.PERMISSION)
+            !enterForeground() -> {
+                ListenerState.setStatus(ListenerStatus.Stopped)
+                stopSelf()
+            }
+            engine != null -> listen()
+            !started -> {
+                started = true
+                ListenerState.setStatus(ListenerStatus.Starting)
+                background.execute(::loadEngine)
+            }
         }
+    }
 
+    /**
+     * Runs on the background thread: reading the models takes long enough to make the screen
+     * stutter. [onDestroy] closes the engine on the same thread, so never while it is loading.
+     */
+    private fun loadEngine() {
         try {
-            ServiceCompat.startForeground(
-                this, NOTIFICATION_ID, buildNotification(),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
-            )
+            engine = WakeWordEngine.load(this, settings.threshold, settings.activePhrase, VoiceCommands.models(this))
+            main.post { if (!destroyed) listen() }
         } catch (e: Exception) {
-            // Thrown when the start didn't come from the foreground (e.g. a restart by the system).
-            Log.w(TAG, "Could not enter the foreground", e)
-            ListenerState.setStatus(ListenerStatus.Stopped)
-            stopSelf()
-            return START_NOT_STICKY
+            Log.e(TAG, "Could not load models", e)
+            main.post { if (!destroyed) fail(ErrorReason.MODELS, e) }
         }
+    }
 
-        if (engine == null && !loadEngine()) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        engine?.detector?.threshold = settings.threshold
+    /** Everything is loaded: opens the microphone, or waits until it may. */
+    private fun listen() {
+        val loaded = engine ?: return
+        if (mic == null) mic = MicCapture(this, ::onChunk) { error -> main.post { fail(ErrorReason.MICROPHONE, error) } }
+        ListenerState.setPhrases(loaded.phrases)
+        loaded.detector.threshold = settings.threshold
+        settings.listeningWanted = true
+        Notifications.hideReminder(this)
+        enterForeground() // Again, because the phrase to show is known only now.
         background.execute { ShizukuBridge.prepare() }
+
+        if (!announced) {
+            announced = true
+            // Not after a short pause, such as switching to another phrase.
+            if (pausedByApp) pausedByApp = false else Notifications.announce(this, R.string.event_started)
+            ListenTile.refresh(this)
+        }
 
         if (!receiverRegistered) {
             val filter = IntentFilter().apply {
@@ -156,74 +198,160 @@ class ListenerService : Service() {
             receiverRegistered = true
         }
 
-        if (isUnlocked()) resumeIfUnlocked() else pause(ListenerStatus.PausedLocked)
-        return START_NOT_STICKY
+        if (mayListen()) resumeIfAllowed() else pause(ListenerStatus.PausedLocked)
+    }
+
+    /** Gives up. If listening was on, [onDestroy] offers to start it again. */
+    private fun fail(reason: ErrorReason, cause: Throwable? = null) {
+        if (cause != null) Log.e(TAG, "Stopping: $reason", cause)
+        wakeLock.release()
+        ListenerState.setStatus(ListenerStatus.Error(reason, cause?.message))
+        stopSelf()
     }
 
     override fun onDestroy() {
+        destroyed = true
         main.removeCallbacksAndMessages(null)
         settings.onThresholdChanged(null)
         audio.unregisterAudioRecordingCallback(recordingWatch)
         if (receiverRegistered) unregisterReceiver(screenReceiver)
-        receiverRegistered = false
         mic?.shutdown()
         mic = null
-        background.shutdown()
-        engine?.close()
-        engine = null
-        // Keep a startup error on screen; otherwise show that listening has stopped.
-        if (ListenerState.status.value !is ListenerStatus.Error) {
-            ListenerState.setStatus(ListenerStatus.Stopped)
+        wakeLock.release()
+        glow.remove()
+        background.execute {
+            engine?.close()
+            engine = null
         }
+        background.shutdown()
+        // Keep a startup error on screen; otherwise show that listening has stopped.
+        if (ListenerState.status.value !is ListenerStatus.Error) ListenerState.setStatus(ListenerStatus.Stopped)
+        when {
+            pausedByApp -> Unit
+            !settings.listeningWanted -> if (announced) Notifications.announce(this, R.string.event_stopped)
+            else -> Notifications.showReminder(this) // Stopped without being asked to.
+        }
+        ListenTile.refresh(this)
         super.onDestroy()
     }
 
-    private fun loadEngine(): Boolean = try {
-        val loaded = WakeWordEngine.load(this, settings.threshold)
-        engine = loaded
-        ListenerState.setPhrases(loaded.phrases)
-        mic = MicCapture(this, ::onChunk, ::onMicError)
+    /** Shows, or swaps, the notification Android requires while listening. */
+    private fun enterForeground(): Boolean = try {
+        ServiceCompat.startForeground(
+            this,
+            Notifications.listeningId(settings),
+            Notifications.listening(this, settings, phrase = engine?.phrases?.firstOrNull()),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+        )
         true
-    } catch (e: ModelIntegrityException) {
-        Log.e(TAG, "Model check failed", e)
-        ListenerState.setStatus(ListenerStatus.Error(ErrorReason.MODELS, e.message))
-        false
     } catch (e: Exception) {
-        Log.e(TAG, "Could not load models", e)
-        ListenerState.setStatus(ListenerStatus.Error(ErrorReason.MODELS, e.message))
+        // Thrown when the start didn't come from the foreground (e.g. a restart by the system).
+        Log.w(TAG, "Could not enter the foreground", e)
         false
     }
 
     /** Runs on the capture thread. */
     private fun onChunk(chunk: ShortArray) {
         val detector = engine?.detector ?: return
-        val hit = detector.process(chunk)
-        ListenerState.setLevel(detector.lastScore)
-        if (hit != null) main.post { onWakeWord() }
-    }
-
-    private fun onWakeWord() {
-        if (inCooldown) return
-        Log.i(TAG, "Wake word detected")
-        // Release the mic first so Claude can open it right away.
-        pause(ListenerStatus.PausedCooldown)
-        inCooldown = true
-        main.postDelayed(resumeAfterCooldown, settings.cooldownSeconds * 1000L)
-        val method = settings.launchMethod
-        background.execute {
-            if (ClaudeLauncher.launch(this, method) == LaunchResult.FAILED) {
-                Log.w(TAG, "Claude could not be opened")
+        ListenerState.setLoudness(loudness(chunk))
+        val pending = gate.pass(chunk)
+        for (piece in pending) {
+            val hit = detector.process(piece)
+            val test = ListenerState.test
+            if (test != null) {
+                test.peak = maxOf(test.peak, detector.lastScore)
+                if (hit != null && VoiceCommand.of(hit.wakeWordId) == null) test.recognised = true
+            } else if (hit != null && !ListenerState.ignoresMatches) {
+                main.post { onWakeWord(hit.score, VoiceCommand.of(hit.wakeWordId)) }
+                break
             }
         }
     }
 
-    private fun onMicError(error: Throwable) {
-        Log.e(TAG, "Microphone error", error)
-        main.post { ListenerState.setStatus(ListenerStatus.Error(ErrorReason.MICROPHONE, error.message)) }
+    private fun onWakeWord(score: Float, command: VoiceCommand?) {
+        if (inCooldown || ListenerState.ignoresMatches) return
+        Log.i(TAG, "Wake word detected")
+        // Release the mic first so Claude can open it right away.
+        startCooldown()
+        if (settings.vibrate) vibrate()
+        if (isUnlocked()) lightUp(command)
+        val event = WakeEvent(System.currentTimeMillis(), score, result = null, command = command)
+        ListenerState.setLastEvent(event)
+        main.removeCallbacks(openAfterUnlock)
+        if ((command != null || settings.launchMethod == LaunchMethod.ASSIST_KEY) && !isUnlocked()) {
+            // Nothing can open over the lock screen, so ask for the unlock and open it then.
+            background.execute {
+                if (ShizukuBridge.askToUnlock()) main.post { waitForUnlock(event) } else open(event)
+            }
+        } else {
+            background.execute { open(event) }
+        }
+    }
+
+    private fun startCooldown() {
+        pause(ListenerStatus.PausedCooldown)
+        inCooldown = true
+        main.removeCallbacks(resumeAfterCooldown)
+        main.postDelayed(resumeAfterCooldown, settings.cooldownSeconds * 1000L)
+    }
+
+    /** Runs on the background thread. */
+    private fun open(event: WakeEvent) {
+        val result = event.command?.let { VoiceCommands.launch(this, it) }
+            ?: ClaudeLauncher.launch(this, settings.launchMethod)
+        if (result == LaunchResult.FAILED) Log.w(TAG, "Claude could not be opened")
+        ListenerState.setLastEvent(event.copy(result = result))
+        if (result == LaunchResult.COMMAND_ALREADY) {
+            main.post { Toast.makeText(this, R.string.home_already, Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    private var pendingEvent: WakeEvent? = null
+    private var unlockDeadline = 0L
+    private val openAfterUnlock = object : Runnable {
+        override fun run() {
+            val event = pendingEvent ?: return
+            if (isUnlocked()) {
+                pendingEvent = null
+                lightUp(event.command)
+                // Listening may have resumed while waiting; Claude needs the microphone now.
+                startCooldown()
+                background.execute {
+                    Thread.sleep(UNLOCK_SETTLE_MS)
+                    open(event)
+                }
+            } else if (SystemClock.elapsedRealtime() < unlockDeadline) {
+                main.postDelayed(this, UNLOCK_POLL_MS)
+            } else {
+                pendingEvent = null
+                ListenerState.setLastEvent(event.copy(result = LaunchResult.NOT_UNLOCKED))
+            }
+        }
+    }
+
+    private fun waitForUnlock(event: WakeEvent) {
+        if (engine == null) return // The service stopped in the meantime.
+        pendingEvent = event
+        unlockDeadline = SystemClock.elapsedRealtime() + UNLOCK_WAIT_MS
+        ListenerState.setLastEvent(event.copy(result = LaunchResult.WAITING_FOR_UNLOCK))
+        main.removeCallbacks(openAfterUnlock)
+        main.post(openAfterUnlock)
+    }
+
+    /** Only Claude keeps listening afterwards; a command is done in a moment. */
+    private fun lightUp(command: VoiceCommand?) {
+        val mode = settings.glowMode
+        if (mode != GlowMode.OFF) glow.show(follow = command == null && mode == GlowMode.LISTENING)
+    }
+
+    private fun vibrate() {
+        getSystemService(Vibrator::class.java)
+            ?.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE))
     }
 
     private fun pause(status: ListenerStatus) {
         mic?.stop()
+        wakeLock.release()
         if (status == ListenerStatus.PausedLocked) {
             // Locking the screen cancels any cooldown; unlocking starts fresh.
             main.removeCallbacks(resumeAfterCooldown)
@@ -245,7 +373,9 @@ class ListenerService : Service() {
 
     private fun onMicUsageChanged() {
         val capture = mic ?: return
-        if (othersRecording()) {
+        val others = othersRecording()
+        glow.onMicUsage(others)
+        if (others) {
             main.removeCallbacks(resumeWhenMicFree)
             if (capture.isRunning) pause(ListenerStatus.PausedMicBusy)
         } else if (ListenerState.status.value == ListenerStatus.PausedMicBusy) {
@@ -255,10 +385,13 @@ class ListenerService : Service() {
         }
     }
 
-    private fun resumeIfUnlocked() {
-        if (inCooldown || !isUnlocked()) return
+    private fun resumeIfAllowed() {
+        if (inCooldown || !mayListen()) return
         val capture = mic ?: return
-        if (capture.isRunning) return
+        if (capture.isRunning) {
+            updateWakeLock()
+            return
+        }
         if (othersRecording()) {
             ListenerState.setStatus(ListenerStatus.PausedMicBusy)
             return
@@ -267,9 +400,20 @@ class ListenerService : Service() {
             threshold = settings.threshold
             reset()
         }
+        gate.reset()
         capture.start()
-        if (capture.isRunning) ListenerState.setStatus(ListenerStatus.Listening)
+        if (capture.isRunning) {
+            updateWakeLock()
+            ListenerState.setStatus(ListenerStatus.Listening)
+        }
     }
+
+    @SuppressLint("WakelockTimeout") // Released whenever the microphone is closed.
+    private fun updateWakeLock() {
+        if (settings.listenWhenLocked) wakeLock.acquire() else wakeLock.release()
+    }
+
+    private fun mayListen(): Boolean = settings.listenWhenLocked || isUnlocked()
 
     private fun isUnlocked(): Boolean {
         val power = getSystemService(PowerManager::class.java)
@@ -277,56 +421,70 @@ class ListenerService : Service() {
         return power.isInteractive && !keyguard.isKeyguardLocked
     }
 
-    private fun createChannel() {
-        val channel = NotificationChannel(
-            CHANNEL_ID, getString(R.string.notification_channel), NotificationManager.IMPORTANCE_LOW,
-        ).apply { setShowBadge(false) }
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-    }
-
-    private fun buildNotification(): Notification {
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val stop = PendingIntent.getService(
-            this, 1, Intent(this, ListenerService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.notification_title))
-            .setContentText(getString(R.string.notification_text))
-            .setContentIntent(open)
-            .addAction(0, getString(R.string.action_stop), stop)
-            .setOngoing(true)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .build()
-    }
-
     companion object {
         private const val TAG = "ListenerService"
-        private const val CHANNEL_ID = "listening"
-        private const val NOTIFICATION_ID = 1
+
+        /** Set while the app itself stops listening for a moment and will start it again. */
+        @Volatile private var pausedByApp = false
+
         private const val ACTION_STOP = "io.github.serifdrms.heyclaude.action.STOP"
+        private const val ACTION_NOTIFICATION = "io.github.serifdrms.heyclaude.action.NOTIFICATION"
         private const val ACTION_RECHECK = "io.github.serifdrms.heyclaude.action.RECHECK"
         private const val UNLOCK_CHECK_INTERVAL_MS = 500L
         private const val UNLOCK_CHECK_LIMIT = 120 // one minute of polling at most
+        private const val UNLOCK_WAIT_MS = 20_000L
+        private const val UNLOCK_POLL_MS = 200L
+        private const val UNLOCK_SETTLE_MS = 400L
         private const val MIC_FREE_DELAY_MS = 4_000L
 
+        private fun intent(context: Context, action: String? = null) =
+            Intent(context, ListenerService::class.java).apply { if (action != null) setAction(action) }
+
+        /** For the notification's stop button. */
+        fun stopIntent(context: Context): Intent = intent(context, ACTION_STOP)
+
         /** Must be called while the app is on screen. */
-        fun start(context: Context) {
-            ContextCompat.startForegroundService(context, Intent(context, ListenerService::class.java))
+        fun start(context: Context) = ContextCompat.startForegroundService(context, intent(context))
+
+        /** Takes over a changed phrase or command, which are read when listening starts. */
+        fun restart(context: Context) {
+            if (!ListenerState.status.value.isActive) return
+            stop(context)
+            start(context)
         }
 
         /** Asks a running service to look at the lock state again. Call while the UI is visible. */
         fun recheck(context: Context) {
-            context.startService(Intent(context, ListenerService::class.java).setAction(ACTION_RECHECK))
+            if (ListenerState.status.value.isActive) context.startService(intent(context, ACTION_RECHECK))
         }
 
+        /** Applies a change of [AppSettings.showNotification] to a running service. */
+        fun updateNotification(context: Context) {
+            if (ListenerState.status.value.isActive) context.startService(intent(context, ACTION_NOTIFICATION))
+        }
+
+        /** Listens for a moment to try the phrase, without announcing it. */
+        fun startForTest(context: Context) {
+            pausedByApp = true
+            start(context)
+        }
+
+        fun stopAfterTest(context: Context) {
+            stop(context)
+            AppSettings(context).listeningWanted = false
+        }
+
+        /** Stops for good: listening won't come back by itself. */
+        fun stopByUser(context: Context) {
+            AppSettings(context).listeningWanted = false
+            pausedByApp = false
+            context.stopService(intent(context))
+        }
+
+        /** Stops for now, e.g. to train a phrase. */
         fun stop(context: Context) {
-            context.stopService(Intent(context, ListenerService::class.java))
+            pausedByApp = ListenerState.status.value.isActive
+            context.stopService(intent(context))
         }
     }
 }

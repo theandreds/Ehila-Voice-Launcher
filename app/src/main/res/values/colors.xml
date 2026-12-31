@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by andreds; see CHANGELOG.md. -->
 <resources>
-    <color name="ic_launcher_background">#3D6B8F</color>
+    <color name="brand">#E26C2C</color>
+    <color name="launch_light">#F0EAE5</color>
+    <color name="launch_dark">#0E0C0B</color>
+    <color name="launch">@color/launch_light</color>
 </resources>

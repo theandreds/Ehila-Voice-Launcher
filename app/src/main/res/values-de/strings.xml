@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hey Claude</string>
+
+    <!-- Buttons used in several places. -->
+    <string name="action_stop">Stoppen</string>
+    <string name="grant">Erlauben</string>
+    <string name="open_settings">Einstellungen</string>
+    <string name="open_store">Play Store</string>
+    <string name="back">Zurück</string>
+    <string name="next">Weiter</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="expand">Anzeigen</string>
+    <string name="collapse">Ausblenden</string>
+
+    <!-- Notifications and the Quick Settings tile. -->
+    <string name="notification_channel">Zuhören</string>
+    <string name="notification_channel_visible">Zuhören (sichtbar)</string>
+    <string name="notification_title">Wartet auf den Aktivierungssatz</string>
+    <string name="notification_title_phrase">Wartet auf „%1$s“</string>
+    <string name="notification_text">Der Ton bleibt auf diesem Smartphone.</string>
+    <string name="event_channel">Start und Stopp</string>
+    <string name="event_started">Hey Claude hört zu</string>
+    <string name="event_stopped">Hey Claude wurde gestoppt</string>
+    <string name="resume_channel">Zuhören fortsetzen</string>
+    <string name="resume_title">Hey Claude hört nicht zu</string>
+    <string name="resume_text">Zum Fortsetzen tippen.</string>
+    <string name="tile_on">Hört zu</string>
+    <string name="tile_off">Aus</string>
+
+    <!-- Navigation. -->
+    <string name="tab_home">Start</string>
+    <string name="tab_voice">Stimme</string>
+    <string name="tab_settings">Einstellungen</string>
+
+    <!-- Home page: what the app is doing. -->
+    <string name="orb_start">Tippe zum Starten auf das Mikrofon</string>
+    <string name="orb_stop">Tippe zum Stoppen auf das Mikrofon</string>
+    <string name="status_stopped">Gestoppt</string>
+    <string name="status_listening">Hört zu</string>
+    <string name="status_paused_locked">Der Bildschirm ist gesperrt.</string>
+    <string name="status_paused_cooldown">Claude wurde gerade geöffnet.</string>
+    <string name="status_paused_mic_busy">Eine andere App (z. B. Claude) verwendet das Mikrofon.</string>
+    <string name="status_error_models">Die Sprachmodelle konnten nicht geladen werden.</string>
+    <string name="status_error_mic">Das Mikrofon konnte nicht geöffnet werden.</string>
+    <string name="status_error_permission">Die Mikrofonberechtigung fehlt.</string>
+    <string name="status_listening_desc">Sag „%1$s“</string>
+    <string name="status_paused">Pausiert</string>
+    <string name="status_error">Etwas ist schiefgelaufen</string>
+    <string name="status_stopped_desc">Ich höre gerade nicht zu.</string>
+    <string name="heard_title">Ich habe dich gehört</string>
+    <string name="event_heard">Um %1$s gehört (%2$d%%)</string>
+    <string name="result_opening">Claude wird geöffnet…</string>
+    <string name="result_voice">Assistententaste gesendet. Falls Claude nicht aufging, prüfe den Standardassistenten unter Einrichtung.</string>
+    <string name="result_text">Shizuku wurde nicht genutzt: Android sollte den Textchat öffnen.</string>
+    <string name="result_failed">Claude konnte nicht geöffnet werden. Prüfe die Einrichtung.</string>
+    <string name="result_waiting">Entsperre das Smartphone, dann öffnet Claude.</string>
+    <string name="result_not_unlocked">Das Smartphone wurde nicht rechtzeitig entsperrt.</string>
+    <string name="privacy_short">Alles bleibt auf dem Smartphone, ohne Internet</string>
+    <string name="privacy_long">Hey Claude hat keinen Internetzugriff: Niemand kann dich darüber belauschen, auch nicht bei eingeschaltetem Mikrofon. Die App erkennt nur deinen Satz, direkt auf dem Smartphone, und speichert nie Ton. Sobald Claude geöffnet ist, verarbeitet die Claude-App, was du sagst.</string>
+    <string name="advice_title">Trainiere mit deiner Stimme</string>
+    <string name="advice_desc">Der enthaltene Satz erkennt vor allem englische Aussprache. In einer Minute Training lernt Hey Claude deine Stimme, egal welche Sprache du sprichst.</string>
+
+    <!-- What the app needs. -->
+    <string name="setup_title">Einrichtung</string>
+    <string name="setup_mic">Mikrofon</string>
+    <string name="setup_mic_desc">Nötig, um den Aktivierungssatz zu hören.</string>
+    <string name="setup_notifications">Benachrichtigungen</string>
+    <string name="setup_notifications_desc">Zeigt, dass zugehört wird, und lässt dich es stoppen.</string>
+    <string name="setup_overlay">Über anderen Apps einblenden</string>
+    <string name="setup_overlay_desc">Nur nötig, um den Textchat zu öffnen, wenn Shizuku nicht läuft.</string>
+    <string name="setup_battery">Akku-Optimierung aus</string>
+    <string name="setup_battery_desc">Verhindert, dass das Smartphone die App schlafen legt.</string>
+    <string name="setup_claude">Claude-App</string>
+    <string name="setup_claude_desc">Muss installiert sein.</string>
+    <string name="setup_shizuku">Shizuku</string>
+    <string name="setup_assistant">Standardassistent</string>
+    <string name="setup_assistant_desc">Claude muss der digitale Assistent des Smartphones sein.</string>
+    <string name="setup_assistant_unknown">Prüfe selbst, ob Claude der digitale Assistent ist: Android verrät es der App nicht.</string>
+    <string name="setup_complete">Alles bereit. Hier ist nichts mehr zu tun.</string>
+    <string name="setup_running">Alles läuft rund</string>
+    <string name="setup_trouble">Eingerichtet, aber beim Zuhören gab es ein Problem</string>
+    <plurals name="setup_missing">
+        <item quantity="one">%d Schritt fehlt</item>
+        <item quantity="other">%d Schritte fehlen</item>
+    </plurals>
+    <string name="shizuku_not_installed">Lässt die App die Assistententaste drücken, damit Claude im Sprachmodus öffnet.</string>
+    <string name="shizuku_not_running">Läuft nicht. Starte es in der Shizuku-App (nach jedem Neustart nötig).</string>
+    <string name="shizuku_unsupported">Diese Shizuku-Version ist zu alt. Aktualisiere sie.</string>
+    <string name="shizuku_no_permission">Läuft. Erlaube dieser App, es zu nutzen.</string>
+    <string name="shizuku_ready">Bereit. Claude öffnet im Sprachmodus.</string>
+    <string name="shizuku_open">Öffnen</string>
+    <string name="shizuku_grant_in_app">Erlaube Hey Claude in der Liste der Shizuku-App.</string>
+
+    <!-- First start. -->
+    <string name="guide_skip">Überspringen</string>
+    <string name="guide_start">Los geht\'s</string>
+    <string name="guide_welcome">Willkommen</string>
+    <string name="guide_welcome_text">Sag „Hey Claude“ und Claude öffnet, bereit zuzuhören. Die Einrichtung braucht nur wenige Schritte.</string>
+    <string name="guide_hearing">Lass mich dich hören</string>
+    <string name="guide_hearing_text">Das Mikrofon ist unverzichtbar. Die anderen beiden sorgen für zuverlässiges Zuhören.</string>
+    <string name="guide_opening">Wie soll Claude öffnen?</string>
+    <string name="guide_opening_text">Der Sprachmodus hört sofort zu, braucht aber Shizuku, eine kostenlose App. Der Textchat geht auch ohne.</string>
+    <string name="guide_phrase">Bring mir deine Stimme bei</string>
+    <string name="guide_phrase_text">Fünf kurze Aufnahmen und ein kurzer Text genügen, um deine Aussprache zu lernen. Das geht auch später unter Stimme.</string>
+    <string name="guide_look">Mach sie zu deiner</string>
+    <string name="guide_look_text">Wähle deine Lieblingsfarben. Du kannst sie jederzeit ändern.</string>
+    <string name="guide_ready">Alles bereit</string>
+    <string name="guide_ready_text">Ab jetzt öffnest du Claude mit „%1$s“. Als Nächstes ein kurzer Rundgang durch die App.</string>
+    <string name="guide_ready_no_mic">Ohne Mikrofon kann ich dich noch nicht hören. Du kannst es jederzeit auf der Startseite erlauben.</string>
+    <string name="guide_finish">Zuhören starten</string>
+    <string name="guide_finish_open">Zur App</string>
+
+    <!-- Quick tour. -->
+    <string name="tour_mic">Tippe darauf, um das Zuhören zu starten oder zu stoppen. Das Licht wächst mit deiner Stimme.</string>
+    <string name="tour_setup">Etwas klappt nicht? Hier siehst du, was fehlt und wie du es behebst.</string>
+    <string name="tour_voice">Hier wählst oder trainierst du deinen Satz, testest ihn und stellst die Empfindlichkeit ein.</string>
+    <string name="tour_settings">Farben, Benachrichtigungen, Sicherung und alles Weitere. Tippe hier, um eine Option sofort zu finden.</string>
+    <string name="tour_done">Verstanden</string>
+
+    <!-- Voice page: phrases and sensitivity. -->
+    <string name="group_phrase">Aktivierungssatz</string>
+    <string name="phrase_bundled_desc">Enthalten. Klappt am besten mit englischem Akzent.</string>
+    <string name="phrase_personal_desc">Mit deiner Stimme trainiert</string>
+    <string name="phrase_delete">„%1$s“ löschen</string>
+    <string name="train_open">Satz mit meiner Stimme trainieren</string>
+    <string name="sensitivity_title">Empfindlichkeit</string>
+    <string name="sensitivity_desc">Erhöhe sie, wenn du nicht gehört wirst, senke sie, wenn Claude von selbst aufgeht.</string>
+    <string name="sensitivity_low">Strenger</string>
+    <string name="sensitivity_high">Reagiert leichter</string>
+
+    <!-- Voice page: trying the phrase. -->
+    <string name="test_title">Teste deinen Satz</string>
+    <string name="test_desc">Sag ihn einmal. Claude öffnet sich hier nicht.</string>
+    <string name="test_start">Testen</string>
+    <string name="test_again">Noch einmal</string>
+    <string name="test_wait">Wird vorbereitet…</string>
+    <string name="test_say">Sag jetzt „%1$s“</string>
+    <string name="test_good">Erkannt</string>
+    <string name="test_good_desc">So klappt es gut.</string>
+    <string name="test_close">Fast</string>
+    <string name="test_close_desc">Erhöhe die Empfindlichkeit etwas oder versuch es näher am Smartphone.</string>
+    <string name="test_miss">Nicht erkannt</string>
+    <string name="test_miss_desc">Versuch es noch einmal. Passiert es öfter, trainiere den Satz mit deiner Stimme.</string>
+    <string name="test_busy">Mikrofon belegt</string>
+    <string name="test_busy_desc">Vielleicht nutzt es gerade eine andere App. Versuch es gleich noch einmal.</string>
+
+    <!-- Training a phrase. -->
+    <string name="train_title">Stimmtraining</string>
+    <string name="train_step">Schritt %1$d von %2$d</string>
+    <string name="train_phrase_title">Was möchtest du sagen?</string>
+    <string name="train_phrase_desc">Wähle einen Satz oder schreib deinen eigenen. Am besten ab drei Silben: Ein kurzes Wort löst leichter versehentlich aus.</string>
+    <string name="train_phrase_label">Aktivierungssatz</string>
+    <string name="train_samples_title">Sag fünfmal „%1$s“</string>
+    <string name="train_samples_desc">An einem ruhigen Ort, eine Aufnahme nach der anderen. Sprich natürlich und variiere Abstand und Tonfall ein wenig.</string>
+    <string name="train_samples_count">%1$d von %2$d aufgenommen</string>
+    <string name="train_say_now">Sag jetzt „%1$s“</string>
+    <string name="train_record">Aufnehmen</string>
+    <string name="train_ordinary_title">Sprich jetzt ganz normal</string>
+    <string name="train_ordinary_desc">Lies den Text unten etwa 15 Sekunden laut vor, ohne „%1$s“ zu sagen. So lernt die App, den Satz von normaler Sprache zu unterscheiden.</string>
+    <string name="train_ordinary_text">Heute Morgen habe ich gefrühstückt und bin dann einkaufen gegangen. Das Wetter war schön und die Straßen waren voller Menschen. Morgen möchte ich einen Freund anrufen, einen Film sehen und vielleicht etwas Gutes zum Abendessen kochen.</string>
+    <string name="train_read_now">Laut vorlesen</string>
+    <string name="train_record_ordinary">Vorlesen starten</string>
+    <string name="train_idle">Wann immer du willst</string>
+    <string name="train_ready">Mach dich bereit…</string>
+    <string name="train_working">Einen Moment…</string>
+    <string name="train_level">Lautstärke</string>
+    <string name="train_time">Zeit</string>
+    <string name="train_good_title">Sehr gutes Ergebnis</string>
+    <string name="train_good_desc">Der Satz hebt sich deutlich von deiner normalen Sprache ab.</string>
+    <string name="train_fair_title">Ordentliches Ergebnis</string>
+    <string name="train_fair_desc">Es sollte klappen, aber vielleicht musst du die Empfindlichkeit anpassen.</string>
+    <string name="train_poor_title">Schwer zu unterscheiden</string>
+    <string name="train_poor_desc">Die Aufnahmen unterscheiden sich stark oder der Satz klingt wie normale Sprache. Versuch es an einem ruhigeren Ort oder nimm einen längeren Satz.</string>
+    <string name="train_save">Speichern und zuhören</string>
+    <string name="train_again">Neu beginnen</string>
+    <string name="train_error_mic">Das Mikrofon konnte nicht genutzt werden. Versuch es noch einmal.</string>
+    <string name="train_error_quiet">Ich habe dich nicht gut gehört. Sprich nach der Aufforderung etwas lauter.</string>
+    <string name="train_error_short">Zu kurz. Sag nach der Aufforderung den ganzen Satz.</string>
+    <string name="train_error_long">Zu lang. Sag nur den Satz, ohne Pausen.</string>
+    <string name="train_privacy">Die Aufnahmen bleiben nur im Arbeitsspeicher und werden verworfen. Die App behält auf diesem Smartphone einen numerischen Stimmabdruck des Satzes.</string>
+
+    <!-- Voice commands. -->
+    <string name="group_commands">Sprachbefehle</string>
+    <string name="command_voice">Deine Stimme</string>
+    <string name="command_redo">Neu</string>
+    <string name="command_voice_desc">Nimm den Befehl einmal auf, damit ich ihn erkenne.</string>
+    <string name="command_overlay_desc">Damit ich die App öffnen kann, während du etwas anderes nutzt oder der Bildschirm aus ist.</string>
+    <string name="command_no_app">Die nötige App fehlt oder ist deaktiviert.</string>
+    <string name="command_not_allowed">Ich habe dich gehört, aber Android hat die App nicht öffnen lassen. Erlaube „Über anderen Apps einblenden“ unter Einstellungen, Sprachbefehle.</string>
+    <string name="command_prepare">Einrichten</string>
+    <string name="command_on">An</string>
+    <string name="command_customise">Anpassen</string>
+    <string name="commands_hint">Zum Ein- und Ausschalten tippen.</string>
+    <string name="commands_settings">Befehlseinstellungen</string>
+    <string name="home_title">Bring mich nach Hause</string>
+    <string name="home_phrase">Bring mich nach Hause</string>
+    <string name="home_desc">Sag „%1$s“ und Google Maps startet die Navigation nach Hause. „Hey Claude“ ist davor nicht nötig.</string>
+    <string name="home_address">Adresse oder Google-Maps-Link</string>
+    <string name="home_address_example">Straße, Hausnummer, Ort</string>
+    <string name="home_address_note">Nur auf diesem Smartphone gespeichert, nicht einmal in Sicherungen. Google Maps erhält sie beim Start der Navigation.</string>
+    <string name="home_address_saved">Nur auf diesem Smartphone gespeichert</string>
+    <string name="home_save">Adresse speichern</string>
+    <string name="home_change">Ändern</string>
+    <string name="home_opening">Navigation nach Hause startet…</string>
+    <string name="home_started">Google Maps mit dem Heimweg geöffnet.</string>
+    <string name="home_waiting">Entsperre das Smartphone, dann startet die Navigation.</string>
+    <string name="home_paste">Einfügen</string>
+    <string name="home_point">Punkt auf der Karte (%1$s)</string>
+    <string name="home_link">Für diesen Link fehlt noch ein Schritt</string>
+    <string name="home_link_desc">Kurzlinks verbergen die Adresse, und diese App hat kein Internet, um sie zu lesen. Öffne den Link in Maps, kopiere dort Adresse oder Koordinaten, komm zurück und tippe auf Einfügen. Das ist nur einmal nötig.</string>
+    <string name="home_bad_link">Das ist kein Google-Maps-Link. Füge einen aus Maps ein oder schreib die Adresse.</string>
+    <string name="home_link_open">In Maps öffnen</string>
+    <string name="home_short">Zuhause</string>
+    <string name="home_car">Auto</string>
+    <string name="home_walk">Zu Fuß</string>
+    <string name="home_bike">Rad</string>
+    <string name="home_already">Du bist schon auf dem Weg nach Hause.</string>
+    <string name="music_short">Musik</string>
+    <string name="music_title">Musik abspielen</string>
+    <string name="music_phrase">Öffne Spotify</string>
+    <string name="music_desc">Sag „%1$s“, dann öffnet Spotify und spielt dort weiter, wo du aufgehört hast.</string>
+    <string name="music_play">Gleich abspielen</string>
+    <string name="music_open">Nur öffnen</string>
+    <string name="music_opening">Spotify wird geöffnet…</string>
+    <string name="music_started">Spotify geöffnet.</string>
+    <string name="music_waiting">Entsperre das Smartphone, dann öffnet Spotify.</string>
+    <string name="phone_short">Telefon</string>
+    <string name="phone_title">Telefon öffnen</string>
+    <string name="phone_phrase">Öffne das Telefon</string>
+    <string name="phone_desc">Sag „%1$s“ und die Telefon-App öffnet. Sie ruft nie von selbst jemanden an.</string>
+    <string name="phone_app">Telefon-App</string>
+    <string name="phone_keypad">Tastenfeld</string>
+    <string name="phone_opening">Telefon wird geöffnet…</string>
+    <string name="phone_started">Telefon-App geöffnet.</string>
+    <string name="phone_waiting">Entsperre, dann öffnet die Telefon-App.</string>
+
+    <!-- Settings: headings, and what each section contains. -->
+    <string name="category_listening">Zuhören und Befehle</string>
+    <string name="category_look">Aussehen und Smartphone</string>
+    <string name="category_more">Daten und Hilfe</string>
+    <string name="group_opening">Claude öffnen</string>
+    <string name="group_behaviour">Verhalten</string>
+    <string name="group_shade">Schnelleinstellungen und Benachrichtigungen</string>
+    <string name="group_look">Aussehen</string>
+    <string name="group_backup">Sichern und übertragen</string>
+    <string name="group_support">Teilen und unterstützen</string>
+    <string name="group_language">Sprache</string>
+    <string name="group_about">Über die App</string>
+    <string name="group_help">Hilfe</string>
+    <string name="summary_opening">Sprachmodus oder Textchat</string>
+    <string name="summary_commands">Zuhause, Musik, Telefon</string>
+    <string name="summary_behaviour">Sperrbildschirm, Neustart, Vibration, Pause</string>
+    <string name="summary_shade">Kachel und dauerhafte Benachrichtigung</string>
+    <string name="summary_look">Farben, hell oder dunkel</string>
+    <string name="summary_backup">Speichern, wiederherstellen, zurücksetzen</string>
+    <string name="summary_help">Geführte Einrichtung und Rundgang</string>
+    <string name="summary_support">Freunden erzählen, Kaffee ausgeben</string>
+    <string name="summary_about">Datenschutz, Version, Mitwirkende</string>
+
+    <!-- Settings: opening Claude. -->
+    <string name="launch_voice">Sprachmodus</string>
+    <string name="launch_voice_needs_shizuku">Braucht Shizuku. Bis es bereit ist, öffnet sich der Textchat.</string>
+    <string name="launch_text">Textchat</string>
+    <string name="launch_test_now">Jetzt testen</string>
+    <string name="launch_test_delayed">Test in 5 s</string>
+    <string name="launch_test_delayed_toast">Geh zum Startbildschirm. Claude öffnet in 5 Sekunden.</string>
+    <string name="launch_voice_desc">Öffnet gleich zuhörend, wie mit der Seitentaste.</string>
+    <string name="launch_text_desc">Geht ohne Shizuku, braucht aber „Über anderen Apps einblenden“.</string>
+    <string name="launch_test_title">Ohne Sprechen testen</string>
+    <string name="launch_test_desc">Prüft nur, ob Claude aufgeht.</string>
+
+    <!-- Settings: while listening. -->
+    <string name="locked_title">Bei ausgeschaltetem Bildschirm zuhören</string>
+    <string name="locked_desc">Hört dich auch bei gesperrtem Smartphone und öffnet Claude, sobald du es entsperrst. Braucht mehr Akku.</string>
+    <string name="auto_start_title">Nach einem Neustart fortsetzen</string>
+    <string name="auto_start_desc">Hört von selbst wieder zu, sobald Shizuku läuft. Bis dahin geht es per Tipp auf eine Benachrichtigung.</string>
+    <string name="vibrate_title">Vibrieren, wenn ich gehört werde</string>
+    <string name="vibrate_desc">Ein kurzes Vibrieren, sobald der Satz erkannt wird.</string>
+    <string name="glow_title">Bildschirmrand leuchten lassen</string>
+    <string name="glow_desc">Wenn ich dich höre, leuchtet der Rand in deinen Farben, über jeder App. Nicht auf dem Sperrbildschirm.</string>
+    <string name="glow_heard">Gehört</string>
+    <string name="glow_listening">Claude hört zu</string>
+    <string name="glow_overlay_desc">Android verlangt das, bevor ich das Licht über anderen Apps zeigen darf.</string>
+    <string name="cooldown_label">Pause nach dem Öffnen von Claude: %1$d s</string>
+    <string name="cooldown_desc">So lange pausiert das Zuhören mindestens. Es wartet auch, bis keine andere App das Mikrofon nutzt.</string>
+
+    <!-- Settings: notification and tile. -->
+    <string name="notification_toggle">Dauerhafte Benachrichtigung</string>
+    <string name="notification_toggle_desc">Zeigt, dass zugehört wird. Ohne sie funktioniert alles genauso.</string>
+    <string name="notification_block">Schalte diese Kategorie aus. Das ist nur einmal nötig.</string>
+    <string name="notification_unblock">Schalte diese Kategorie ein.</string>
+    <string name="tile_title">Schnelleinstellungs-Kachel</string>
+    <string name="tile_desc">Zeigt die Kachel in deiner Leiste, um das Zuhören per Wischen ein- und auszuschalten.</string>
+    <string name="tile_look_on">Hell: hört zu</string>
+    <string name="tile_look_off">Gedimmt: aus</string>
+    <string name="tile_look_note">Achte auf dieses Symbol. Form und Farben hängen vom Smartphone ab.</string>
+    <string name="tile_add_by_hand">Bearbeite die Schnelleinstellungen und zieh Hey Claude hinein.</string>
+    <string name="tile_remove_by_hand">Ohne Shizuku kann ich sie nicht entfernen: Bearbeite die Schnelleinstellungen und zieh sie heraus.</string>
+
+    <!-- Settings: look. -->
+    <string name="mode_system">Automatisch</string>
+    <string name="mode_light">Hell</string>
+    <string name="mode_dark">Dunkel</string>
+    <string name="theme_amber">Bernstein</string>
+    <string name="theme_green">Grün</string>
+    <string name="theme_blue">Blau</string>
+    <string name="theme_violet">Violett</string>
+    <string name="theme_rose">Rosé</string>
+    <string name="theme_phone">Telefon</string>
+    <string name="theme_custom">Eigenes</string>
+    <string name="color_first">Farbe 1</string>
+    <string name="color_second">Farbe 2</string>
+    <string name="color_hue">Farbton</string>
+    <string name="color_saturation">Sättigung</string>
+    <string name="color_lightness">Helligkeit</string>
+
+    <!-- Settings: language. -->
+    <string name="language_auto">Automatisch</string>
+
+    <!-- Settings: backup and reset. -->
+    <string name="backup_title">Nimm deine Einstellungen mit</string>
+    <string name="backup_desc">Speichere Einstellungen und trainierte Sätze und öffne sie auf einem anderen Smartphone. Die Datei enthält deinen Stimmabdruck: Gib sie niemandem.</string>
+    <string name="backup_restore">Wiederherstellen</string>
+    <string name="backup_saved">Gespeichert.</string>
+    <string name="backup_save_failed">Speichern fehlgeschlagen. Versuch einen anderen Ordner.</string>
+    <string name="backup_restored">Einstellungen wiederhergestellt.</string>
+    <string name="backup_restore_failed">Diese Datei ist nicht verwendbar. Nichts wurde geändert.</string>
+    <string name="backup_local">Auf diesem Smartphone speichern</string>
+    <string name="backup_local_desc">Du wählst den Ordner, zum Beispiel Downloads.</string>
+    <string name="backup_online">Online speichern</string>
+    <string name="backup_online_desc">Google Drive, OneDrive, Dropbox oder eine andere deiner Apps.</string>
+    <string name="backup_restore_desc">Öffne eine gespeicherte Datei vom Smartphone oder aus der Cloud.</string>
+    <string name="reset_title">Einstellungen zurücksetzen</string>
+    <string name="reset_desc">Stellt alles wie direkt nach der Installation ein.</string>
+    <string name="reset_question">Alles zurücksetzen?</string>
+    <string name="reset_explain">Thema, Empfindlichkeit, Sprache und alle anderen Optionen werden zurückgesetzt, und als Satz gilt wieder das enthaltene „Hey Claude“. Sichere sie vorher, falls du sie noch brauchst.</string>
+    <string name="reset_phrases">Auch trainierte Sätze löschen</string>
+    <string name="reset_phrases_desc">Das lässt sich nicht rückgängig machen.</string>
+    <string name="reset_confirm">Zurücksetzen</string>
+    <string name="reset_done">Alles ist zurückgesetzt.</string>
+
+    <!-- Settings: help. -->
+    <string name="help_guide">Geführte Einrichtung wiederholen</string>
+    <string name="help_guide_desc">Berechtigungen, Satz und Aussehen, Schritt für Schritt. Deine Einstellungen bleiben erhalten.</string>
+    <string name="help_tour">Kurzer Rundgang</string>
+    <string name="help_tour_desc">Zeigt, wo alles ist und was es macht.</string>
+
+    <!-- Settings: passing the app on. -->
+    <string name="support_title">Gefällt dir Hey Claude?</string>
+    <string name="support_desc">Die App ist kostenlos und mit Sorgfalt gemacht. So hilfst du ihr zu wachsen.</string>
+    <string name="share_send">An Freunde schicken</string>
+    <string name="share_send_desc">Teilt den Link über eine App deiner Wahl.</string>
+    <string name="share_qr">QR-Code</string>
+    <string name="share_qr_desc">Mit der Kamera scannen und direkt auf der Download-Seite landen.</string>
+    <string name="share_message">Ich öffne Claude einfach mit „Hey Claude“. Probier es auch aus: %1$s</string>
+    <string name="donate_with">Mit %1$s spenden</string>
+    <string name="donate_desc">Gib mir einen Kaffee aus. Die Seite öffnet im Browser.</string>
+
+    <!-- Settings: about. -->
+    <string name="about_version">Version %1$s</string>
+    <string name="about_privacy">Deine Stimme bleibt hier</string>
+    <string name="about_unofficial">Unabhängiges Projekt</string>
+    <string name="about_source">Open Source</string>
+    <string name="footer_privacy">Diese App hat keinen Internetzugriff. Ton wird auf dem Smartphone in Stücken von 80 ms verarbeitet und nie gespeichert.</string>
+    <string name="footer_unofficial">Inoffizielles Projekt, nicht mit Anthropic verbunden oder von Anthropic unterstützt.</string>
+    <string name="footer_credit">Basiert auf dem Open-Source-Projekt hey-claude-android von serifdrms.</string>
+    <string name="footer_author">Entwickelt von %1$s</string>
+
+    <!-- Search. -->
+    <string name="search_hint">Optionen durchsuchen</string>
+    <string name="search_suggestions">Vorschläge</string>
+    <string name="search_clear">Löschen</string>
+    <string name="search_complete">Vervollständigen</string>
+    <string name="search_nothing">Nichts gefunden</string>
+    <string name="search_nothing_desc">Versuch ein anderes Wort, etwa „Farbe“ oder „Akku“.</string>
+    <string name="search_theme">Farbthema</string>
+    <string name="search_mode">Hell oder dunkel</string>
+    <string name="search_cooldown">Pause nach dem Öffnen von Claude</string>
+</resources>

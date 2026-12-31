@@ -1,0 +1,268 @@
+package io.github.serifdrms.heyclaude.ui
+
+import android.Manifest
+import android.content.Context
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.serifdrms.heyclaude.R
+import io.github.serifdrms.heyclaude.isGranted
+import io.github.serifdrms.heyclaude.isInstalled
+import io.github.serifdrms.heyclaude.launch.ClaudeLauncher
+import io.github.serifdrms.heyclaude.launch.LaunchMethod
+import io.github.serifdrms.heyclaude.mayRecord
+import io.github.serifdrms.heyclaude.open
+import io.github.serifdrms.heyclaude.openStore
+import io.github.serifdrms.heyclaude.service.ListenerStatus
+import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
+import io.github.serifdrms.heyclaude.shizuku.ShizukuStatus
+import kotlinx.coroutines.launch
+
+internal data class SetupState(
+    val microphone: Boolean,
+    val notifications: Boolean,
+    val overlay: Boolean,
+    val battery: Boolean,
+    val claudeInstalled: Boolean,
+    /** Null when Android won't say. */
+    val claudeIsAssistant: Boolean?,
+)
+
+internal fun readSetup(context: Context): SetupState {
+    val power = context.getSystemService(PowerManager::class.java)
+    return SetupState(
+        microphone = context.mayRecord,
+        notifications = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            context.isGranted(Manifest.permission.POST_NOTIFICATIONS),
+        overlay = Settings.canDrawOverlays(context),
+        battery = power.isIgnoringBatteryOptimizations(context.packageName),
+        claudeInstalled = context.isInstalled(ClaudeLauncher.PACKAGE),
+        claudeIsAssistant = runCatching {
+            Settings.Secure.getString(context.contentResolver, "assistant")
+        }.getOrNull()?.startsWith(ClaudeLauncher.PACKAGE + "/"),
+    )
+}
+
+/** Folds out to show what the app needs, and says at a glance whether anything is missing. */
+@Composable
+internal fun SetupPanel(
+    setup: SetupState,
+    shizuku: ShizukuStatus,
+    method: LaunchMethod,
+    status: ListenerStatus,
+    modifier: Modifier,
+    onChanged: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val voice = method == LaunchMethod.ASSIST_KEY
+    val missing = listOf(
+        setup.microphone,
+        setup.notifications,
+        setup.battery,
+        setup.claudeInstalled,
+        if (voice) shizuku == ShizukuStatus.READY else setup.overlay,
+        !voice || setup.claudeIsAssistant != false,
+    ).count { !it }
+    var expanded by rememberSaveable { mutableStateOf(missing > 0) }
+
+    Panel(modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .rowShape()
+                .clickable { expanded = !expanded }
+                .rowPadding(),
+        ) {
+            StatusBadge(missing)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.setup_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    when {
+                        missing > 0 -> pluralStringResource(R.plurals.setup_missing, missing, missing)
+                        status is ListenerStatus.Error -> stringResource(R.string.setup_trouble)
+                        status.isActive -> stringResource(R.string.setup_running)
+                        else -> stringResource(R.string.setup_complete)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (missing > 0) scheme.primary else scheme.onSurfaceVariant,
+                )
+            }
+            Chevron(expanded)
+        }
+
+        AnimatedVisibility(expanded) {
+            SetupSteps(SetupStep.entries, setup, shizuku, onChanged)
+        }
+    }
+}
+
+internal enum class SetupStep { MICROPHONE, NOTIFICATIONS, BATTERY, CLAUDE, ASSISTANT, SHIZUKU, OVERLAY }
+
+/** The given steps, each with a check or the button that takes care of it. */
+@Composable
+internal fun SetupSteps(steps: List<SetupStep>, setup: SetupState, shizuku: ShizukuStatus, onChanged: () -> Unit) {
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { onChanged() }
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        steps.forEach { step ->
+            when (step) {
+                SetupStep.MICROPHONE -> SetupRow(
+                    R.drawable.ic_mic, R.string.setup_mic, stringResource(R.string.setup_mic_desc),
+                    setup.microphone, R.string.grant,
+                ) { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+                SetupStep.NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    SetupRow(
+                        R.drawable.ic_bell, R.string.setup_notifications, stringResource(R.string.setup_notifications_desc),
+                        setup.notifications, R.string.grant,
+                    ) { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                }
+                SetupStep.BATTERY -> SetupRow(
+                    R.drawable.ic_battery, R.string.setup_battery, stringResource(R.string.setup_battery_desc),
+                    setup.battery, R.string.open_settings,
+                ) {
+                    context.open(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:${context.packageName}")
+                }
+                SetupStep.CLAUDE -> SetupRow(
+                    R.drawable.ic_chat, R.string.setup_claude, stringResource(R.string.setup_claude_desc),
+                    setup.claudeInstalled, R.string.open_store,
+                ) { context.openStore(ClaudeLauncher.PACKAGE) }
+                SetupStep.ASSISTANT -> SetupRow(
+                    R.drawable.ic_spark, R.string.setup_assistant,
+                    stringResource(
+                        if (setup.claudeIsAssistant == null) R.string.setup_assistant_unknown else R.string.setup_assistant_desc,
+                    ),
+                    setup.claudeIsAssistant == true, R.string.open_settings,
+                ) {
+                    if (!context.open(Settings.ACTION_VOICE_INPUT_SETTINGS)) {
+                        context.open(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+                    }
+                }
+                SetupStep.SHIZUKU -> ShizukuRow(shizuku)
+                SetupStep.OVERLAY -> SetupRow(
+                    R.drawable.ic_layers, R.string.setup_overlay, stringResource(R.string.setup_overlay_desc),
+                    setup.overlay, R.string.open_settings,
+                ) { context.open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}") }
+            }
+        }
+    }
+}
+
+/** A check once everything is set up, otherwise the number of steps left. */
+@Composable
+private fun StatusBadge(missing: Int) {
+    val scheme = MaterialTheme.colorScheme
+    AnimatedContent(
+        targetState = missing,
+        transitionSpec = {
+            (fadeIn(tween(250)) + scaleIn(spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow), 0.5f))
+                .togetherWith(fadeOut(tween(120)))
+        },
+        label = "setup badge",
+    ) { left ->
+        if (left == 0) {
+            Badge(R.drawable.ic_check, size = 36)
+        } else {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(36.dp)
+                    .border(2.dp, scheme.primary, CircleShape),
+            ) {
+                Text(left.toString(), style = MaterialTheme.typography.titleSmall, color = scheme.primary)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SetupRow(
+    @DrawableRes icon: Int,
+    title: Int,
+    description: String,
+    done: Boolean,
+    action: Int,
+    onAction: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Label(stringResource(title), description, Modifier.weight(1f), icon)
+        Spacer(Modifier.width(12.dp))
+        if (done) {
+            Badge(R.drawable.ic_check)
+        } else {
+            PillButton(stringResource(action), onAction)
+        }
+    }
+}
+
+@Composable
+private fun ShizukuRow(status: ShizukuStatus) {
+    val context = LocalContext.current
+    val description = when (status) {
+        ShizukuStatus.NOT_INSTALLED -> R.string.shizuku_not_installed
+        ShizukuStatus.NOT_RUNNING -> R.string.shizuku_not_running
+        ShizukuStatus.UNSUPPORTED -> R.string.shizuku_unsupported
+        ShizukuStatus.NO_PERMISSION -> R.string.shizuku_no_permission
+        ShizukuStatus.READY -> R.string.shizuku_ready
+    }
+    val action = when (status) {
+        ShizukuStatus.NOT_INSTALLED, ShizukuStatus.UNSUPPORTED -> R.string.open_store
+        ShizukuStatus.NOT_RUNNING -> R.string.shizuku_open
+        else -> R.string.grant
+    }
+    SetupRow(R.drawable.ic_bolt, R.string.setup_shizuku, stringResource(description), status == ShizukuStatus.READY, action) {
+        when (status) {
+            ShizukuStatus.NOT_INSTALLED, ShizukuStatus.UNSUPPORTED ->
+                context.openStore(ShizukuBridge.MANAGER_PACKAGE)
+            ShizukuStatus.NOT_RUNNING -> ShizukuBridge.openManager(context)
+            ShizukuStatus.NO_PERMISSION -> if (!ShizukuBridge.requestPermission()) {
+                Toast.makeText(context, R.string.shizuku_grant_in_app, Toast.LENGTH_LONG).show()
+                ShizukuBridge.openManager(context)
+            }
+            ShizukuStatus.READY -> Unit
+        }
+    }
+}

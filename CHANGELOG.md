@@ -1,5 +1,47 @@
 # Changelog
 
+Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3.1 is the original by serifdrms.
+
+## 0.6.0
+
+- Light around the edge of the screen when the phrase is heard and, if wanted, for as long as Claude listens. Uses the colours of the theme and goes above any app.
+
+## 0.5.0 (modified version)
+
+Changes made by andreds to the original project by serifdrms:
+
+- Optional listening while the screen is off or locked (on by default). Holds a partial wake lock.
+- Turns the screen on through Shizuku before opening Claude if the phone is locked.
+- Italian translation.
+- Trainable wake phrases: five recordings plus ordinary speech, matched on the phone. Only embeddings are stored.
+- Redesigned screens, match meter with peak hold, last activation, vibration, default assistant check.
+- Heard while locked: shows the unlock prompt, then opens Claude after the unlock.
+- Resumes listening after a reboot, through Shizuku or a notification.
+- Skips the neural networks while the room is quiet.
+- New look with themes, free colours and a light/dark choice; Quick Settings tile with preview.
+- Settings and trained phrases can be saved to a file and restored on another phone.
+- New logo and an animated opening in the colours of the active theme.
+- Trying the phrase no longer opens Claude; stricter sensitivity levels.
+- Search over all options, with suggestions.
+- Lower default threshold for the bundled model.
+- Spanish, French, German, Brazilian Portuguese and Simplified Chinese, with a language choice in the settings.
+- Active navigation icons give off light; stronger light in light mode; the name moves seamlessly from the opening to the home page.
+- Backup to the phone or, through the share sheet, to Drive and similar apps.
+- Elements make an entrance while scrolling and when changing page.
+- Icons for settings, setup steps and search results.
+- Reset to defaults; warmer amber theme.
+- Privacy note on the home page.
+- Guided first start and a quick tour, both repeatable from the settings.
+- Voice command that starts navigation home in Google Maps. The address stays on the phone and out of backups.
+  Two more commands open Spotify and the phone app; all three can be switched on the home page.
+  Home can be an address, coordinates or a Google Maps link.
+- Settings sections fold away; search and shortcuts open the right one.
+- Asking for the way home again while Maps is navigating only brings it back to the front.
+- About section; brighter lava light.
+- Optional section to pass the app on, with a QR code, and to donate.
+- Opens faster: models load in the background, pages are built when needed, shorter opening.
+- Code split by topic, more unit tests, CONTRIBUTING.md; the release variant installs over a debug build.
+
 ## 0.3.1
 
 - Doesn't reopen the microphone while another app (such as Claude's voice mode) is recording, and steps aside immediately if one starts. Fixes Claude not hearing you after the first reply.

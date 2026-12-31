@@ -1,3 +1,4 @@
+// Modified by andreds; see CHANGELOG.md.
 package io.github.serifdrms.heyclaude.wakeword
 
 /**
@@ -69,6 +70,15 @@ class FeatureExtractor(
         while (features.size > maxFeatures) features.removeFirst()
     }
 
+    /** Embeds a whole clip from a clean start, one embedding per 80 ms. */
+    fun embed(clip: ShortArray): Array<FloatArray> {
+        reset()
+        return Array(clip.size / CHUNK_SAMPLES) { i ->
+            accept(clip.copyOfRange(i * CHUNK_SAMPLES, (i + 1) * CHUNK_SAMPLES))
+            features.last()
+        }
+    }
+
     /** The last [count] embeddings, oldest first, or null until enough audio has been seen. */
     fun latest(count: Int): Array<FloatArray>? {
         if (features.size < count) return null
@@ -79,6 +89,7 @@ class FeatureExtractor(
     companion object {
         const val SAMPLE_RATE = 16_000
         const val CHUNK_SAMPLES = 1280
+        const val CHUNK_MS = 80
         const val MEL_CONTEXT_SAMPLES = 480
         const val MEL_BINS = 32
         const val MEL_WINDOW = 76

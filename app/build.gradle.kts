@@ -1,3 +1,4 @@
+// Modified by andreds; see CHANGELOG.md.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -14,8 +15,8 @@ android {
         applicationId = "io.github.serifdrms.heyclaude"
         minSdk = 29
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.3.1"
+        versionCode = 9
+        versionName = "0.6.0"
 
         // Real phones only; keeps the APK small.
         ndk {
@@ -24,7 +25,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Debuggable builds run Compose animations noticeably slower. Turn this back on to
+            // attach the debugger.
+            isDebuggable = false
+        }
         release {
+            // The fastest variant and the one to use every day. It borrows the debug key so that
+            // it installs over a debug build and keeps its data. Sign with your own key to publish.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -54,6 +63,7 @@ kotlin {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.zxing.core)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(platform(libs.androidx.compose.bom))

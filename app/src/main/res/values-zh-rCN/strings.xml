@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hey Claude</string>
+
+    <!-- Buttons used in several places. -->
+    <string name="action_stop">停止</string>
+    <string name="grant">允许</string>
+    <string name="open_settings">设置</string>
+    <string name="open_store">Play 商店</string>
+    <string name="back">返回</string>
+    <string name="next">下一步</string>
+    <string name="cancel">取消</string>
+    <string name="expand">展开</string>
+    <string name="collapse">收起</string>
+
+    <!-- Notifications and the Quick Settings tile. -->
+    <string name="notification_channel">聆听</string>
+    <string name="notification_channel_visible">聆听（可见）</string>
+    <string name="notification_title">正在等待唤醒词</string>
+    <string name="notification_title_phrase">正在等待“%1$s”</string>
+    <string name="notification_text">音频仅保留在本机。</string>
+    <string name="event_channel">启动与停止</string>
+    <string name="event_started">Hey Claude 正在聆听</string>
+    <string name="event_stopped">Hey Claude 已停止</string>
+    <string name="resume_channel">恢复聆听</string>
+    <string name="resume_title">Hey Claude 未在聆听</string>
+    <string name="resume_text">点按即可恢复。</string>
+    <string name="tile_on">正在聆听</string>
+    <string name="tile_off">已关闭</string>
+
+    <!-- Navigation. -->
+    <string name="tab_home">主页</string>
+    <string name="tab_voice">语音</string>
+    <string name="tab_settings">设置</string>
+
+    <!-- Home page: what the app is doing. -->
+    <string name="orb_start">点按麦克风开始</string>
+    <string name="orb_stop">点按麦克风停止</string>
+    <string name="status_stopped">已停止</string>
+    <string name="status_listening">正在聆听</string>
+    <string name="status_paused_locked">屏幕已锁定。</string>
+    <string name="status_paused_cooldown">Claude 刚刚打开。</string>
+    <string name="status_paused_mic_busy">其他应用（例如 Claude）正在使用麦克风。</string>
+    <string name="status_error_models">无法加载语音模型。</string>
+    <string name="status_error_mic">无法打开麦克风。</string>
+    <string name="status_error_permission">缺少麦克风权限。</string>
+    <string name="status_listening_desc">请说“%1$s”</string>
+    <string name="status_paused">已暂停</string>
+    <string name="status_error">出现问题</string>
+    <string name="status_stopped_desc">我现在没有在听。</string>
+    <string name="heard_title">听到你了</string>
+    <string name="event_heard">%1$s 听到了你（%2$d%%）</string>
+    <string name="result_opening">正在打开 Claude…</string>
+    <string name="result_voice">已发送助理键。如果 Claude 没有打开，请在“初始设置”中检查默认助理。</string>
+    <string name="result_text">未使用 Shizuku：已请求 Android 打开文字聊天。</string>
+    <string name="result_failed">无法打开 Claude。请检查“初始设置”。</string>
+    <string name="result_waiting">解锁手机后 Claude 即会打开。</string>
+    <string name="result_not_unlocked">手机未及时解锁。</string>
+    <string name="privacy_short">一切都留在本机，无需联网</string>
+    <string name="privacy_long">Hey Claude 没有联网权限：即使麦克风开启，也没有人能通过它监听你。它只在本机识别你的唤醒词，绝不保存音频。Claude 打开后，你说的话由 Claude 应用处理。</string>
+    <string name="advice_title">用你的声音训练</string>
+    <string name="advice_desc">内置唤醒词主要识别英语口音。只需训练一分钟，无论你说哪种语言，Hey Claude 都能学会你的声音。</string>
+
+    <!-- What the app needs. -->
+    <string name="setup_title">初始设置</string>
+    <string name="setup_mic">麦克风</string>
+    <string name="setup_mic_desc">用于听取唤醒词。</string>
+    <string name="setup_notifications">通知</string>
+    <string name="setup_notifications_desc">显示聆听已开启，并可将其停止。</string>
+    <string name="setup_overlay">显示在其他应用上层</string>
+    <string name="setup_overlay_desc">仅在 Shizuku 未运行、需改为打开文字聊天时使用。</string>
+    <string name="setup_battery">关闭电池优化</string>
+    <string name="setup_battery_desc">防止手机让应用休眠。</string>
+    <string name="setup_claude">Claude 应用</string>
+    <string name="setup_claude_desc">必须已安装。</string>
+    <string name="setup_shizuku">Shizuku</string>
+    <string name="setup_assistant">默认助理</string>
+    <string name="setup_assistant_desc">Claude 必须是手机的数字助理。</string>
+    <string name="setup_assistant_unknown">请自行确认 Claude 是数字助理：Android 不会告知本应用。</string>
+    <string name="setup_complete">全部就绪，无需其他操作。</string>
+    <string name="setup_running">一切运行顺畅</string>
+    <string name="setup_trouble">已设置，但聆听出现问题</string>
+    <plurals name="setup_missing">
+        <item quantity="other">还差 %d 步</item>
+    </plurals>
+    <string name="shizuku_not_installed">让应用触发助理键，使 Claude 以语音模式打开。</string>
+    <string name="shizuku_not_running">未运行。请在 Shizuku 应用中启动（每次重启后都需要）。</string>
+    <string name="shizuku_unsupported">此 Shizuku 版本过旧，请更新。</string>
+    <string name="shizuku_no_permission">正在运行。请允许本应用使用它。</string>
+    <string name="shizuku_ready">已就绪。Claude 将以语音模式打开。</string>
+    <string name="shizuku_open">打开</string>
+    <string name="shizuku_grant_in_app">请在 Shizuku 应用的列表中允许 Hey Claude。</string>
+
+    <!-- First start. -->
+    <string name="guide_skip">跳过</string>
+    <string name="guide_start">开始吧</string>
+    <string name="guide_welcome">欢迎</string>
+    <string name="guide_welcome_text">说“Hey Claude”，Claude 就会打开并准备聆听。只需几步即可完成设置。</string>
+    <string name="guide_hearing">让我听到你</string>
+    <string name="guide_hearing_text">麦克风必不可少，另外两项可让聆听更稳定。</string>
+    <string name="guide_opening">如何打开 Claude？</string>
+    <string name="guide_opening_text">语音模式会立即开始聆听，但需要免费应用 Shizuku。文字聊天则不需要。</string>
+    <string name="guide_phrase">教我认识你的声音</string>
+    <string name="guide_phrase_text">只需五段短录音和一小段朗读，即可学会你的口音。也可以稍后在“语音”中进行。</string>
+    <string name="guide_look">打造你的风格</string>
+    <string name="guide_look_text">选择你喜欢的颜色，随时可以更改。</string>
+    <string name="guide_ready">一切就绪</string>
+    <string name="guide_ready_text">从现在起，说“%1$s”即可打开 Claude。接下来快速了解一下应用。</string>
+    <string name="guide_ready_no_mic">没有麦克风权限，我还听不到你。你可以随时在主页允许。</string>
+    <string name="guide_finish">开始聆听</string>
+    <string name="guide_finish_open">进入应用</string>
+
+    <!-- Quick tour. -->
+    <string name="tour_mic">点按即可开始或停止聆听。光芒会随你的声音增强。</string>
+    <string name="tour_setup">出现问题？在这里查看缺少什么以及如何解决。</string>
+    <string name="tour_voice">在这里选择或训练唤醒词、进行测试并调整灵敏度。</string>
+    <string name="tour_settings">主题、通知、备份等一切设置。在此输入即可快速找到选项。</string>
+    <string name="tour_done">知道了</string>
+
+    <!-- Voice page: phrases and sensitivity. -->
+    <string name="group_phrase">唤醒词</string>
+    <string name="phrase_bundled_desc">内置。英语口音效果最佳。</string>
+    <string name="phrase_personal_desc">已用你的声音训练</string>
+    <string name="phrase_delete">删除“%1$s”</string>
+    <string name="train_open">用我的声音训练唤醒词</string>
+    <string name="sensitivity_title">灵敏度</string>
+    <string name="sensitivity_desc">听不到你时调高，自行打开时调低。</string>
+    <string name="sensitivity_low">更严格</string>
+    <string name="sensitivity_high">更易触发</string>
+
+    <!-- Voice page: trying the phrase. -->
+    <string name="test_title">测试你的唤醒词</string>
+    <string name="test_desc">说一遍即可。此处不会打开 Claude。</string>
+    <string name="test_start">测试</string>
+    <string name="test_again">再试一次</string>
+    <string name="test_wait">正在准备…</string>
+    <string name="test_say">现在请说“%1$s”</string>
+    <string name="test_good">已识别</string>
+    <string name="test_good_desc">当前设置效果良好。</string>
+    <string name="test_close">差一点</string>
+    <string name="test_close_desc">请稍微调高灵敏度，或靠近手机再试。</string>
+    <string name="test_miss">未识别</string>
+    <string name="test_miss_desc">请再试一次。如果多次失败，请用你的声音训练。</string>
+    <string name="test_busy">麦克风被占用</string>
+    <string name="test_busy_desc">可能有其他应用正在使用，请稍后再试。</string>
+
+    <!-- Training a phrase. -->
+    <string name="train_title">语音训练</string>
+    <string name="train_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="train_phrase_title">你想说什么？</string>
+    <string name="train_phrase_desc">选择一个短语或自己输入。三个音节以上效果最好：单个短词更容易误触发。</string>
+    <string name="train_phrase_label">唤醒词</string>
+    <string name="train_samples_title">说五遍“%1$s”</string>
+    <string name="train_samples_desc">在安静的地方逐次录制。自然地说话，并稍微变换距离和语调。</string>
+    <string name="train_samples_count">已录制 %1$d/%2$d</string>
+    <string name="train_say_now">现在请说“%1$s”</string>
+    <string name="train_record">录制</string>
+    <string name="train_ordinary_title">现在正常说话</string>
+    <string name="train_ordinary_desc">大声朗读下面的文字约 15 秒，不要说“%1$s”。这样应用就能区分唤醒词和平常说话。</string>
+    <string name="train_ordinary_text">今天早上我吃了早饭，然后出门买东西。天气很好，街上到处都是人。明天我想给朋友打个电话，看一部电影，也许再做点好吃的当晚饭。</string>
+    <string name="train_read_now">请大声朗读</string>
+    <string name="train_record_ordinary">开始朗读</string>
+    <string name="train_idle">准备好就开始</string>
+    <string name="train_ready">请准备…</string>
+    <string name="train_working">请稍候…</string>
+    <string name="train_level">音量</string>
+    <string name="train_time">时间</string>
+    <string name="train_good_title">效果很好</string>
+    <string name="train_good_desc">唤醒词与你平常说话区分明显。</string>
+    <string name="train_fair_title">效果尚可</string>
+    <string name="train_fair_desc">应该可以使用，但可能需要调整灵敏度。</string>
+    <string name="train_poor_title">难以区分</string>
+    <string name="train_poor_desc">各次录音差异较大，或唤醒词与平常说话相近。请换个更安静的地方重试，或选择更长的短语。</string>
+    <string name="train_save">保存并开始聆听</string>
+    <string name="train_again">重新开始</string>
+    <string name="train_error_mic">无法使用麦克风，请重试。</string>
+    <string name="train_error_quiet">没有听清。请在提示后稍微大声一点。</string>
+    <string name="train_error_short">太短了。请在提示后说出完整短语。</string>
+    <string name="train_error_long">太长了。请只说唤醒词，不要停顿。</string>
+    <string name="train_privacy">录音仅存在于内存中并会被丢弃。应用只在本机保留该短语的数字声纹。</string>
+
+    <!-- Voice commands. -->
+    <string name="group_commands">语音命令</string>
+    <string name="command_voice">你的声音</string>
+    <string name="command_redo">重录</string>
+    <string name="command_voice_desc">录制一次命令，我就能识别它。</string>
+    <string name="command_overlay_desc">允许在你使用其他应用或熄屏时打开应用。</string>
+    <string name="command_no_app">所需应用未安装或已停用。</string>
+    <string name="command_not_allowed">我听到了，但 Android 不允许打开应用。请在“设置”的“语音命令”中允许“显示在其他应用上层”。</string>
+    <string name="command_prepare">去设置</string>
+    <string name="command_on">已开启</string>
+    <string name="command_customise">自定义</string>
+    <string name="commands_hint">点按即可开启或关闭。</string>
+    <string name="commands_settings">命令设置</string>
+    <string name="home_title">带我回家</string>
+    <string name="home_phrase">带我回家</string>
+    <string name="home_desc">说“%1$s”，Google 地图就会开始导航回家。无需先说“Hey Claude”。</string>
+    <string name="home_address">地址或 Google 地图链接</string>
+    <string name="home_address_example">街道、门牌号、城市</string>
+    <string name="home_address_note">仅保存在本机，也不会进入备份。开始导航时会传给 Google 地图。</string>
+    <string name="home_address_saved">仅保存在本机</string>
+    <string name="home_save">保存地址</string>
+    <string name="home_change">更改</string>
+    <string name="home_opening">正在开始导航回家…</string>
+    <string name="home_started">已在 Google 地图中打开回家路线。</string>
+    <string name="home_waiting">解锁手机后即开始导航。</string>
+    <string name="home_paste">粘贴</string>
+    <string name="home_point">地图上的位置（%1$s）</string>
+    <string name="home_link">此链接还需一步</string>
+    <string name="home_link_desc">短链接会隐藏地址，而本应用没有联网权限，无法读取。请在地图中打开，复制地址或坐标，再返回点按“粘贴”。只需操作一次。</string>
+    <string name="home_bad_link">这不是 Google 地图链接。请粘贴地图中的链接，或输入地址。</string>
+    <string name="home_link_open">在地图中打开</string>
+    <string name="home_short">回家</string>
+    <string name="home_car">驾车</string>
+    <string name="home_walk">步行</string>
+    <string name="home_bike">骑行</string>
+    <string name="home_already">你已经在回家的路上了。</string>
+    <string name="music_short">音乐</string>
+    <string name="music_title">播放音乐</string>
+    <string name="music_phrase">打开 Spotify</string>
+    <string name="music_desc">说“%1$s”，Spotify 就会打开并从上次的位置继续播放。</string>
+    <string name="music_play">立即播放</string>
+    <string name="music_open">仅打开</string>
+    <string name="music_opening">正在打开 Spotify…</string>
+    <string name="music_started">已打开 Spotify。</string>
+    <string name="music_waiting">解锁手机后即打开 Spotify。</string>
+    <string name="phone_short">电话</string>
+    <string name="phone_title">打开电话</string>
+    <string name="phone_phrase">打开电话</string>
+    <string name="phone_desc">说“%1$s”，电话应用就会打开。绝不会自行拨打电话。</string>
+    <string name="phone_app">电话应用</string>
+    <string name="phone_keypad">拨号键盘</string>
+    <string name="phone_opening">正在打开电话…</string>
+    <string name="phone_started">已打开电话应用。</string>
+    <string name="phone_waiting">解锁后即打开电话应用。</string>
+
+    <!-- Settings: headings, and what each section contains. -->
+    <string name="category_listening">聆听与命令</string>
+    <string name="category_look">外观与手机</string>
+    <string name="category_more">数据与帮助</string>
+    <string name="group_opening">打开 Claude</string>
+    <string name="group_behaviour">行为</string>
+    <string name="group_shade">快捷设置与通知</string>
+    <string name="group_look">外观</string>
+    <string name="group_backup">备份与转移</string>
+    <string name="group_support">分享与支持</string>
+    <string name="group_language">语言</string>
+    <string name="group_about">关于</string>
+    <string name="group_help">帮助</string>
+    <string name="summary_opening">语音模式或文字聊天</string>
+    <string name="summary_commands">回家、音乐、电话</string>
+    <string name="summary_behaviour">锁屏、重启、振动、暂停</string>
+    <string name="summary_shade">磁贴与常驻通知</string>
+    <string name="summary_look">颜色、浅色或深色</string>
+    <string name="summary_backup">保存、恢复、重置</string>
+    <string name="summary_help">引导设置与快速导览</string>
+    <string name="summary_support">告诉朋友，请我喝咖啡</string>
+    <string name="summary_about">隐私、版本、致谢</string>
+
+    <!-- Settings: opening Claude. -->
+    <string name="launch_voice">语音模式</string>
+    <string name="launch_voice_needs_shizuku">需要 Shizuku。就绪之前会改为打开文字聊天。</string>
+    <string name="launch_text">文字聊天</string>
+    <string name="launch_test_now">立即测试</string>
+    <string name="launch_test_delayed">5 秒后测试</string>
+    <string name="launch_test_delayed_toast">请回到主屏幕。Claude 将在 5 秒后打开。</string>
+    <string name="launch_voice_desc">打开即开始聆听，与侧边键相同。</string>
+    <string name="launch_text_desc">无需 Shizuku，但需要“显示在其他应用上层”权限。</string>
+    <string name="launch_test_title">无需说话即可测试</string>
+    <string name="launch_test_desc">仅检查 Claude 能否打开。</string>
+
+    <!-- Settings: while listening. -->
+    <string name="locked_title">熄屏时聆听</string>
+    <string name="locked_desc">手机锁定时也能听到你，解锁后立即打开 Claude。会更耗电。</string>
+    <string name="auto_start_title">重启后恢复</string>
+    <string name="auto_start_desc">Shizuku 运行后自动恢复聆听。在此之前，可通过通知一键恢复。</string>
+    <string name="vibrate_title">听到我时振动</string>
+    <string name="vibrate_desc">识别到唤醒词时短促振动。</string>
+    <string name="glow_title">点亮屏幕边缘</string>
+    <string name="glow_desc">听到你时，屏幕边缘会以你的主题色亮起，显示在任何应用之上。锁屏时不显示。</string>
+    <string name="glow_heard">听到时</string>
+    <string name="glow_listening">Claude 聆听时</string>
+    <string name="glow_overlay_desc">Android 需要此权限，才允许我在其他应用上方显示光效。</string>
+    <string name="cooldown_label">打开 Claude 后暂停：%1$d 秒</string>
+    <string name="cooldown_desc">至少暂停聆听这么久，并会等到没有其他应用使用麦克风。</string>
+
+    <!-- Settings: notification and tile. -->
+    <string name="notification_toggle">常驻通知</string>
+    <string name="notification_toggle_desc">显示聆听已开启。关闭后聆听照常工作。</string>
+    <string name="notification_block">请关闭此类别。只需操作一次。</string>
+    <string name="notification_unblock">请开启此类别。</string>
+    <string name="tile_title">快捷设置磁贴</string>
+    <string name="tile_desc">在面板中显示磁贴，下滑即可开关聆听。</string>
+    <string name="tile_look_on">亮起：正在聆听</string>
+    <string name="tile_look_off">变暗：已关闭</string>
+    <string name="tile_look_note">请找到此图标。形状和颜色因手机而异。</string>
+    <string name="tile_add_by_hand">请编辑快捷设置面板，将 Hey Claude 拖入其中。</string>
+    <string name="tile_remove_by_hand">没有 Shizuku 无法移除：请编辑快捷设置面板并将其拖出。</string>
+
+    <!-- Settings: look. -->
+    <string name="mode_system">自动</string>
+    <string name="mode_light">浅色</string>
+    <string name="mode_dark">深色</string>
+    <string name="theme_amber">琥珀</string>
+    <string name="theme_green">绿色</string>
+    <string name="theme_blue">蓝色</string>
+    <string name="theme_violet">紫色</string>
+    <string name="theme_rose">玫瑰</string>
+    <string name="theme_phone">手机</string>
+    <string name="theme_custom">自定义</string>
+    <string name="color_first">颜色 1</string>
+    <string name="color_second">颜色 2</string>
+    <string name="color_hue">色相</string>
+    <string name="color_saturation">饱和度</string>
+    <string name="color_lightness">亮度</string>
+
+    <!-- Settings: language. -->
+    <string name="language_auto">自动</string>
+
+    <!-- Settings: backup and reset. -->
+    <string name="backup_title">带走你的设置</string>
+    <string name="backup_desc">保存设置和训练好的唤醒词，并在另一部手机上打开。文件包含你的声纹，请勿交给他人。</string>
+    <string name="backup_restore">恢复</string>
+    <string name="backup_saved">已保存。</string>
+    <string name="backup_save_failed">保存失败，请尝试其他文件夹。</string>
+    <string name="backup_restored">设置已恢复。</string>
+    <string name="backup_restore_failed">无法使用此文件，未做任何更改。</string>
+    <string name="backup_local">保存到本机</string>
+    <string name="backup_local_desc">由你选择文件夹，例如“下载”。</string>
+    <string name="backup_online">在线保存</string>
+    <string name="backup_online_desc">Google 云端硬盘、OneDrive、Dropbox 或你的其他应用。</string>
+    <string name="backup_restore_desc">打开已保存的文件，可来自手机或云端。</string>
+    <string name="reset_title">重置设置</string>
+    <string name="reset_desc">将一切恢复到刚安装时的状态。</string>
+    <string name="reset_question">重置所有设置？</string>
+    <string name="reset_explain">主题、灵敏度、语言及所有其他选项都将恢复默认，唤醒词也会恢复为内置的“Hey Claude”。如果以后可能还需要，请先备份。</string>
+    <string name="reset_phrases">同时删除训练好的唤醒词</string>
+    <string name="reset_phrases_desc">此操作无法撤销。</string>
+    <string name="reset_confirm">重置</string>
+    <string name="reset_done">所有设置已恢复默认。</string>
+
+    <!-- Settings: help. -->
+    <string name="help_guide">重新进行引导设置</string>
+    <string name="help_guide_desc">逐步设置权限、唤醒词和外观。现有设置会保留。</string>
+    <string name="help_tour">快速导览</string>
+    <string name="help_tour_desc">介绍各项功能的位置和用途。</string>
+
+    <!-- Settings: passing the app on. -->
+    <string name="support_title">喜欢 Hey Claude 吗？</string>
+    <string name="support_desc">本应用免费且用心制作。你可以这样帮助它成长。</string>
+    <string name="share_send">发送给朋友</string>
+    <string name="share_send_desc">通过你选择的应用分享链接。</string>
+    <string name="share_qr">二维码</string>
+    <string name="share_qr_desc">朋友用相机扫描即可进入下载页面。</string>
+    <string name="share_message">我只需说“Hey Claude”就能打开 Claude。你也试试：%1$s</string>
+    <string name="donate_with">通过 %1$s 捐赠</string>
+    <string name="donate_desc">请我喝杯咖啡。页面将在浏览器中打开。</string>
+
+    <!-- Settings: about. -->
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_privacy">你的声音留在本机</string>
+    <string name="about_unofficial">独立项目</string>
+    <string name="about_source">开源</string>
+    <string name="footer_privacy">本应用没有联网权限。音频以 80 毫秒为单位在手机上处理，绝不保存。</string>
+    <string name="footer_unofficial">非官方项目，与 Anthropic 无关，也未获其认可。</string>
+    <string name="footer_credit">基于 serifdrms 的开源项目 hey-claude-android。</string>
+    <string name="footer_author">作者：%1$s</string>
+
+    <!-- Search. -->
+    <string name="search_hint">搜索选项</string>
+    <string name="search_suggestions">建议</string>
+    <string name="search_clear">清除</string>
+    <string name="search_complete">补全</string>
+    <string name="search_nothing">无结果</string>
+    <string name="search_nothing_desc">换个词试试，例如“主题”或“电池”。</string>
+    <string name="search_theme">颜色主题</string>
+    <string name="search_mode">浅色或深色</string>
+    <string name="search_cooldown">打开 Claude 后暂停</string>
+</resources>

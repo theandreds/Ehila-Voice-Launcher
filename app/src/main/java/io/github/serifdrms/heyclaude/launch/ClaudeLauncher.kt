@@ -1,3 +1,4 @@
+// Modified by andreds; see CHANGELOG.md.
 package io.github.serifdrms.heyclaude.launch
 
 import android.content.ActivityNotFoundException
@@ -20,19 +21,32 @@ enum class LaunchMethod {
     ASSIST_INTENT,
 }
 
-enum class LaunchResult { OPENED_VOICE, OPENED_TEXT, FAILED }
+enum class LaunchResult {
+    OPENED_VOICE,
+    OPENED_TEXT,
+
+    /** Heard while locked; Claude opens as soon as the phone is unlocked. */
+    WAITING_FOR_UNLOCK,
+
+    /** Nobody unlocked the phone in time. */
+    NOT_UNLOCKED,
+    FAILED,
+
+    /** A voice command did its work. */
+    COMMAND_DONE,
+
+    /** Maps is already navigating home, so it was only brought to the front. */
+    COMMAND_ALREADY,
+    COMMAND_NO_APP,
+
+    /** Android doesn't let the app open another one from the background. */
+    COMMAND_NOT_ALLOWED,
+}
 
 object ClaudeLauncher {
 
     const val PACKAGE = "com.anthropic.claude"
     private const val TAG = "ClaudeLauncher"
-
-    fun isInstalled(context: Context): Boolean = try {
-        context.packageManager.getPackageInfo(PACKAGE, 0)
-        true
-    } catch (e: PackageManager.NameNotFoundException) {
-        false
-    }
 
     /**
      * Opens Claude with [method], falling back to the text chat if Shizuku isn't available.

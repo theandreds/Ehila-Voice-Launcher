@@ -1,0 +1,54 @@
+name: Something doesn't work
+description: It doesn't hear you, opens by itself, crashes, or does something else it shouldn't.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out personal details, such as your home address in a screenshot.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: If you can, say what you did just before.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Nothing Phone, Android 17
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Hey Claude
+      description: Settings → About
+      placeholder: 0.6.0
+    validations:
+      required: true
+  - type: dropdown
+    id: shizuku
+    attributes:
+      label: Shizuku
+      options:
+        - Running and allowed
+        - Installed, but not running
+        - Not used
+    validations:
+      required: true
+  - type: dropdown
+    id: phrase
+    attributes:
+      label: Which phrase?
+      options:
+        - The bundled "Hey Claude"
+        - One I trained
+        - A voice command
+        - It has nothing to do with the phrase
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional)
+      description: "For developers: `adb logcat -s ListenerService WakeWordEngine ShizukuBridge ClaudeLauncher VoiceCommands EdgeGlow`"
+      render: text

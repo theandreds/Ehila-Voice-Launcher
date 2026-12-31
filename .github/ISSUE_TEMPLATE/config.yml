@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problems with Claude itself
+    url: https://support.claude.com
+    about: This is an unofficial project. For the Claude app, your account or your plan, please ask Anthropic.

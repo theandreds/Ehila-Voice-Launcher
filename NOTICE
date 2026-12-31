@@ -1,6 +1,9 @@
 Hey Claude (Android)
 Copyright 2026 Ömer Şerif Durmuş
 
+Modified version with a new interface, trainable phrases and more (see CHANGELOG.md):
+Copyright 2026 andreds
+
 This product includes the following third-party components:
 
 openWakeWord (https://github.com/dscripka/openWakeWord)
@@ -22,6 +25,14 @@ Wake word model
 
 Shizuku API (https://github.com/RikkaApps/Shizuku-API)
   Copyright (c) 2021 RikkaW. Licensed under the MIT License.
+
+Manrope (https://github.com/googlefonts/manrope)
+  app/src/main/res/font/manrope_*.ttf
+  Copyright 2018 The Manrope Project Authors. Licensed under the SIL Open Font License,
+  Version 1.1 (https://openfontlicense.org).
+
+ZXing core (https://github.com/zxing/zxing)
+  Copyright ZXing authors. Licensed under the Apache License, Version 2.0.
 
 ONNX Runtime (https://github.com/microsoft/onnxruntime)
   Copyright Microsoft Corporation. Licensed under the MIT License.
