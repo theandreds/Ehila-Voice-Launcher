@@ -80,6 +80,7 @@ internal fun Modifier.mark(marks: TourMarks, stop: TourStop): Modifier =
 internal fun Tour(marks: TourMarks, onStop: suspend (TourStop) -> Unit, onDone: () -> Unit) {
     val look = LocalLook.current
     var stop by rememberSaveable { mutableStateOf(TourStop.MICROPHONE) }
+    var leaving by rememberSaveable { mutableStateOf(false) }
     val shown = remember { Animatable(0f) }
     val top = WindowInsets.statusBars
     val bottom = WindowInsets.navigationBars
@@ -97,8 +98,9 @@ internal fun Tour(marks: TourMarks, onStop: suspend (TourStop) -> Unit, onDone: 
     }
     BackHandler {
         val before = TourStop.entries.getOrNull(stop.ordinal - 1)
-        if (before == null) onDone() else stop = before
+        if (before == null) leaving = true else stop = before
     }
+    if (leaving) SkipDialog(R.string.skip_tour, onDone, onStay = { leaving = false })
 
     // While its page is still on the way, an element has no visible area; the light then waits.
     var target by remember { mutableStateOf(Rect.Zero) }
@@ -156,7 +158,7 @@ internal fun Tour(marks: TourMarks, onStop: suspend (TourStop) -> Unit, onDone: 
                 )
                 Spacer(Modifier.weight(1f))
                 val last = stop == TourStop.entries.last()
-                if (!last) TextButton(onClick = onDone) { Text(stringResource(R.string.guide_skip)) }
+                if (!last) TextButton(onClick = { leaving = true }) { Text(stringResource(R.string.guide_skip)) }
                 PillButton(stringResource(if (last) R.string.tour_done else R.string.next), { next() })
             }
         }

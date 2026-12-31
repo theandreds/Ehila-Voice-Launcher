@@ -95,6 +95,10 @@
 
     <!-- First start. -->
     <string name="guide_skip">Skip</string>
+    <string name="skip_guide">Skip the setup?</string>
+    <string name="skip_tour">Skip the tour?</string>
+    <string name="skip_text">You can start it again whenever you like, under %1$s → %2$s.</string>
+    <string name="skip_stay">Stay here</string>
     <string name="guide_start">Let\'s begin</string>
     <string name="guide_welcome">Welcome</string>
     <string name="guide_welcome_text">Say “Hey Claude” and Claude opens, ready to listen. Setting it up takes a few steps.</string>

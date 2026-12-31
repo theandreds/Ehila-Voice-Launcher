@@ -94,6 +94,10 @@
 
     <!-- First start. -->
     <string name="guide_skip">Überspringen</string>
+    <string name="skip_guide">Einrichtung überspringen?</string>
+    <string name="skip_tour">Rundgang überspringen?</string>
+    <string name="skip_text">Du kannst jederzeit neu beginnen: %1$s → %2$s.</string>
+    <string name="skip_stay">Hier bleiben</string>
     <string name="guide_start">Los geht\'s</string>
     <string name="guide_welcome">Willkommen</string>
     <string name="guide_welcome_text">Sag „Hey Claude“ und Claude öffnet, bereit zuzuhören. Die Einrichtung braucht nur wenige Schritte.</string>

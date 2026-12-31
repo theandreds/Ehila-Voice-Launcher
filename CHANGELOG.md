@@ -10,6 +10,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Voice training follows the voice instead of a clock: one tap starts it, all five sayings go in one go, and it notices when you have finished.
 - The text to read during training is a different one each time, out of seven per language.
 - The edge light goes sooner: when Claude starts to answer or lets go of the microphone, and after twelve seconds at the latest.
+- Skipping the guide or the tour asks first.
 
 ## 0.6.0
 

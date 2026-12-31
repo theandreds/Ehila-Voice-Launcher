@@ -95,6 +95,10 @@
 
     <!-- First start. -->
     <string name="guide_skip">Pular</string>
+    <string name="skip_guide">Pular a configuração?</string>
+    <string name="skip_tour">Pular o tour?</string>
+    <string name="skip_text">Você pode recomeçar quando quiser em %1$s → %2$s.</string>
+    <string name="skip_stay">Ficar aqui</string>
     <string name="guide_start">Vamos começar</string>
     <string name="guide_welcome">Olá!</string>
     <string name="guide_welcome_text">Diga “Hey Claude” e o Claude abre, pronto para ouvir. São poucas etapas para preparar tudo.</string>

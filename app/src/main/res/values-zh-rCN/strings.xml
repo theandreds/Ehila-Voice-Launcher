@@ -93,6 +93,10 @@
 
     <!-- First start. -->
     <string name="guide_skip">跳过</string>
+    <string name="skip_guide">跳过设置？</string>
+    <string name="skip_tour">跳过导览？</string>
+    <string name="skip_text">你可以随时在“%1$s → %2$s”中重新开始。</string>
+    <string name="skip_stay">留在这里</string>
     <string name="guide_start">开始吧</string>
     <string name="guide_welcome">欢迎</string>
     <string name="guide_welcome_text">说“Hey Claude”，Claude 就会打开并准备聆听。只需几步即可完成设置。</string>

@@ -1,6 +1,7 @@
 package io.github.serifdrms.heyclaude.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -26,6 +27,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +35,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -48,12 +51,14 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 
 private val RowInset = 12.dp
@@ -133,6 +138,24 @@ internal fun Panel(
             content = content,
         )
     }
+}
+
+/** Asks before something is skipped, and says where to find it again. */
+@Composable
+internal fun SkipDialog(@StringRes question: Int, onSkip: () -> Unit, onStay: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onStay,
+        icon = { Icon(painterResource(R.drawable.ic_compass), contentDescription = null) },
+        title = { Text(stringResource(question)) },
+        text = {
+            Text(
+                stringResource(R.string.skip_text, stringResource(R.string.tab_settings), stringResource(R.string.group_help)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        confirmButton = { TextButton(onClick = onSkip) { Text(stringResource(R.string.guide_skip)) } },
+        dismissButton = { TextButton(onClick = onStay) { Text(stringResource(R.string.skip_stay)) } },
+    )
 }
 
 /** A thin line between parts of a card. */

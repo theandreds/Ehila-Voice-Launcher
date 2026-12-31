@@ -27,6 +27,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +77,9 @@ internal fun Guide(
     fun move(by: Int) = GuideStep.entries.getOrNull(step.ordinal + by)?.let(onStep) ?: Unit
     BackHandler(enabled = step != GuideStep.WELCOME) { move(-1) }
 
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    if (leaving) SkipDialog(R.string.skip_guide, onSkip, onStay = { leaving = false })
+
     val home = animateFloatAsState(if (step == GuideStep.WELCOME || step == GuideStep.READY) 1f else 0f, tween(700), label = "light")
     Box(Modifier.fillMaxSize()) {
         MicrophoneLight(1f, { loudness.value }, { home.value * handover.progress }, { handover.orb?.center })
@@ -95,7 +99,7 @@ internal fun Guide(
                 )
                 Spacer(Modifier.weight(1f))
                 if (step != GuideStep.READY) {
-                    TextButton(onClick = onSkip, modifier = Modifier.appear(3)) { Text(stringResource(R.string.guide_skip)) }
+                    TextButton(onClick = { leaving = true }, modifier = Modifier.appear(3)) { Text(stringResource(R.string.guide_skip)) }
                 }
             }
             MeterBar(

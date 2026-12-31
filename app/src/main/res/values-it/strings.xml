@@ -95,6 +95,10 @@
 
     <!-- First start. -->
     <string name="guide_skip">Salta</string>
+    <string name="skip_guide">Saltare la configurazione?</string>
+    <string name="skip_tour">Saltare il giro dell\'app?</string>
+    <string name="skip_text">Puoi ripartire quando vuoi da %1$s → %2$s.</string>
+    <string name="skip_stay">Resta qui</string>
     <string name="guide_start">Iniziamo</string>
     <string name="guide_welcome">Ciao!</string>
     <string name="guide_welcome_text">Dici “Hey Claude” e Claude si apre, pronto ad ascoltarti. Bastano pochi passaggi per preparare tutto.</string>
