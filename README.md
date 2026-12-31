@@ -123,7 +123,12 @@ Pairing is a one-time step.
 
 ### 3. Set up Ehilà
 
-There is no ready-made download yet, so [build the app](#building-from-source) first. Then open it: a short guide asks for what it needs, lets you choose how Claude opens and offers to learn your voice. Then say **"Hey Claude"**.
+1. On your phone, download the `.apk` file from the [latest release](https://github.com/theandreds/Ehila-Voice-Launcher/releases/latest) and open it. Android asks you to allow installs from the browser or file manager you used.
+2. If Android refuses a permission later on and mentions a **restricted setting**, open the phone's **Settings → Apps → Ehilà → ⋮ → Allow restricted settings**, then try again. Android does this for apps that don't come from a store. The wording varies by phone.
+
+Prefer to build it yourself? See [Building from source](#building-from-source). A version you built can't update a downloaded one, or the other way round, because the signatures differ: save a backup in the app before you switch.
+
+Then open the app: a short guide asks for what it needs, lets you choose how Claude opens and offers to learn your voice. Then say **"Hey Claude"**.
 
 You can repeat the guide from **Settings → Help**. What is still missing is always listed under **Setup** on the home page.
 
