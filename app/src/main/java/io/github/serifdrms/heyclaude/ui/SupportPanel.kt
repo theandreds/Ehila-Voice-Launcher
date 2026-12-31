@@ -40,9 +40,9 @@ import io.github.serifdrms.heyclaude.open
  * whole section stays away.
  */
 internal object Support {
-    private const val INSTALL_LINK = ""
-    private const val PAYPAL_USER = ""
-    private const val REVOLUT_USER = ""
+    private const val INSTALL_LINK = "https://github.com/theandreds/Ehila-Voice-Launcher"
+    private const val PAYPAL_USER = "andrearossi0014"
+    private const val REVOLUT_USER = "rossiandrea00"
 
     val install: String? = INSTALL_LINK.takeIf { it.isNotBlank() }
     val donations: List<Pair<String, String>> = listOfNotNull(

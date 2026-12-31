@@ -16,6 +16,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - The pause after opening Claude goes from one to five seconds and starts at three.
 - Flags next to the languages; following the phone's language is spelled out.
 - The switch for the permanent notification shows its real state and always leads to the system setting for just that notification.
+- Section to share the app by link or QR code and to support its developer.
 
 ## 0.6.0
 

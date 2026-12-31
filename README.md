@@ -42,6 +42,7 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - [Building from source](#building-from-source)
 - [Ideas for later](#ideas-for-later)
 - [Contributing](#contributing)
+- [Support](#support)
 - [How this was built](#how-this-was-built)
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
@@ -218,6 +219,10 @@ Not promises, but good places to help:
 ## Contributing
 
 Help is welcome: translations, testing on other phones, bug reports, code. [CONTRIBUTING.md](CONTRIBUTING.md) has a map of the code, the rules the project keeps to, and recipes for common changes such as adding a voice command, a setting or a language.
+
+## Support
+
+I'm a developer just starting out, and Ehilà is free. If you find it useful, a star, a word to a friend or a coffee helps me keep going: [PayPal](https://paypal.me/andrearossi0014) · [Revolut](https://revolut.me/rossiandrea00). Donations are voluntary and unlock nothing.
 
 ## How this was built
 

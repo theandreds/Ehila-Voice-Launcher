@@ -365,11 +365,11 @@
 
     <!-- Settings: passing the app on. -->
     <string name="support_title">Vous aimez Ehilà ?</string>
-    <string name="support_desc">Elle est gratuite et faite avec soin. Voici comment l\'aider à grandir.</string>
+    <string name="support_desc">Je suis un développeur débutant et Ehilà est gratuite. Si elle vous est utile, en parler à un ami ou m\'offrir un café m\'aide à continuer.</string>
     <string name="share_send">Envoyer à un ami</string>
     <string name="share_send_desc">Partage le lien avec l\'appli de votre choix.</string>
     <string name="share_qr">Code QR</string>
-    <string name="share_qr_desc">Votre ami le scanne avec l\'appareil photo et arrive à la page de téléchargement.</string>
+    <string name="share_qr_desc">Votre ami le scanne avec l\'appareil photo et arrive à la page de l\'appli.</string>
     <string name="share_message">J\'ouvre Claude en disant simplement « Hey Claude ». Essayez aussi : %1$s</string>
     <string name="donate_with">Faire un don avec %1$s</string>
     <string name="donate_desc">Offrez-moi un café. La page s\'ouvre dans le navigateur.</string>

@@ -364,11 +364,11 @@
 
     <!-- Settings: passing the app on. -->
     <string name="support_title">Gefällt dir Ehilà?</string>
-    <string name="support_desc">Die App ist kostenlos und mit Sorgfalt gemacht. So hilfst du ihr zu wachsen.</string>
+    <string name="support_desc">Ich bin Entwickler und fange gerade erst an, und Ehilà ist kostenlos. Wenn sie dir nützt, hilft es mir weiterzumachen, wenn du Freunden davon erzählst oder mir einen Kaffee ausgibst.</string>
     <string name="share_send">An Freunde schicken</string>
     <string name="share_send_desc">Teilt den Link über eine App deiner Wahl.</string>
     <string name="share_qr">QR-Code</string>
-    <string name="share_qr_desc">Mit der Kamera scannen und direkt auf der Download-Seite landen.</string>
+    <string name="share_qr_desc">Mit der Kamera scannen und direkt auf der Seite der App landen.</string>
     <string name="share_message">Ich öffne Claude einfach mit „Hey Claude“. Probier es auch aus: %1$s</string>
     <string name="donate_with">Mit %1$s spenden</string>
     <string name="donate_desc">Gib mir einen Kaffee aus. Die Seite öffnet im Browser.</string>

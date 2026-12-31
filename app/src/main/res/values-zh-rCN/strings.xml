@@ -363,11 +363,11 @@
 
     <!-- Settings: passing the app on. -->
     <string name="support_title">喜欢 Ehilà 吗？</string>
-    <string name="support_desc">本应用免费且用心制作。你可以这样帮助它成长。</string>
+    <string name="support_desc">我是一名刚起步的开发者，Ehilà 完全免费。如果它对你有用，告诉朋友或请我喝杯咖啡，都能帮助我继续下去。</string>
     <string name="share_send">发送给朋友</string>
     <string name="share_send_desc">通过你选择的应用分享链接。</string>
     <string name="share_qr">二维码</string>
-    <string name="share_qr_desc">朋友用相机扫描即可进入下载页面。</string>
+    <string name="share_qr_desc">朋友用相机扫描即可进入应用页面。</string>
     <string name="share_message">我只需说“Hey Claude”就能打开 Claude。你也试试：%1$s</string>
     <string name="donate_with">通过 %1$s 捐赠</string>
     <string name="donate_desc">请我喝杯咖啡。页面将在浏览器中打开。</string>
