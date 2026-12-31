@@ -140,12 +140,14 @@ class AppSettings(context: Context) {
     private fun switchKey(command: VoiceCommand) = command.id + "_command"
     private fun modeKey(command: VoiceCommand) = command.id + "_mode"
 
+    private val commandKeys get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) }
+
     // Backup and reset
 
     /** Everything worth taking to another phone. */
     fun toJson(): JSONObject = JSONObject().also { json ->
         val all = prefs.all
-        for (key in PORTABLE) all[key]?.let { json.put(key, if (it is Float) it.toDouble() else it) }
+        for (key in PORTABLE + commandKeys) all[key]?.let { json.put(key, if (it is Float) it.toDouble() else it) }
     }
 
     /** Takes over known settings of the right type; anything else in [json] is ignored. */
@@ -162,6 +164,10 @@ class AppSettings(context: Context) {
                 else -> if (value is String) putString(key, value)
             }
         }
+        for (command in VoiceCommand.entries) {
+            (json.opt(switchKey(command)) as? Boolean)?.let { putBoolean(switchKey(command), it) }
+            (json.opt(modeKey(command)) as? Number)?.let { putInt(modeKey(command), it.toInt().coerceAtLeast(0)) }
+        }
     }
 
     private fun isKnownPhrase(id: String) =
@@ -169,11 +175,7 @@ class AppSettings(context: Context) {
 
     /** Forgets every choice, so the defaults apply again. Whether to listen is not a setting. */
     fun reset() = prefs.edit {
-        for (key in PORTABLE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
-        for (command in VoiceCommand.entries) {
-            remove(switchKey(command))
-            remove(modeKey(command))
-        }
+        for (key in PORTABLE + commandKeys + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
     }
 
     // Properties that are nothing but a saved value

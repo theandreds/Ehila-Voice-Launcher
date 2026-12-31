@@ -35,7 +35,8 @@ object VoiceCommands {
     private const val LONGEST_TRIP_MS = 12 * 60 * 60 * 1000L
     private const val REPEATED_MS = 2 * 60 * 1000L
 
-    private fun store(context: Context, command: VoiceCommand) = PersonalStore(context, command.id + "_command")
+    /** The trained phrases of [command]; normally one. */
+    fun store(context: Context, command: VoiceCommand) = PersonalStore(context, command.id + "_command")
 
     /** The phrase as the user named it, or null before it has been trained. */
     fun phrase(context: Context, command: VoiceCommand): String? = store(context, command).latest()?.phrase

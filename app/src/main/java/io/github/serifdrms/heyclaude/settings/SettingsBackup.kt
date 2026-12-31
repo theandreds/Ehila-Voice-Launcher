@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import android.util.Base64
 import androidx.core.content.FileProvider
+import io.github.serifdrms.heyclaude.launch.VoiceCommand
+import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.wakeword.PersonalModel
 import io.github.serifdrms.heyclaude.wakeword.PersonalStore
 import java.io.ByteArrayInputStream
@@ -35,17 +37,14 @@ object SettingsBackup {
     }
 
     fun write(context: Context, target: Uri) {
-        val phrases = JSONArray()
-        val store = PersonalStore(context)
-        for (item in store.list()) {
-            val bytes = store.readBytes(item.id) ?: continue
-            phrases.put(JSONObject().put("id", item.id).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))
-        }
+        val commands = JSONObject()
+        for (command in VoiceCommand.entries) commands.put(command.id, pack(VoiceCommands.store(context, command)))
         val json = JSONObject()
             .put("kind", KIND)
             .put("version", VERSION)
             .put("settings", AppSettings(context).toJson())
-            .put("phrases", phrases)
+            .put("phrases", pack(PersonalStore(context)))
+            .put("commands", commands)
         val out = context.contentResolver.openOutputStream(target, "wt") ?: throw IOException("Can't write the file")
         out.use { it.write(json.toString(2).toByteArray()) }
     }
@@ -67,19 +66,34 @@ object SettingsBackup {
         val json = JSONObject(String(bytes))
         require(json.getString("kind") in setOf(KIND, OLD_KIND) && json.getInt("version") <= VERSION) { "Not a backup of this app" }
 
-        val list = json.getJSONArray("phrases")
-        val phrases = (0 until list.length()).map { i ->
-            val item = list.getJSONObject(i)
-            val id = item.getString("id")
-            require(PersonalStore.isValidId(id)) { "Unexpected phrase id" }
-            val data = Base64.decode(item.getString("data"), Base64.DEFAULT)
-            DataInputStream(ByteArrayInputStream(data)).use(PersonalModel::read) // Throws if damaged.
-            id to data
-        }
+        val phrases = unpack(json.getJSONArray("phrases"))
+        val packed = json.optJSONObject("commands") // Missing in files from before 0.7.0.
+        val commands = VoiceCommand.entries.associateWith { packed?.optJSONArray(it.id)?.let(::unpack).orEmpty() }
         val settings = json.getJSONObject("settings")
 
-        val store = PersonalStore(context)
-        phrases.forEach { (id, data) -> store.writeBytes(id, data) }
+        phrases.forEach { (id, data) -> PersonalStore(context).writeBytes(id, data) }
+        commands.filterValues { it.isNotEmpty() }.forEach { (command, saved) ->
+            val store = VoiceCommands.store(context, command)
+            store.deleteAll() // Only one phrase per command is in use.
+            saved.forEach { (id, data) -> store.writeBytes(id, data) }
+        }
         AppSettings(context).fromJson(settings)
+    }
+
+    private fun pack(store: PersonalStore) = JSONArray().also { array ->
+        for (item in store.list()) {
+            val bytes = store.readBytes(item.id) ?: continue
+            array.put(JSONObject().put("id", item.id).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))
+        }
+    }
+
+    /** Ids and contents of the phrases. Throws if anything in there isn't what it should be. */
+    private fun unpack(list: JSONArray): List<Pair<String, ByteArray>> = (0 until list.length()).map { i ->
+        val item = list.getJSONObject(i)
+        val id = item.getString("id")
+        require(PersonalStore.isValidId(id)) { "Unexpected phrase id" }
+        val data = Base64.decode(item.getString("data"), Base64.DEFAULT)
+        DataInputStream(ByteArrayInputStream(data)).use(PersonalModel::read) // Throws if damaged.
+        id to data
     }
 }
