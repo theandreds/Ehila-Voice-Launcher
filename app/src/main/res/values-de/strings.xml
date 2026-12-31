@@ -14,8 +14,7 @@
     <string name="collapse">Ausblenden</string>
 
     <!-- Notifications and the Quick Settings tile. -->
-    <string name="notification_channel">Zuhören</string>
-    <string name="notification_channel_visible">Zuhören (sichtbar)</string>
+    <string name="notification_channel">Dauerhafte Mitteilung beim Zuhören</string>
     <string name="notification_title">Wartet auf den Aktivierungssatz</string>
     <string name="notification_title_phrase">Wartet auf „%1$s“</string>
     <string name="notification_text">Der Ton bleibt auf diesem Smartphone.</string>
@@ -305,9 +304,7 @@
 
     <!-- Settings: notification and tile. -->
     <string name="notification_toggle">Dauerhafte Benachrichtigung</string>
-    <string name="notification_toggle_desc">Zeigt, dass zugehört wird. Ohne sie funktioniert alles genauso.</string>
-    <string name="notification_block">Schalte diese Kategorie aus. Das ist nur einmal nötig.</string>
-    <string name="notification_unblock">Schalte diese Kategorie ein.</string>
+    <string name="notification_toggle_desc">Android verlangt sie, und nur du kannst sie ausblenden. Tippen öffnet ihre Einstellungen: Schalte dort nur diese aus. Das Zuhören funktioniert genauso.</string>
     <string name="tile_title">Schnelleinstellungs-Kachel</string>
     <string name="tile_desc">Zeigt die Kachel in deiner Leiste, um das Zuhören per Wischen ein- und auszuschalten.</string>
     <string name="tile_look_on">Hell: hört zu</string>

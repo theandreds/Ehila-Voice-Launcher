@@ -14,8 +14,7 @@
     <string name="collapse">Masquer</string>
 
     <!-- Notifications and the Quick Settings tile. -->
-    <string name="notification_channel">Écoute</string>
-    <string name="notification_channel_visible">Écoute (visible)</string>
+    <string name="notification_channel">Notification permanente d\'écoute</string>
     <string name="notification_title">En attente de la phrase d\'activation</string>
     <string name="notification_title_phrase">En attente de « %1$s »</string>
     <string name="notification_text">L\'audio reste sur ce téléphone.</string>
@@ -306,9 +305,7 @@
 
     <!-- Settings: notification and tile. -->
     <string name="notification_toggle">Notification permanente</string>
-    <string name="notification_toggle_desc">Indique que l\'écoute est active. Sans elle, l\'écoute fonctionne pareil.</string>
-    <string name="notification_block">Désactivez cette catégorie. Une seule fois suffit.</string>
-    <string name="notification_unblock">Activez cette catégorie.</string>
+    <string name="notification_toggle_desc">Android l\'exige et vous seul pouvez la masquer. Touchez pour ouvrir ses réglages et n\'y désactivez que celle-ci. L\'écoute fonctionne de la même façon.</string>
     <string name="tile_title">Bloc de réglages rapides</string>
     <string name="tile_desc">Affiche le bloc dans votre volet, pour activer ou couper l\'écoute d\'un glissement vers le bas.</string>
     <string name="tile_look_on">Lumineux : à l\'écoute</string>

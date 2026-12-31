@@ -14,8 +14,7 @@
     <string name="collapse">Ocultar</string>
 
     <!-- Notifications and the Quick Settings tile. -->
-    <string name="notification_channel">Escuta</string>
-    <string name="notification_channel_visible">Escuta (visível)</string>
+    <string name="notification_channel">Notificação fixa de escuta</string>
     <string name="notification_title">Aguardando a frase de ativação</string>
     <string name="notification_title_phrase">Aguardando “%1$s”</string>
     <string name="notification_text">O áudio não sai deste celular.</string>
@@ -306,9 +305,7 @@
 
     <!-- Settings: notification and tile. -->
     <string name="notification_toggle">Notificação permanente</string>
-    <string name="notification_toggle_desc">Mostra que a escuta está ativa. Sem ela, funciona do mesmo jeito.</string>
-    <string name="notification_block">Desative esta categoria. Só é preciso uma vez.</string>
-    <string name="notification_unblock">Ative esta categoria.</string>
+    <string name="notification_toggle_desc">O Android a exige e só você pode ocultá-la. Um toque abre as configurações dela: desative só esta. A escuta funciona do mesmo jeito.</string>
     <string name="tile_title">Bloco de configurações rápidas</string>
     <string name="tile_desc">Mostra o bloco no painel para ligar e desligar a escuta deslizando para baixo.</string>
     <string name="tile_look_on">Aceso: ouvindo</string>

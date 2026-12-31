@@ -9,36 +9,33 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import io.github.serifdrms.heyclaude.MainActivity
 import io.github.serifdrms.heyclaude.R
-import io.github.serifdrms.heyclaude.settings.AppSettings
 
 /**
  * Every notification the app can show.
  *
- * Android insists on one while listening, and only the user can block it. So there are two
- * channels for it: the user blocks the hidden one once, and from then on the app can show or hide
- * the notification by choosing between them.
+ * Android insists on one while listening, and only the user can switch it off, in the system's
+ * settings. It has a channel of its own, so that this leaves the other notifications alone.
  */
 object Notifications {
 
-    private const val HIDDEN_CHANNEL = "listening"
-    private const val VISIBLE_CHANNEL = "listening_visible"
+    const val LISTENING_CHANNEL = "listening"
+    private const val OLD_CHANNEL = "listening_visible" // Until version 0.6.0.
     private const val EVENT_CHANNEL = "events"
     private const val RESUME_CHANNEL = "resume"
 
-    private const val HIDDEN_ID = 1
+    const val LISTENING_ID = 1
     private const val RESUME_ID = 2
     private const val EVENT_ID = 3
-    private const val VISIBLE_ID = 4
     private const val EVENT_VISIBLE_MS = 6_000L
 
     fun createChannels(context: Context) {
+        context.notifications.deleteNotificationChannel(OLD_CHANNEL)
         fun quiet(id: String, name: Int) =
             NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_LOW)
                 .apply { setShowBadge(false) }
         context.notifications.createNotificationChannels(
             listOf(
-                quiet(HIDDEN_CHANNEL, R.string.notification_channel),
-                quiet(VISIBLE_CHANNEL, R.string.notification_channel_visible),
+                quiet(LISTENING_CHANNEL, R.string.notification_channel),
                 quiet(EVENT_CHANNEL, R.string.event_channel),
                 NotificationChannel(
                     RESUME_CHANNEL, context.getString(R.string.resume_channel), NotificationManager.IMPORTANCE_DEFAULT,
@@ -47,19 +44,13 @@ object Notifications {
         )
     }
 
-    /** The channel used while listening, depending on whether the notification is wanted. */
-    fun listeningChannel(settings: AppSettings): String =
-        if (settings.showNotification) VISIBLE_CHANNEL else HIDDEN_CHANNEL
+    /** Whether the user gets to see the notification while the app listens. */
+    fun isListeningShown(context: Context): Boolean = context.notifications.areNotificationsEnabled() &&
+        context.notifications.getNotificationChannel(LISTENING_CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
 
-    /** A different id per channel makes Android remove the previous notification. */
-    fun listeningId(settings: AppSettings): Int = if (settings.showNotification) VISIBLE_ID else HIDDEN_ID
-
-    fun isBlocked(context: Context, channel: String): Boolean =
-        context.notifications.getNotificationChannel(channel)?.importance == NotificationManager.IMPORTANCE_NONE
-
-    fun listening(context: Context, settings: AppSettings, phrase: String?): Notification {
+    fun listening(context: Context, phrase: String?): Notification {
         val stop = PendingIntent.getService(context, 1, ListenerService.stopIntent(context), PENDING_FLAGS)
-        return builder(context, listeningChannel(settings))
+        return builder(context, LISTENING_CHANNEL)
             .setContentTitle(
                 phrase?.let { context.getString(R.string.notification_title_phrase, it) }
                     ?: context.getString(R.string.notification_title),

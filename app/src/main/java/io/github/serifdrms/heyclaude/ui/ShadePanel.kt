@@ -20,10 +20,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.service.ListenTile
-import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.service.ListenerState
 import io.github.serifdrms.heyclaude.service.Notifications
-import io.github.serifdrms.heyclaude.settings.AppSettings
 import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -31,11 +29,8 @@ import kotlinx.coroutines.withContext
 
 /** Quick Settings tile and the permanent notification. */
 @Composable
-internal fun ShadePanel(settings: AppSettings) {
+internal fun ShadePanel() {
     val context = LocalContext.current
-
-    // What the user really sees, not just what was asked for.
-    fun isShown() = !Notifications.isBlocked(context, Notifications.listeningChannel(settings))
 
     val status by ListenerState.status.collectAsStateWithLifecycle()
     val tileAdded by remember { ListenTile.isAdded(context) }.collectAsStateWithLifecycle()
@@ -75,30 +70,19 @@ internal fun ShadePanel(settings: AppSettings) {
 
     var shown by remember {
         Notifications.createChannels(context)
-        mutableStateOf(isShown())
+        mutableStateOf(Notifications.isListeningShown(context))
     }
     LifecycleResumeEffect(Unit) {
-        shown = isShown()
+        shown = Notifications.isListeningShown(context)
         onPauseOrDispose { }
     }
 
-    fun show(wanted: Boolean) {
-        settings.showNotification = wanted
-        ListenerService.updateNotification(context)
-        shown = isShown()
-        if (shown == wanted) return
-        // Only the user can block or unblock a channel; needed once.
-        Toast.makeText(
-            context,
-            if (wanted) R.string.notification_unblock else R.string.notification_block,
-            Toast.LENGTH_LONG,
-        ).show()
-        context.startActivity(
-            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                .putExtra(Settings.EXTRA_CHANNEL_ID, Notifications.listeningChannel(settings)),
-        )
-    }
+    // Only the user can switch it off, so this leads there. The switch shows how it really is.
+    fun openSettings() = context.startActivity(
+        Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, Notifications.LISTENING_CHANNEL),
+    )
 
     Panel {
         Box(Modifier.findable(Option.TILE)) {
@@ -114,7 +98,7 @@ internal fun ShadePanel(settings: AppSettings) {
                 stringResource(R.string.notification_toggle_desc),
                 shown,
                 R.drawable.ic_bell,
-            ) { show(it) }
+            ) { openSettings() }
         }
     }
 }

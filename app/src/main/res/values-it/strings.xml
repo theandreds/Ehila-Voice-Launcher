@@ -14,8 +14,7 @@
     <string name="collapse">Nascondi</string>
 
     <!-- Notifications and the Quick Settings tile. -->
-    <string name="notification_channel">Ascolto</string>
-    <string name="notification_channel_visible">Ascolto (visibile)</string>
+    <string name="notification_channel">Notifica fissa di ascolto</string>
     <string name="notification_title">In ascolto di «Hey Claude»</string>
     <string name="notification_title_phrase">In ascolto di «%1$s»</string>
     <string name="notification_text">L\'audio resta su questo telefono.</string>
@@ -306,9 +305,7 @@
 
     <!-- Settings: notification and tile. -->
     <string name="notification_toggle">Notifica fissa</string>
-    <string name="notification_toggle_desc">Mostra che l\'ascolto è attivo. Anche senza, l\'ascolto funziona allo stesso modo.</string>
-    <string name="notification_block">Disattiva questa categoria. Serve solo la prima volta.</string>
-    <string name="notification_unblock">Attiva questa categoria.</string>
+    <string name="notification_toggle_desc">Android la richiede e solo tu puoi nasconderla. Un tocco apre le sue impostazioni: lì disattiva solo questa. L\'ascolto funziona allo stesso modo.</string>
     <string name="tile_title">Riquadro rapido</string>
     <string name="tile_desc">Mostra il riquadro nella tendina, per accendere e spegnere l\'ascolto senza aprire l\'app.</string>
     <string name="tile_look_on">Acceso: in ascolto</string>

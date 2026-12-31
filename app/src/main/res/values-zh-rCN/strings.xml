@@ -14,8 +14,7 @@
     <string name="collapse">收起</string>
 
     <!-- Notifications and the Quick Settings tile. -->
-    <string name="notification_channel">聆听</string>
-    <string name="notification_channel_visible">聆听（可见）</string>
+    <string name="notification_channel">常驻聆听通知</string>
     <string name="notification_title">正在等待唤醒词</string>
     <string name="notification_title_phrase">正在等待“%1$s”</string>
     <string name="notification_text">音频仅保留在本机。</string>
@@ -304,9 +303,7 @@
 
     <!-- Settings: notification and tile. -->
     <string name="notification_toggle">常驻通知</string>
-    <string name="notification_toggle_desc">显示聆听已开启。关闭后聆听照常工作。</string>
-    <string name="notification_block">请关闭此类别。只需操作一次。</string>
-    <string name="notification_unblock">请开启此类别。</string>
+    <string name="notification_toggle_desc">Android 要求显示它，只有你能将其隐藏。点按即可打开它的设置，在那里只关闭这一项。聆听功能不受影响。</string>
     <string name="tile_title">快捷设置磁贴</string>
     <string name="tile_desc">在面板中显示磁贴，下滑即可开关聆听。</string>
     <string name="tile_look_on">亮起：正在聆听</string>

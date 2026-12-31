@@ -134,7 +134,6 @@ class ListenerService : Service() {
             }
             // The UI is on screen, so the phone is certainly unlocked.
             ACTION_RECHECK -> if (started) watchForUnlock() else stopSelf()
-            ACTION_NOTIFICATION -> if (started) enterForeground() else stopSelf()
             else -> start()
         }
         return START_NOT_STICKY
@@ -239,8 +238,8 @@ class ListenerService : Service() {
     private fun enterForeground(): Boolean = try {
         ServiceCompat.startForeground(
             this,
-            Notifications.listeningId(settings),
-            Notifications.listening(this, settings, phrase = engine?.phrases?.firstOrNull()),
+            Notifications.LISTENING_ID,
+            Notifications.listening(this, phrase = engine?.phrases?.firstOrNull()),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
         )
         true
@@ -428,7 +427,6 @@ class ListenerService : Service() {
         @Volatile private var pausedByApp = false
 
         private const val ACTION_STOP = "io.github.serifdrms.heyclaude.action.STOP"
-        private const val ACTION_NOTIFICATION = "io.github.serifdrms.heyclaude.action.NOTIFICATION"
         private const val ACTION_RECHECK = "io.github.serifdrms.heyclaude.action.RECHECK"
         private const val UNLOCK_CHECK_INTERVAL_MS = 500L
         private const val UNLOCK_CHECK_LIMIT = 120 // one minute of polling at most
@@ -456,11 +454,6 @@ class ListenerService : Service() {
         /** Asks a running service to look at the lock state again. Call while the UI is visible. */
         fun recheck(context: Context) {
             if (ListenerState.status.value.isActive) context.startService(intent(context, ACTION_RECHECK))
-        }
-
-        /** Applies a change of [AppSettings.showNotification] to a running service. */
-        fun updateNotification(context: Context) {
-            if (ListenerState.status.value.isActive) context.startService(intent(context, ACTION_NOTIFICATION))
         }
 
         /** Listens for a moment to try the phrase, without announcing it. */

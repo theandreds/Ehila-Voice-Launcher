@@ -42,9 +42,6 @@ class AppSettings(context: Context) {
     /** The first-start guide has been completed or skipped. */
     var guideSeen by flag(KEY_GUIDE_SEEN, false)
 
-    /** Keep the permanent notification visible while listening. */
-    var showNotification by flag(KEY_NOTIFICATION, false)
-
     /** Vibrate when the phrase is recognised. */
     var vibrate by flag(KEY_VIBRATE, true)
 
@@ -203,7 +200,6 @@ class AppSettings(context: Context) {
         private const val KEY_HOME_STARTED = "home_started"
         private const val KEY_GUIDE_SEEN = "guide_seen"
         private const val KEY_WANTED = "listening_wanted"
-        private const val KEY_NOTIFICATION = "show_notification"
         private const val KEY_PHONE_COLORS = "phone_colors"
         private const val KEY_THEME = "theme"
         private const val KEY_THEME_MODE = "theme_mode"
@@ -215,7 +211,7 @@ class AppSettings(context: Context) {
         private const val KEY_COOLDOWN = "cooldown_seconds"
 
         private val PORTABLE_FLAGS =
-            setOf(KEY_AUTO_START, KEY_NOTIFICATION, KEY_PHONE_COLORS, KEY_VIBRATE, KEY_LISTEN_LOCKED)
+            setOf(KEY_AUTO_START, KEY_PHONE_COLORS, KEY_VIBRATE, KEY_LISTEN_LOCKED)
         private val PORTABLE_THRESHOLDS = setOf(KEY_THRESHOLD_BUNDLED, KEY_THRESHOLD_PERSONAL)
         private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS +
             setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_GLOW)

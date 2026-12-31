@@ -15,8 +15,7 @@
     <string name="collapse">Hide</string>
 
     <!-- Notifications and the Quick Settings tile. -->
-    <string name="notification_channel">Listening</string>
-    <string name="notification_channel_visible">Listening (visible)</string>
+    <string name="notification_channel">Permanent listening notification</string>
     <string name="notification_title">Listening for the wake word</string>
     <string name="notification_title_phrase">Listening for “%1$s”</string>
     <string name="notification_text">Audio stays on this phone.</string>
@@ -308,9 +307,7 @@
 
     <!-- Settings: notification and tile. -->
     <string name="notification_toggle">Permanent notification</string>
-    <string name="notification_toggle_desc">Shows that listening is on. Without it, listening works the same.</string>
-    <string name="notification_block">Switch this category off. You only need to do it once.</string>
-    <string name="notification_unblock">Switch this category on.</string>
+    <string name="notification_toggle_desc">Android requires it, and only you can hide it. A tap opens its settings: switch off just this one there. Listening works the same.</string>
     <string name="tile_title">Quick Settings tile</string>
     <string name="tile_desc">Shows the tile in your panel, to switch listening on and off by swiping down.</string>
     <string name="tile_look_on">Bright: listening</string>

@@ -80,7 +80,7 @@ internal fun SettingsPage(
                 Box(Modifier.findable(Option.LANGUAGE)) { LanguagePanel() }
             }
         }
-        SettingsSection(Section.SHADE, Standing.LAST) { ShadePanel(settings) }
+        SettingsSection(Section.SHADE, Standing.LAST) { ShadePanel() }
     }
     SettingsGroup(R.string.category_more) {
         SettingsSection(Section.BACKUP, Standing.FIRST) {
