@@ -27,7 +27,7 @@ import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 
 /** The whole app: the opening on top of the screens, which are built and wait underneath it. */
 @Composable
-fun HeyClaudeScreens(intro: Boolean) {
+fun EhilaScreens(intro: Boolean) {
     var showIntro by rememberSaveable { mutableStateOf(intro) }
     var revealed by rememberSaveable { mutableStateOf(!intro) }
     val handover = remember { Handover(shown = !showIntro) }

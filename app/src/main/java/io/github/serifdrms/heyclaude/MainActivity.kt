@@ -9,8 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import io.github.serifdrms.heyclaude.service.AutoStart
 import io.github.serifdrms.heyclaude.service.ListenerService
-import io.github.serifdrms.heyclaude.ui.HeyClaudeScreens
-import io.github.serifdrms.heyclaude.ui.theme.HeyClaudeTheme
+import io.github.serifdrms.heyclaude.ui.EhilaScreens
+import io.github.serifdrms.heyclaude.ui.theme.EhilaTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -25,8 +25,8 @@ class MainActivity : ComponentActivity() {
             !intent.getBooleanExtra(EXTRA_RESUME, false)
         window.isNavigationBarContrastEnforced = false
         setContent {
-            HeyClaudeTheme {
-                HeyClaudeScreens(intro)
+            EhilaTheme {
+                EhilaScreens(intro)
             }
         }
     }

@@ -2,13 +2,13 @@
 <!-- Modified by andreds; see CHANGELOG.md. -->
 <resources>
     <!-- The app draws its own opening in its own colours, so the system's part is only a plain ground. -->
-    <style name="Theme.HeyClaude" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Ehila" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/launch</item>
     </style>
-    <style name="Theme.HeyClaude.Light" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Ehila.Light" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/launch_light</item>
     </style>
-    <style name="Theme.HeyClaude.Dark" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Ehila.Dark" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/launch_dark</item>
     </style>
 </resources>

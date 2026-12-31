@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hey Claude</string>
+    <string name="app_name">Ehilà</string>
 
     <!-- Buttons used in several places. -->
     <string name="action_stop">Parar</string>
@@ -20,10 +20,10 @@
     <string name="notification_title_phrase">Aguardando “%1$s”</string>
     <string name="notification_text">O áudio não sai deste celular.</string>
     <string name="event_channel">Início e parada</string>
-    <string name="event_started">O Hey Claude está ouvindo</string>
-    <string name="event_stopped">O Hey Claude parou</string>
+    <string name="event_started">O Ehilà está ouvindo</string>
+    <string name="event_stopped">O Ehilà parou</string>
     <string name="resume_channel">Retomar a escuta</string>
-    <string name="resume_title">O Hey Claude não está ouvindo</string>
+    <string name="resume_title">O Ehilà não está ouvindo</string>
     <string name="resume_text">Toque para retomar.</string>
     <string name="tile_on">Ouvindo</string>
     <string name="tile_off">Desligado</string>
@@ -57,9 +57,9 @@
     <string name="result_waiting">Desbloqueie o celular e o Claude abre.</string>
     <string name="result_not_unlocked">O celular não foi desbloqueado a tempo.</string>
     <string name="privacy_short">Tudo fica no celular, sem internet</string>
-    <string name="privacy_long">O Hey Claude não tem acesso à internet: ninguém pode ouvir você por meio dele, nem com o microfone ligado. Ele só reconhece a sua frase, aqui no celular, e nunca salva áudio. Quando o Claude abre, o que você diz é tratado pelo app Claude.</string>
+    <string name="privacy_long">O Ehilà não tem acesso à internet: ninguém pode ouvir você por meio dele, nem com o microfone ligado. Ele só reconhece a sua frase, aqui no celular, e nunca salva áudio. Quando o Claude abre, o que você diz é tratado pelo app Claude.</string>
     <string name="advice_title">Treine com a sua voz</string>
-    <string name="advice_desc">A frase incluída reconhece principalmente o sotaque inglês. Com um minuto de treino, o Hey Claude aprende a sua voz, seja qual for o seu idioma.</string>
+    <string name="advice_desc">A frase incluída reconhece principalmente o sotaque inglês. Com um minuto de treino, o Ehilà aprende a sua voz, seja qual for o seu idioma.</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">Configuração inicial</string>
@@ -91,7 +91,7 @@
     <string name="shizuku_no_permission">Ativo. Permita que este app o use.</string>
     <string name="shizuku_ready">Pronto. O Claude abrirá no modo de voz.</string>
     <string name="shizuku_open">Abrir</string>
-    <string name="shizuku_grant_in_app">Permita o Hey Claude na lista do app Shizuku.</string>
+    <string name="shizuku_grant_in_app">Permita o Ehilà na lista do app Shizuku.</string>
 
     <!-- First start. -->
     <string name="guide_skip">Pular</string>
@@ -296,7 +296,7 @@
     <string name="tile_look_on">Aceso: ouvindo</string>
     <string name="tile_look_off">Apagado: desligado</string>
     <string name="tile_look_note">Procure este ícone. Forma e cores dependem do celular.</string>
-    <string name="tile_add_by_hand">Edite as configurações rápidas e arraste o Hey Claude para dentro.</string>
+    <string name="tile_add_by_hand">Edite as configurações rápidas e arraste o Ehilà para dentro.</string>
     <string name="tile_remove_by_hand">Sem o Shizuku não consigo remover: edite as configurações rápidas e arraste para fora.</string>
 
     <!-- Settings: look. -->
@@ -348,7 +348,7 @@
     <string name="help_tour_desc">Mostra onde fica cada coisa e para que serve.</string>
 
     <!-- Settings: passing the app on. -->
-    <string name="support_title">Gostou do Hey Claude?</string>
+    <string name="support_title">Gostou do Ehilà?</string>
     <string name="support_desc">É grátis e feito com carinho. Veja como ajudar o app a crescer.</string>
     <string name="share_send">Enviar a um amigo</string>
     <string name="share_send_desc">Compartilha o link pelo app que você escolher.</string>

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The app draws its own opening in its own colours, so the system's part is only a plain ground. -->
-    <style name="Theme.HeyClaude" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Ehila" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/launch</item>
         <item name="android:windowSplashScreenBackground">@color/launch</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
     </style>
-    <style name="Theme.HeyClaude.Light" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Ehila.Light" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/launch_light</item>
         <item name="android:windowSplashScreenBackground">@color/launch_light</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
     </style>
-    <style name="Theme.HeyClaude.Dark" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Ehila.Dark" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/launch_dark</item>
         <item name="android:windowSplashScreenBackground">@color/launch_dark</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>

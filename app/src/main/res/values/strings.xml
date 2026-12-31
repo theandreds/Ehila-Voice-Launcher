@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by andreds; see CHANGELOG.md. -->
 <resources>
-    <string name="app_name">Hey Claude</string>
+    <string name="app_name">Ehilà</string>
 
     <!-- Buttons used in several places. -->
     <string name="action_stop">Stop</string>
@@ -21,10 +21,10 @@
     <string name="notification_title_phrase">Listening for “%1$s”</string>
     <string name="notification_text">Audio stays on this phone.</string>
     <string name="event_channel">Started and stopped</string>
-    <string name="event_started">Hey Claude is listening</string>
-    <string name="event_stopped">Hey Claude has stopped</string>
+    <string name="event_started">Ehilà is listening</string>
+    <string name="event_stopped">Ehilà has stopped</string>
     <string name="resume_channel">Resume listening</string>
-    <string name="resume_title">Hey Claude isn\'t listening</string>
+    <string name="resume_title">Ehilà isn\'t listening</string>
     <string name="resume_text">Tap to resume.</string>
     <string name="tile_on">Listening</string>
     <string name="tile_off">Off</string>
@@ -58,9 +58,9 @@
     <string name="result_waiting">Unlock the phone and Claude opens.</string>
     <string name="result_not_unlocked">The phone wasn\'t unlocked in time.</string>
     <string name="privacy_short">Everything stays on this phone, no internet</string>
-    <string name="privacy_long">Hey Claude has no internet access, so nobody can listen in through it, even while the microphone is on. It only recognises your phrase, right here on the phone, and never saves audio. Once Claude opens, what you say is handled by the Claude app.</string>
+    <string name="privacy_long">Ehilà has no internet access, so nobody can listen in through it, even while the microphone is on. It only recognises your phrase, right here on the phone, and never saves audio. Once Claude opens, what you say is handled by the Claude app.</string>
     <string name="advice_title">Train it with your voice</string>
-    <string name="advice_desc">The included phrase mostly recognises English accents. One minute of training teaches Hey Claude your voice, whatever your language.</string>
+    <string name="advice_desc">The included phrase mostly recognises English accents. One minute of training teaches Ehilà your voice, whatever your language.</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">Setup</string>
@@ -91,7 +91,7 @@
     <string name="shizuku_no_permission">Running. Allow this app to use it.</string>
     <string name="shizuku_ready">Ready. Claude will open in voice mode.</string>
     <string name="shizuku_open">Open</string>
-    <string name="shizuku_grant_in_app">Allow Hey Claude in the Shizuku app\'s list.</string>
+    <string name="shizuku_grant_in_app">Allow Ehilà in the Shizuku app\'s list.</string>
 
     <!-- First start. -->
     <string name="guide_skip">Skip</string>
@@ -298,7 +298,7 @@
     <string name="tile_look_on">Bright: listening</string>
     <string name="tile_look_off">Dim: off</string>
     <string name="tile_look_note">Look for this icon. Shape and colours depend on your phone.</string>
-    <string name="tile_add_by_hand">Edit your Quick Settings panel and drag Hey Claude into it.</string>
+    <string name="tile_add_by_hand">Edit your Quick Settings panel and drag Ehilà into it.</string>
     <string name="tile_remove_by_hand">Without Shizuku I can\'t remove it: edit your Quick Settings panel and drag it out.</string>
 
     <!-- Settings: look. -->
@@ -350,7 +350,7 @@
     <string name="help_tour_desc">Shows where things are and what they do.</string>
 
     <!-- Settings: passing the app on. -->
-    <string name="support_title">Enjoying Hey Claude?</string>
+    <string name="support_title">Enjoying Ehilà?</string>
     <string name="support_desc">It\'s free and made with care. Here\'s how you can help it grow.</string>
     <string name="share_send">Send it to a friend</string>
     <string name="share_send_desc">Shares the link with the app you choose.</string>

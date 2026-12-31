@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hey Claude</string>
+    <string name="app_name">Ehilà</string>
 
     <!-- Buttons used in several places. -->
     <string name="action_stop">Arrêter</string>
@@ -20,10 +20,10 @@
     <string name="notification_title_phrase">En attente de « %1$s »</string>
     <string name="notification_text">L\'audio reste sur ce téléphone.</string>
     <string name="event_channel">Démarrage et arrêt</string>
-    <string name="event_started">Hey Claude est à l\'écoute</string>
-    <string name="event_stopped">Hey Claude s\'est arrêté</string>
+    <string name="event_started">Ehilà est à l\'écoute</string>
+    <string name="event_stopped">Ehilà s\'est arrêté</string>
     <string name="resume_channel">Reprendre l\'écoute</string>
-    <string name="resume_title">Hey Claude n\'est pas à l\'écoute</string>
+    <string name="resume_title">Ehilà n\'est pas à l\'écoute</string>
     <string name="resume_text">Touchez pour reprendre.</string>
     <string name="tile_on">À l\'écoute</string>
     <string name="tile_off">Désactivé</string>
@@ -57,9 +57,9 @@
     <string name="result_waiting">Déverrouillez le téléphone et Claude s\'ouvre.</string>
     <string name="result_not_unlocked">Le téléphone n\'a pas été déverrouillé à temps.</string>
     <string name="privacy_short">Tout reste sur le téléphone, sans Internet</string>
-    <string name="privacy_long">Hey Claude n\'a pas accès à Internet : personne ne peut vous écouter par son intermédiaire, même quand le micro est actif. L\'appli reconnaît seulement votre phrase, ici sur le téléphone, et n\'enregistre jamais l\'audio. Une fois Claude ouvert, ce que vous dites est traité par l\'appli Claude.</string>
+    <string name="privacy_long">Ehilà n\'a pas accès à Internet : personne ne peut vous écouter par son intermédiaire, même quand le micro est actif. L\'appli reconnaît seulement votre phrase, ici sur le téléphone, et n\'enregistre jamais l\'audio. Une fois Claude ouvert, ce que vous dites est traité par l\'appli Claude.</string>
     <string name="advice_title">Entraînez-la avec votre voix</string>
-    <string name="advice_desc">La phrase incluse reconnaît surtout l\'accent anglais. En une minute d\'entraînement, Hey Claude apprend votre voix, quelle que soit votre langue.</string>
+    <string name="advice_desc">La phrase incluse reconnaît surtout l\'accent anglais. En une minute d\'entraînement, Ehilà apprend votre voix, quelle que soit votre langue.</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">Configuration</string>
@@ -91,7 +91,7 @@
     <string name="shizuku_no_permission">Actif. Autorisez cette appli à l\'utiliser.</string>
     <string name="shizuku_ready">Prêt. Claude s\'ouvrira en mode vocal.</string>
     <string name="shizuku_open">Ouvrir</string>
-    <string name="shizuku_grant_in_app">Autorisez Hey Claude dans la liste de l\'appli Shizuku.</string>
+    <string name="shizuku_grant_in_app">Autorisez Ehilà dans la liste de l\'appli Shizuku.</string>
 
     <!-- First start. -->
     <string name="guide_skip">Passer</string>
@@ -296,7 +296,7 @@
     <string name="tile_look_on">Lumineux : à l\'écoute</string>
     <string name="tile_look_off">Atténué : désactivé</string>
     <string name="tile_look_note">Repérez cette icône. Forme et couleurs dépendent du téléphone.</string>
-    <string name="tile_add_by_hand">Modifiez les réglages rapides et faites-y glisser Hey Claude.</string>
+    <string name="tile_add_by_hand">Modifiez les réglages rapides et faites-y glisser Ehilà.</string>
     <string name="tile_remove_by_hand">Sans Shizuku, je ne peux pas le retirer : modifiez les réglages rapides et faites-le glisser dehors.</string>
 
     <!-- Settings: look. -->
@@ -348,7 +348,7 @@
     <string name="help_tour_desc">Montre où se trouvent les choses et à quoi elles servent.</string>
 
     <!-- Settings: passing the app on. -->
-    <string name="support_title">Vous aimez Hey Claude ?</string>
+    <string name="support_title">Vous aimez Ehilà ?</string>
     <string name="support_desc">Elle est gratuite et faite avec soin. Voici comment l\'aider à grandir.</string>
     <string name="share_send">Envoyer à un ami</string>
     <string name="share_send_desc">Partage le lien avec l\'appli de votre choix.</string>

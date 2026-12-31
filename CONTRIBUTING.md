@@ -18,7 +18,7 @@ Thanks for taking a look. Bug reports, translations, tests on other phones and c
 
 ## Map of the code
 
-Everything is under `app/src/main/java/io/github/serifdrms/heyclaude/`.
+Everything is under `app/src/main/java/io/github/serifdrms/heyclaude/`. The package keeps the name of the original project; the app itself is `io.github.theandreds.ehila`.
 
 | Package | What it does | Start reading at |
 |---|---|---|

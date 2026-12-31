@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hey Claude</string>
+    <string name="app_name">Ehilà</string>
 
     <!-- Buttons used in several places. -->
     <string name="action_stop">停止</string>
@@ -20,10 +20,10 @@
     <string name="notification_title_phrase">正在等待“%1$s”</string>
     <string name="notification_text">音频仅保留在本机。</string>
     <string name="event_channel">启动与停止</string>
-    <string name="event_started">Hey Claude 正在聆听</string>
-    <string name="event_stopped">Hey Claude 已停止</string>
+    <string name="event_started">Ehilà 正在聆听</string>
+    <string name="event_stopped">Ehilà 已停止</string>
     <string name="resume_channel">恢复聆听</string>
-    <string name="resume_title">Hey Claude 未在聆听</string>
+    <string name="resume_title">Ehilà 未在聆听</string>
     <string name="resume_text">点按即可恢复。</string>
     <string name="tile_on">正在聆听</string>
     <string name="tile_off">已关闭</string>
@@ -57,9 +57,9 @@
     <string name="result_waiting">解锁手机后 Claude 即会打开。</string>
     <string name="result_not_unlocked">手机未及时解锁。</string>
     <string name="privacy_short">一切都留在本机，无需联网</string>
-    <string name="privacy_long">Hey Claude 没有联网权限：即使麦克风开启，也没有人能通过它监听你。它只在本机识别你的唤醒词，绝不保存音频。Claude 打开后，你说的话由 Claude 应用处理。</string>
+    <string name="privacy_long">Ehilà 没有联网权限：即使麦克风开启，也没有人能通过它监听你。它只在本机识别你的唤醒词，绝不保存音频。Claude 打开后，你说的话由 Claude 应用处理。</string>
     <string name="advice_title">用你的声音训练</string>
-    <string name="advice_desc">内置唤醒词主要识别英语口音。只需训练一分钟，无论你说哪种语言，Hey Claude 都能学会你的声音。</string>
+    <string name="advice_desc">内置唤醒词主要识别英语口音。只需训练一分钟，无论你说哪种语言，Ehilà 都能学会你的声音。</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">初始设置</string>
@@ -89,7 +89,7 @@
     <string name="shizuku_no_permission">正在运行。请允许本应用使用它。</string>
     <string name="shizuku_ready">已就绪。Claude 将以语音模式打开。</string>
     <string name="shizuku_open">打开</string>
-    <string name="shizuku_grant_in_app">请在 Shizuku 应用的列表中允许 Hey Claude。</string>
+    <string name="shizuku_grant_in_app">请在 Shizuku 应用的列表中允许 Ehilà。</string>
 
     <!-- First start. -->
     <string name="guide_skip">跳过</string>
@@ -294,7 +294,7 @@
     <string name="tile_look_on">亮起：正在聆听</string>
     <string name="tile_look_off">变暗：已关闭</string>
     <string name="tile_look_note">请找到此图标。形状和颜色因手机而异。</string>
-    <string name="tile_add_by_hand">请编辑快捷设置面板，将 Hey Claude 拖入其中。</string>
+    <string name="tile_add_by_hand">请编辑快捷设置面板，将 Ehilà 拖入其中。</string>
     <string name="tile_remove_by_hand">没有 Shizuku 无法移除：请编辑快捷设置面板并将其拖出。</string>
 
     <!-- Settings: look. -->
@@ -346,7 +346,7 @@
     <string name="help_tour_desc">介绍各项功能的位置和用途。</string>
 
     <!-- Settings: passing the app on. -->
-    <string name="support_title">喜欢 Hey Claude 吗？</string>
+    <string name="support_title">喜欢 Ehilà 吗？</string>
     <string name="support_desc">本应用免费且用心制作。你可以这样帮助它成长。</string>
     <string name="share_send">发送给朋友</string>
     <string name="share_send_desc">通过你选择的应用分享链接。</string>

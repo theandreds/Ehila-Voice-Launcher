@@ -1,6 +1,6 @@
-# How Hey Claude was built
+# How Ehilà was built
 
-> Sections 1 to 8 tell the story of the original by serifdrms. [Section 9](#9-the-modified-version) covers what this version does differently.
+> Sections 1 to 8 tell the story of the original, Hey Claude for Android by serifdrms. [Section 9](#9-the-modified-version) covers what this version does differently.
 
 The goal was simple: say "Hey Claude" and talk to Claude, the way "Hey Google" works with Gemini. Getting there took a few detours. This page records them, because most of what's interesting about the project is in the problems.
 

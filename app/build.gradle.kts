@@ -8,15 +8,16 @@ plugins {
 }
 
 android {
+    // The package of the code. It keeps the name of the project this one is based on.
     namespace = "io.github.serifdrms.heyclaude"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.serifdrms.heyclaude"
+        applicationId = "io.github.theandreds.ehila"
         minSdk = 29
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.6.0"
+        versionCode = 10
+        versionName = "0.7.0"
 
         // Real phones only; keeps the APK small.
         ndk {

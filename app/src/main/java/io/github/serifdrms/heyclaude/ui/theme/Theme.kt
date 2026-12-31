@@ -236,7 +236,7 @@ private val Type = Typography(
 )
 
 @Composable
-fun HeyClaudeTheme(content: @Composable () -> Unit) {
+fun EhilaTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val mode = LookChoice.mode(context)
     val dark = when (mode) {
@@ -269,9 +269,9 @@ fun HeyClaudeTheme(content: @Composable () -> Unit) {
                 // Android remembers this for the next start, so that opens on the right ground too.
                 activity.splashScreen.setSplashScreenTheme(
                     when (mode) {
-                        ThemeMode.SYSTEM -> R.style.Theme_HeyClaude
-                        ThemeMode.LIGHT -> R.style.Theme_HeyClaude_Light
-                        ThemeMode.DARK -> R.style.Theme_HeyClaude_Dark
+                        ThemeMode.SYSTEM -> R.style.Theme_Ehila
+                        ThemeMode.LIGHT -> R.style.Theme_Ehila_Light
+                        ThemeMode.DARK -> R.style.Theme_Ehila_Dark
                     },
                 )
             }

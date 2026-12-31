@@ -20,8 +20,9 @@ import org.json.JSONObject
  */
 object SettingsBackup {
 
-    const val FILE_NAME = "Hey Claude.json"
-    private const val KIND = "hey-claude-backup"
+    const val FILE_NAME = "Ehila.json"
+    private const val KIND = "ehila-backup"
+    private const val OLD_KIND = "hey-claude-backup" // From before the app was renamed.
     private const val VERSION = 1
     private const val MAX_BYTES = 8 * 1024 * 1024
 
@@ -64,7 +65,7 @@ object SettingsBackup {
             buffer.toByteArray()
         }
         val json = JSONObject(String(bytes))
-        require(json.getString("kind") == KIND && json.getInt("version") <= VERSION) { "Not a backup of this app" }
+        require(json.getString("kind") in setOf(KIND, OLD_KIND) && json.getInt("version") <= VERSION) { "Not a backup of this app" }
 
         val list = json.getJSONArray("phrases")
         val phrases = (0 until list.length()).map { i ->

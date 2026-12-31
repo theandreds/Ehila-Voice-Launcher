@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hey Claude</string>
+    <string name="app_name">Ehilà</string>
 
     <!-- Buttons used in several places. -->
     <string name="action_stop">Stoppen</string>
@@ -20,10 +20,10 @@
     <string name="notification_title_phrase">Wartet auf „%1$s“</string>
     <string name="notification_text">Der Ton bleibt auf diesem Smartphone.</string>
     <string name="event_channel">Start und Stopp</string>
-    <string name="event_started">Hey Claude hört zu</string>
-    <string name="event_stopped">Hey Claude wurde gestoppt</string>
+    <string name="event_started">Ehilà hört zu</string>
+    <string name="event_stopped">Ehilà wurde gestoppt</string>
     <string name="resume_channel">Zuhören fortsetzen</string>
-    <string name="resume_title">Hey Claude hört nicht zu</string>
+    <string name="resume_title">Ehilà hört nicht zu</string>
     <string name="resume_text">Zum Fortsetzen tippen.</string>
     <string name="tile_on">Hört zu</string>
     <string name="tile_off">Aus</string>
@@ -57,9 +57,9 @@
     <string name="result_waiting">Entsperre das Smartphone, dann öffnet Claude.</string>
     <string name="result_not_unlocked">Das Smartphone wurde nicht rechtzeitig entsperrt.</string>
     <string name="privacy_short">Alles bleibt auf dem Smartphone, ohne Internet</string>
-    <string name="privacy_long">Hey Claude hat keinen Internetzugriff: Niemand kann dich darüber belauschen, auch nicht bei eingeschaltetem Mikrofon. Die App erkennt nur deinen Satz, direkt auf dem Smartphone, und speichert nie Ton. Sobald Claude geöffnet ist, verarbeitet die Claude-App, was du sagst.</string>
+    <string name="privacy_long">Ehilà hat keinen Internetzugriff: Niemand kann dich darüber belauschen, auch nicht bei eingeschaltetem Mikrofon. Die App erkennt nur deinen Satz, direkt auf dem Smartphone, und speichert nie Ton. Sobald Claude geöffnet ist, verarbeitet die Claude-App, was du sagst.</string>
     <string name="advice_title">Trainiere mit deiner Stimme</string>
-    <string name="advice_desc">Der enthaltene Satz erkennt vor allem englische Aussprache. In einer Minute Training lernt Hey Claude deine Stimme, egal welche Sprache du sprichst.</string>
+    <string name="advice_desc">Der enthaltene Satz erkennt vor allem englische Aussprache. In einer Minute Training lernt Ehilà deine Stimme, egal welche Sprache du sprichst.</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">Einrichtung</string>
@@ -90,7 +90,7 @@
     <string name="shizuku_no_permission">Läuft. Erlaube dieser App, es zu nutzen.</string>
     <string name="shizuku_ready">Bereit. Claude öffnet im Sprachmodus.</string>
     <string name="shizuku_open">Öffnen</string>
-    <string name="shizuku_grant_in_app">Erlaube Hey Claude in der Liste der Shizuku-App.</string>
+    <string name="shizuku_grant_in_app">Erlaube Ehilà in der Liste der Shizuku-App.</string>
 
     <!-- First start. -->
     <string name="guide_skip">Überspringen</string>
@@ -295,7 +295,7 @@
     <string name="tile_look_on">Hell: hört zu</string>
     <string name="tile_look_off">Gedimmt: aus</string>
     <string name="tile_look_note">Achte auf dieses Symbol. Form und Farben hängen vom Smartphone ab.</string>
-    <string name="tile_add_by_hand">Bearbeite die Schnelleinstellungen und zieh Hey Claude hinein.</string>
+    <string name="tile_add_by_hand">Bearbeite die Schnelleinstellungen und zieh Ehilà hinein.</string>
     <string name="tile_remove_by_hand">Ohne Shizuku kann ich sie nicht entfernen: Bearbeite die Schnelleinstellungen und zieh sie heraus.</string>
 
     <!-- Settings: look. -->
@@ -347,7 +347,7 @@
     <string name="help_tour_desc">Zeigt, wo alles ist und was es macht.</string>
 
     <!-- Settings: passing the app on. -->
-    <string name="support_title">Gefällt dir Hey Claude?</string>
+    <string name="support_title">Gefällt dir Ehilà?</string>
     <string name="support_desc">Die App ist kostenlos und mit Sorgfalt gemacht. So hilfst du ihr zu wachsen.</string>
     <string name="share_send">An Freunde schicken</string>
     <string name="share_send_desc">Teilt den Link über eine App deiner Wahl.</string>

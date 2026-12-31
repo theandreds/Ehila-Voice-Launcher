@@ -42,7 +42,7 @@
     <string name="shizuku_no_permission">Çalışıyor. Bu uygulamaya izin ver.</string>
     <string name="shizuku_ready">Hazır. Claude sesli modda açılacak.</string>
     <string name="shizuku_open">Aç</string>
-    <string name="shizuku_grant_in_app">Shizuku uygulamasındaki listede Hey Claude\'a izin ver.</string>
+    <string name="shizuku_grant_in_app">Shizuku uygulamasındaki listede Ehilà\'ya izin ver.</string>
 
     <!-- Settings: opening Claude. -->
     <string name="launch_voice">Sesli mod, yan tuş gibi (önerilen)</string>

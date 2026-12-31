@@ -1,10 +1,12 @@
-![Hey Claude: say it, and Claude opens ready to listen](docs/images/banner.png)
+![Ehilà: say the word, and Claude opens ready to listen](docs/images/banner.png)
 
-# Hey Claude for Android
+# Ehilà
 
-[![Build](https://github.com/theandreds/hey-claudio-android/actions/workflows/build.yml/badge.svg)](https://github.com/theandreds/hey-claudio-android/actions/workflows/build.yml)
+*A hands-free voice launcher for Android. Ehilà is Italian for "hey there".*
 
-**Say "Hey Claude" and Claude opens in voice mode, ready to listen. No button, no tap.**
+[![Build](https://github.com/theandreds/ehila/actions/workflows/build.yml/badge.svg)](https://github.com/theandreds/ehila/actions/workflows/build.yml)
+
+**Say your phrase, such as "Hey Claude", and the Claude app opens in voice mode, ready to listen. No button, no tap.**
 
 Android lets you set Claude as your default digital assistant, but the only way to call it is to hold the side key. This app adds hands-free activation: it listens for a wake word on the phone itself and, when it hears it, triggers the assistant exactly the way the side key does.
 
@@ -19,9 +21,9 @@ Android lets you set Claude as your default digital assistant, but the only way 
 
 ![Three pages of the app: teaching it a phrase in your own voice, the home page just after it heard the phrase, and the settings](docs/images/screens.jpg)
 
-> **Where it comes from.** This is a modified version, by andreds, of [serifdrms/hey-claude-android](https://github.com/serifdrms/hey-claude-android) by Ömer Şerif Durmuş, who solved the hard parts: recognising the phrase on the phone and opening Claude in voice mode. [CHANGELOG.md](CHANGELOG.md) lists what is different.
+> **Where it comes from.** Ehilà, by andreds, is a modified version of [serifdrms/hey-claude-android](https://github.com/serifdrms/hey-claude-android) by Ömer Şerif Durmuş, who solved the hard parts: recognising the phrase on the phone and opening Claude in voice mode. [CHANGELOG.md](CHANGELOG.md) lists what is different.
 
-> **Unofficial project.** Not affiliated with, sponsored by, or endorsed by Anthropic. "Claude" is a trademark of Anthropic, PBC.
+> **Unofficial project.** Ehilà is an independent app that opens the Claude app. It is not affiliated with, sponsored by, or endorsed by Anthropic. "Claude" is a trademark of Anthropic, PBC.
 
 ---
 
@@ -118,7 +120,7 @@ Check that holding the side key now opens Claude.
 
 Pairing is a one-time step.
 
-### 3. Set up Hey Claude
+### 3. Set up Ehilà
 
 There is no ready-made download yet, so [build the app](#building-from-source) first. Then open it: a short guide asks for what it needs, lets you choose how Claude opens and offers to learn your voice. Then say **"Hey Claude"**.
 
@@ -192,7 +194,7 @@ To add the model to the app, copy it into `app/src/main/assets/models/` and regi
 
 ## Building from source
 
-1. Clone the repository (`git clone https://github.com/theandreds/hey-claudio-android.git`) and open it in Android Studio.
+1. Clone the repository (`git clone https://github.com/theandreds/ehila.git`) and open it in Android Studio.
 2. The project uses AGP 9.4, Kotlin 2.4 and Gradle 9.8, so the JDK bundled with a recent Android Studio works. If sync complains about the JVM, check **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**.
 3. Run the `app` configuration, or build an APK with **Build → Build App Bundle(s) / APK(s) → Build APK(s)**.
 

@@ -67,7 +67,7 @@ class ListenerService : Service() {
     // Without this the CPU may sleep with the screen off and detection would stall.
     private val wakeLock by lazy {
         getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HeyClaude:listening")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Ehila:listening")
             .apply { setReferenceCounted(false) }
     }
 
