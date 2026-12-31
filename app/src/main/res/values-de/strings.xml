@@ -152,20 +152,28 @@
     <string name="train_phrase_desc">Wähle einen Satz oder schreib deinen eigenen. Am besten ab drei Silben: Ein kurzes Wort löst leichter versehentlich aus.</string>
     <string name="train_phrase_label">Aktivierungssatz</string>
     <string name="train_samples_title">Sag fünfmal „%1$s“</string>
-    <string name="train_samples_desc">An einem ruhigen Ort, eine Aufnahme nach der anderen. Sprich natürlich und variiere Abstand und Tonfall ein wenig.</string>
+    <string name="train_samples_desc">Tippe einmal auf Starten und sag den Satz dann fünfmal mit einer kurzen Pause dazwischen. Ich merke selbst, wann du sprichst und wann du fertig bist. Variiere Abstand und Tonfall ein wenig.</string>
     <string name="train_samples_count">%1$d von %2$d aufgenommen</string>
     <string name="train_say_now">Sag jetzt „%1$s“</string>
-    <string name="train_record">Aufnehmen</string>
+    <string name="train_record">Starten</string>
     <string name="train_ordinary_title">Sprich jetzt ganz normal</string>
-    <string name="train_ordinary_desc">Lies den Text unten etwa 15 Sekunden laut vor, ohne „%1$s“ zu sagen. So lernt die App, den Satz von normaler Sprache zu unterscheiden.</string>
-    <string name="train_ordinary_text">Heute Morgen habe ich gefrühstückt und bin dann einkaufen gegangen. Das Wetter war schön und die Straßen waren voller Menschen. Morgen möchte ich einen Freund anrufen, einen Film sehen und vielleicht etwas Gutes zum Abendessen kochen.</string>
+    <string name="train_ordinary_desc">Lies den Text unten in Ruhe laut vor, ohne „%1$s“ zu sagen. Ich höre von selbst auf, wenn du fertig bist. So lernt die App, den Satz von normaler Sprache zu unterscheiden.</string>
+    <!-- One of these is picked for each reading. They must not contain any phrase or command. -->
+    <string-array name="train_ordinary_texts">
+        <item>Heute Morgen habe ich gefrühstückt und bin dann einkaufen gegangen. Das Wetter war schön und die Straßen waren voller Menschen. Morgen möchte ich einen Freund treffen, einen Film sehen und vielleicht etwas Gutes zum Abendessen kochen.</item>
+        <item>Der Zug um sieben hatte wieder Verspätung, also wartete ich im Café am Bahnhof. Neben mir sprachen zwei Männer über Fußball. Als wir ankamen, regnete es stark, aber zum Glück hatte ich einen Schirm im Rucksack.</item>
+        <item>Letzten Sommer haben wir ein kleines Boot gemietet und sind drei Tage an der Küste entlanggefahren. Das Wasser war so klar, dass man die Fische sehen konnte. Abends aßen wir Brot mit Tomaten am Strand und zählten die Sterne.</item>
+        <item>Meine Nachbarin hat zwölf Tomatenpflanzen auf dem Balkon und spricht mit jeder einzelnen. Sie sagt, das hilft. Ich habe es mit meinem Basilikum versucht, aber nach zwei Wochen waren nur noch vier traurige Blätter übrig.</item>
+        <item>Hast du schon einmal versucht, im Regen ein Fahrrad zu reparieren? Erst sprang die Kette ab, dann verlor ich eine Schraube im Gras. Am Ende hielt ein Mann mit einem großen grauen Hund an und in fünf Minuten lief alles wieder.</item>
+        <item>Am Donnerstag müssen wir den Bericht abgeben, also bleibe ich wohl etwas länger. Es sind noch dreißig Seiten zu prüfen. Wenn alles gut geht, schlafe ich am Samstag aus und mache dann einen Spaziergang im Wald.</item>
+        <item>Die Bücherei schließt um halb sieben, und ich musste noch zwei Bücher über Vulkane finden. Die Dame am Schalter lächelte, sah auf die Uhr und flüsterte, ich hätte genau neun Minuten. Mir reichten acht.</item>
+    </string-array>
     <string name="train_read_now">Laut vorlesen</string>
     <string name="train_record_ordinary">Vorlesen starten</string>
     <string name="train_idle">Wann immer du willst</string>
-    <string name="train_ready">Mach dich bereit…</string>
     <string name="train_working">Einen Moment…</string>
     <string name="train_level">Lautstärke</string>
-    <string name="train_time">Zeit</string>
+    <string name="train_time">Gesammelte Stimme</string>
     <string name="train_good_title">Sehr gutes Ergebnis</string>
     <string name="train_good_desc">Der Satz hebt sich deutlich von deiner normalen Sprache ab.</string>
     <string name="train_fair_title">Ordentliches Ergebnis</string>
@@ -175,8 +183,8 @@
     <string name="train_save">Speichern und zuhören</string>
     <string name="train_again">Neu beginnen</string>
     <string name="train_error_mic">Das Mikrofon konnte nicht genutzt werden. Versuch es noch einmal.</string>
-    <string name="train_error_quiet">Ich habe dich nicht gut gehört. Sprich nach der Aufforderung etwas lauter.</string>
-    <string name="train_error_short">Zu kurz. Sag nach der Aufforderung den ganzen Satz.</string>
+    <string name="train_error_quiet">Ich habe dich nicht gehört. Versuch es noch einmal, etwas lauter oder näher am Telefon.</string>
+    <string name="train_error_short">Zu kurz. Sag den ganzen Satz.</string>
     <string name="train_error_long">Zu lang. Sag nur den Satz, ohne Pausen.</string>
     <string name="train_privacy">Die Aufnahmen bleiben nur im Arbeitsspeicher und werden verworfen. Die App behält auf diesem Smartphone einen numerischen Stimmabdruck des Satzes.</string>
 

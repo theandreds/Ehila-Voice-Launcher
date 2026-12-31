@@ -153,20 +153,28 @@
     <string name="train_phrase_desc">Choisissez une phrase ou écrivez la vôtre. Trois syllabes ou plus, c\'est mieux : un mot court se déclenche plus souvent par erreur.</string>
     <string name="train_phrase_label">Phrase d\'activation</string>
     <string name="train_samples_title">Dites « %1$s » cinq fois</string>
-    <string name="train_samples_desc">Dans un endroit calme, un enregistrement à la fois. Parlez naturellement et variez un peu la distance et le ton.</string>
+    <string name="train_samples_desc">Touchez Commencer une seule fois, puis dites-la cinq fois avec une courte pause entre chaque. Je remarque quand vous parlez et quand vous avez fini. Variez un peu la distance et le ton.</string>
     <string name="train_samples_count">%1$d sur %2$d enregistrées</string>
     <string name="train_say_now">Dites maintenant « %1$s »</string>
-    <string name="train_record">Enregistrer</string>
+    <string name="train_record">Commencer</string>
     <string name="train_ordinary_title">Parlez maintenant normalement</string>
-    <string name="train_ordinary_desc">Lisez le texte ci-dessous à voix haute pendant environ 15 secondes, sans dire « %1$s ». L\'appli apprend ainsi à distinguer la phrase du reste.</string>
-    <string name="train_ordinary_text">Ce matin, j\'ai pris mon petit déjeuner, puis j\'ai fait quelques courses. Il faisait beau et les rues étaient pleines de monde. Demain, j\'aimerais appeler un ami, regarder un film et peut-être cuisiner quelque chose de bon pour le dîner.</string>
+    <string name="train_ordinary_desc">Lisez le texte ci-dessous à voix haute, à votre rythme et sans dire « %1$s ». Je m\'arrête quand vous avez fini. L\'appli apprend ainsi à distinguer la phrase du reste.</string>
+    <!-- One of these is picked for each reading. They must not contain any phrase or command. -->
+    <string-array name="train_ordinary_texts">
+        <item>Ce matin, j\'ai pris mon petit déjeuner, puis j\'ai fait quelques courses. Il faisait beau et les rues étaient pleines de monde. Demain, j\'aimerais voir un ami, regarder un film et peut-être cuisiner quelque chose de bon pour le dîner.</item>
+        <item>Le train de sept heures était encore en retard, alors j\'ai attendu au café de la gare. À côté de moi, deux messieurs parlaient de football. Il pleuvait fort à notre arrivée, mais heureusement j\'avais un parapluie dans mon sac.</item>
+        <item>L\'été dernier, nous avons loué un petit bateau et suivi la côte pendant trois jours. L\'eau était si claire qu\'on voyait les poissons. Le soir, nous mangions du pain et des tomates sur la plage en comptant les étoiles.</item>
+        <item>Ma voisine a douze plants de tomates sur son balcon et parle à chacun d\'eux. Elle dit que ça aide. J\'ai essayé avec mon basilic, mais après deux semaines il ne restait que quatre feuilles tristes.</item>
+        <item>Avez-vous déjà essayé de réparer un vélo sous la pluie ? D\'abord la chaîne a sauté, puis j\'ai perdu une vis dans l\'herbe. Finalement, un monsieur avec un gros chien gris s\'est arrêté et a tout réglé en cinq minutes.</item>
+        <item>Jeudi, nous devons finir le rapport, donc je resterai sans doute un peu plus longtemps. Il reste encore trente pages à vérifier. Si tout va bien, samedi je dormirai tard, puis j\'irai me promener dans la forêt.</item>
+        <item>La bibliothèque ferme à six heures et demie et je devais encore trouver deux livres sur les volcans. La dame de l\'accueil a souri, a regardé sa montre et a murmuré qu\'il me restait exactement neuf minutes. Huit ont suffi.</item>
+    </string-array>
     <string name="train_read_now">Lisez à voix haute</string>
     <string name="train_record_ordinary">Commencer la lecture</string>
     <string name="train_idle">Quand vous voulez</string>
-    <string name="train_ready">Préparez-vous…</string>
     <string name="train_working">Un instant…</string>
     <string name="train_level">Volume</string>
-    <string name="train_time">Temps</string>
+    <string name="train_time">Voix recueillie</string>
     <string name="train_good_title">Excellent résultat</string>
     <string name="train_good_desc">La phrase se distingue nettement de votre façon de parler habituelle.</string>
     <string name="train_fair_title">Résultat correct</string>
@@ -176,8 +184,8 @@
     <string name="train_save">Enregistrer et lancer l\'écoute</string>
     <string name="train_again">Recommencer</string>
     <string name="train_error_mic">Impossible d\'utiliser le micro. Réessayez.</string>
-    <string name="train_error_quiet">Je ne vous ai pas bien entendu. Parlez un peu plus fort, après le signal.</string>
-    <string name="train_error_short">Trop court. Dites toute la phrase après le signal.</string>
+    <string name="train_error_quiet">Je ne vous ai pas entendu. Réessayez, un peu plus fort ou plus près du téléphone.</string>
+    <string name="train_error_short">Trop court. Dites toute la phrase.</string>
     <string name="train_error_long">Trop long. Dites seulement la phrase, sans pause.</string>
     <string name="train_privacy">Les enregistrements restent en mémoire puis sont supprimés. L\'appli conserve sur ce téléphone une empreinte vocale numérique de la phrase.</string>
 

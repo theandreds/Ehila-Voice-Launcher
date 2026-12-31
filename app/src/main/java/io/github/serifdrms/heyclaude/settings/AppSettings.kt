@@ -20,7 +20,7 @@ enum class GlowMode {
     /** For a moment, when the phrase is recognised. */
     HEARD,
 
-    /** From then on until Claude stops listening. */
+    /** From then on while the user speaks to Claude. */
     LISTENING,
 }
 

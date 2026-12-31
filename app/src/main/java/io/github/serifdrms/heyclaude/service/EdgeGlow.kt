@@ -10,6 +10,8 @@ import android.graphics.PixelFormat
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.hardware.input.InputManager
+import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -26,7 +28,9 @@ import kotlin.math.sin
 
 /**
  * Light around the edge of the screen, above whatever app is open: it comes up when the phrase is
- * heard and, if wanted, stays for as long as Claude keeps the microphone.
+ * heard and, if wanted, stays while the user speaks to Claude. It goes when Claude lets go of the
+ * microphone or starts to answer, and after a few seconds in any case: Android doesn't tell when
+ * somebody stops speaking to another app.
  *
  * It only shows light. Touches go through it, and it never sees what is on the screen. Android
  * keeps it below the lock screen. Use it on the main thread.
@@ -38,13 +42,26 @@ class EdgeGlow(private val context: Context) {
     private var view: GlowView? = null
     private var follows = false
     private var othersRecord = false
+    private var recordingSince = 0L
+    private var players = 0
+    private val audio = context.getSystemService(AudioManager::class.java)
     private val fade = Runnable { hide() }
+
+    // Claude answers: whoever was speaking has finished.
+    private val playback = object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
+            val now = configs.size
+            val settled = SystemClock.elapsedRealtime() - recordingSince > SETTLE_MS
+            if (othersRecord && settled && now > players) hide() else players = now
+        }
+    }
 
     /** Lights up. With [follow] it waits for Claude to start listening and stays until it is done. */
     fun show(follow: Boolean) {
         if (!isAllowed(context)) return
+        stopFollowing()
+        if (follow) audio.registerAudioPlaybackCallback(playback, main)
         follows = follow
-        othersRecord = false
         val glow = view ?: add() ?: return
         glow.calm = false
         glow.fadeTo(1f, FADE_IN_MS)
@@ -56,20 +73,33 @@ class EdgeGlow(private val context: Context) {
         if (view == null || !follows || others == othersRecord) return
         othersRecord = others
         view?.calm = others
-        // Between two sentences the microphone is often released for a moment.
-        fadeAfter(if (others) LONGEST_MS else PAUSE_MS)
+        if (others) {
+            recordingSince = SystemClock.elapsedRealtime()
+            players = audio.activePlaybackConfigurations.size
+            fadeAfter(LONGEST_MS)
+        } else {
+            // While it opens, Claude may let go of the microphone and take it again.
+            val settled = SystemClock.elapsedRealtime() - recordingSince > SETTLE_MS
+            fadeAfter(if (settled) 0 else SETTLE_MS)
+        }
+    }
+
+    private fun stopFollowing() {
+        if (follows) audio.unregisterAudioPlaybackCallback(playback)
+        follows = false
+        othersRecord = false
     }
 
     fun hide() {
         main.removeCallbacks(fade)
-        follows = false
+        stopFollowing()
         view?.fadeTo(0f, FADE_OUT_MS) { remove() }
     }
 
     /** At once, for example because the screen goes off. */
     fun remove() {
         main.removeCallbacks(fade)
-        follows = false
+        stopFollowing()
         view?.let { runCatching { windows.removeViewImmediate(it) } }
         view = null
     }
@@ -116,11 +146,11 @@ class EdgeGlow(private val context: Context) {
 
     companion object {
         private const val FADE_IN_MS = 260L
-        private const val FADE_OUT_MS = 700L
+        private const val FADE_OUT_MS = 400L
         private const val FLASH_MS = 1_700L
         private const val WAIT_FOR_CLAUDE_MS = 6_000L
-        private const val PAUSE_MS = 2_500L
-        private const val LONGEST_MS = 10 * 60 * 1_000L
+        private const val SETTLE_MS = 1_500L
+        private const val LONGEST_MS = 12_000L
 
         @SuppressLint("StaticFieldLeak") // Holds only the application, which lives as long.
         private var preview: EdgeGlow? = null

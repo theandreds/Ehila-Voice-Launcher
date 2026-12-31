@@ -14,7 +14,7 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - 🔒 **Private by design.** No internet permission, nothing recorded, nothing leaves the phone.
 - 🌙 **Screen off too.** Hears you while the phone is locked and opens Claude once you unlock it. Can be switched off.
 - 🗣️ **Your own phrase.** Teach it any phrase in your voice and language in about a minute.
-- ✨ **You see that it heard you.** The edge of the screen lights up, above any app, and can stay lit while Claude listens.
+- ✨ **You see that it heard you.** The edge of the screen lights up, above any app, and can stay lit while you speak to Claude.
 - 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app.
 - 🔋 **Light.** The neural networks rest while the room is quiet, and the app steps aside whenever another app needs the microphone.
 - 🌍 **Seven languages.** English, Italian, Spanish, French, German, Portuguese and Chinese.

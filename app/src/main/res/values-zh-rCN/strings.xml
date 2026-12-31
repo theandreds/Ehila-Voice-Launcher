@@ -151,20 +151,28 @@
     <string name="train_phrase_desc">选择一个短语或自己输入。三个音节以上效果最好：单个短词更容易误触发。</string>
     <string name="train_phrase_label">唤醒词</string>
     <string name="train_samples_title">说五遍“%1$s”</string>
-    <string name="train_samples_desc">在安静的地方逐次录制。自然地说话，并稍微变换距离和语调。</string>
+    <string name="train_samples_desc">点一次“开始”，然后把它说五遍，每遍之间稍作停顿。我会自动判断你何时说话、何时说完。请稍微变换距离和语调。</string>
     <string name="train_samples_count">已录制 %1$d/%2$d</string>
     <string name="train_say_now">现在请说“%1$s”</string>
-    <string name="train_record">录制</string>
+    <string name="train_record">开始</string>
     <string name="train_ordinary_title">现在正常说话</string>
-    <string name="train_ordinary_desc">大声朗读下面的文字约 15 秒，不要说“%1$s”。这样应用就能区分唤醒词和平常说话。</string>
-    <string name="train_ordinary_text">今天早上我吃了早饭，然后出门买东西。天气很好，街上到处都是人。明天我想给朋友打个电话，看一部电影，也许再做点好吃的当晚饭。</string>
+    <string name="train_ordinary_desc">按自己的节奏大声朗读下面的文字，不要说“%1$s”。你读完后我会自动停止。这样应用就能区分唤醒词和平常说话。</string>
+    <!-- One of these is picked for each reading. They must not contain any phrase or command. -->
+    <string-array name="train_ordinary_texts">
+        <item>今天早上我吃了早饭，然后出门买东西。天气很好，街上到处都是人。明天我想见一个朋友，看一部电影，也许再做点好吃的当晚饭。</item>
+        <item>七点的火车又晚点了，我只好在车站的咖啡馆里等。旁边有两位先生在聊足球。我们到的时候雨下得很大，幸好我的背包里有一把伞。</item>
+        <item>去年夏天，我们租了一条小船，沿着海岸走了三天。海水清得能看见鱼。晚上我们坐在沙滩上吃面包和西红柿，一起数星星。</item>
+        <item>我的邻居在阳台上种了十二棵西红柿，每天都跟它们说话。她说这样长得更好。我也对着罗勒试了试，可是两个星期以后，只剩下四片无精打采的叶子。</item>
+        <item>你有没有在雨里修过自行车？先是链条掉了，然后我又把一颗螺丝弄丢在草地里。最后，一位牵着大灰狗的先生停了下来，五分钟就全部修好了。</item>
+        <item>星期四我们得把报告写完，所以我可能要多待一会儿。还有三十页需要检查。如果一切顺利，星期六我要睡个懒觉，然后去树林里散步。</item>
+        <item>图书馆六点半关门，可我还要找两本关于火山的书。柜台的女士笑了笑，看了看手表，小声告诉我还剩整整九分钟。结果我只用了八分钟。</item>
+    </string-array>
     <string name="train_read_now">请大声朗读</string>
     <string name="train_record_ordinary">开始朗读</string>
     <string name="train_idle">准备好就开始</string>
-    <string name="train_ready">请准备…</string>
     <string name="train_working">请稍候…</string>
     <string name="train_level">音量</string>
-    <string name="train_time">时间</string>
+    <string name="train_time">已收集的语音</string>
     <string name="train_good_title">效果很好</string>
     <string name="train_good_desc">唤醒词与你平常说话区分明显。</string>
     <string name="train_fair_title">效果尚可</string>
@@ -174,8 +182,8 @@
     <string name="train_save">保存并开始聆听</string>
     <string name="train_again">重新开始</string>
     <string name="train_error_mic">无法使用麦克风，请重试。</string>
-    <string name="train_error_quiet">没有听清。请在提示后稍微大声一点。</string>
-    <string name="train_error_short">太短了。请在提示后说出完整短语。</string>
+    <string name="train_error_quiet">没有听到你的声音。请再试一次，声音大一点或离手机近一点。</string>
+    <string name="train_error_short">太短了。请说出完整短语。</string>
     <string name="train_error_long">太长了。请只说唤醒词，不要停顿。</string>
     <string name="train_privacy">录音仅存在于内存中并会被丢弃。应用只在本机保留该短语的数字声纹。</string>
 

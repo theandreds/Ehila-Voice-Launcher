@@ -1,6 +1,7 @@
 package io.github.serifdrms.heyclaude.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -34,6 +35,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,17 +43,23 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.audio.ClipRecorder
+import io.github.serifdrms.heyclaude.audio.SpeechTake
+import io.github.serifdrms.heyclaude.audio.loudness
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.settings.AppSettings
@@ -63,17 +71,31 @@ import io.github.serifdrms.heyclaude.wakeword.TrainingQuality
 import io.github.serifdrms.heyclaude.wakeword.TrainingResult
 import io.github.serifdrms.heyclaude.wakeword.WakeWordEngine
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private const val SAMPLES = 5
-private const val SAMPLE_MS = 3_200
-private const val SPEAK_AFTER_MS = 480 // the tap itself is audible, so wait before prompting
-private const val ORDINARY_MS = 14_400
+private const val LEAST_READING_MS = 6_000
+private const val GIVE_UP_MS = 9_000
+
+/** One saying of the phrase, up to the pause after it. */
+private fun phraseTake() = SpeechTake(leastVoiceMs = 480, pauseMs = 640, longestMs = 4_000)
+
+/** A whole reading. The pauses between sentences are shorter than the one at the end. */
+private fun readingTake() = SpeechTake(leastVoiceMs = LEAST_READING_MS, pauseMs = 1_200, longestMs = 40_000)
+
+/** Goes through the texts in random order; none comes back before all the others had their turn. */
+private object Readings {
+    private var left = emptyList<Int>()
+
+    fun next(count: Int): Int {
+        if (left.isEmpty()) left = (0 until count).shuffled()
+        return left.first().also { left = left.drop(1) }
+    }
+}
 
 private enum class Step { PHRASE, SAMPLES, ORDINARY, RESULT }
-private enum class Activity { IDLE, GET_READY, RECORDING, WORKING }
+private enum class Activity { IDLE, LISTENING, WORKING }
 
 /** Teaches the app a phrase in the user's voice: name it, say it five times, then talk normally. */
 @Composable
@@ -91,19 +113,37 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
     val smoothLevel = animateFloatAsState(level, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow), label = "level")
     var problem by remember { mutableStateOf<Int?>(null) }
 
-    fun record(millis: Int, finish: suspend (ShortArray) -> Unit) {
+    val texts = stringArrayResource(R.array.train_ordinary_texts)
+    var reading by rememberSaveable { mutableIntStateOf(Readings.next(texts.size)) }
+    var listening by remember { mutableStateOf<Job?>(null) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(samples.size) {
+        if (samples.isNotEmpty()) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+
+    /** Feeds what is said to [take] and hands over what it cuts out, until [finish] returns false. */
+    fun listen(take: SpeechTake, finish: (ShortArray) -> Boolean) {
         if (activity != Activity.IDLE) return
-        activity = Activity.GET_READY
+        activity = Activity.LISTENING
         problem = null
-        scope.launch {
+        listening = scope.launch {
             try {
-                val clip = ClipRecorder.record(context, millis) { loud, elapsed ->
-                    level = loud
-                    progress = elapsed / millis.toFloat()
-                    if (elapsed >= SPEAK_AFTER_MS) activity = Activity.RECORDING
+                ClipRecorder.listen(context) { chunk ->
+                    val clip = take.add(chunk)
+                    level = loudness(chunk)
+                    progress = take.voiceMs / LEAST_READING_MS.toFloat()
+                    when {
+                        clip != null -> {
+                            activity = Activity.WORKING
+                            finish(clip).also { activity = Activity.LISTENING }
+                        }
+                        take.quietMs >= GIVE_UP_MS -> {
+                            problem = R.string.train_error_quiet
+                            false
+                        }
+                        else -> true
+                    }
                 }
-                activity = Activity.WORKING
-                finish(clip)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -116,34 +156,36 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
         }
     }
 
-    fun recordSample() = record(SAMPLE_MS) { clip ->
-        val check = withContext(Dispatchers.Default) {
-            val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
-            PersonalTrainer.check(clip, features, SPEAK_AFTER_MS - 80)
-        }
-        when (check) {
+    /** All five in one go; one that isn't usable is simply said again. */
+    fun recordSamples() = listen(phraseTake()) { clip ->
+        val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
+        problem = when (val check = PersonalTrainer.check(clip, features, ignoreMs = 0)) {
             is SampleCheck.Ok -> {
                 samples.add(check.sample)
-                if (samples.size == SAMPLES) step = Step.ORDINARY
+                null
             }
-            SampleCheck.TooQuiet -> problem = R.string.train_error_quiet
-            SampleCheck.TooShort -> problem = R.string.train_error_short
-            SampleCheck.TooLong -> problem = R.string.train_error_long
+            SampleCheck.TooQuiet -> R.string.train_error_quiet
+            SampleCheck.TooShort -> R.string.train_error_short
+            SampleCheck.TooLong -> R.string.train_error_long
         }
+        if (samples.size >= SAMPLES) step = Step.ORDINARY
+        samples.size < SAMPLES
     }
 
-    fun recordOrdinary() = record(ORDINARY_MS) { clip ->
+    fun recordReading() {
         val recorded = samples.toList()
         val name = phrase.trim()
-        result = withContext(Dispatchers.Default) {
+        listen(readingTake()) { clip ->
             val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
             // The first second still contains the extractor's padding.
-            PersonalTrainer.train(name, recorded, features.copyOfRange(12, features.size))
+            result = PersonalTrainer.train(name, recorded, features.copyOfRange(12, features.size))
+            step = Step.RESULT
+            false
         }
-        step = Step.RESULT
     }
 
     fun restart() {
+        reading = Readings.next(texts.size)
         samples.clear()
         result = null
         problem = null
@@ -213,11 +255,9 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                 stringResource(R.string.train_samples_title, phrase.trim()),
                                 stringResource(R.string.train_samples_desc),
                             )
-                            RecorderPanel(activity, level, progress, stringResource(R.string.train_say_now, phrase.trim()))
+                            RecorderPanel(activity, level, stringResource(R.string.train_say_now, phrase.trim()))
                             SampleDots(samples.size)
-                            BigButton(stringResource(R.string.train_record), enabled = activity == Activity.IDLE) {
-                                recordSample()
-                            }
+                            RecordButton(R.string.train_record, activity, { listening?.cancel() }) { recordSamples() }
                         }
 
                         Step.ORDINARY -> {
@@ -226,12 +266,10 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                 stringResource(R.string.train_ordinary_desc, phrase.trim()),
                             )
                             Panel(color = MaterialTheme.colorScheme.secondaryContainer) {
-                                Text(stringResource(R.string.train_ordinary_text), style = MaterialTheme.typography.titleMedium)
+                                Text(texts[reading], style = MaterialTheme.typography.titleMedium)
                             }
-                            RecorderPanel(activity, level, progress, stringResource(R.string.train_read_now))
-                            BigButton(stringResource(R.string.train_record_ordinary), enabled = activity == Activity.IDLE) {
-                                recordOrdinary()
-                            }
+                            RecorderPanel(activity, level, stringResource(R.string.train_read_now), progress)
+                            RecordButton(R.string.train_record_ordinary, activity, { listening?.cancel() }) { recordReading() }
                         }
 
                         Step.RESULT -> result?.let { trained ->
@@ -284,6 +322,16 @@ private fun BigButton(text: String, enabled: Boolean = true, onClick: () -> Unit
     PillButton(text, onClick, Modifier.fillMaxWidth(), main = true, enabled = enabled)
 }
 
+/** Starts listening, and meanwhile offers to stop. */
+@Composable
+private fun RecordButton(@StringRes text: Int, activity: Activity, onStop: () -> Unit, onStart: () -> Unit) {
+    if (activity == Activity.IDLE) {
+        BigButton(stringResource(text), onClick = onStart)
+    } else {
+        PillButton(stringResource(R.string.action_stop), onStop, Modifier.fillMaxWidth())
+    }
+}
+
 /** One dot per recording; each fills with a small bounce. */
 @Composable
 private fun SampleDots(done: Int) {
@@ -311,7 +359,7 @@ private fun SampleDots(done: Int) {
 }
 
 @Composable
-private fun RecorderPanel(activity: Activity, level: Float, progress: Float, prompt: String) {
+private fun RecorderPanel(activity: Activity, level: Float, prompt: String, progress: Float? = null) {
     Panel {
         AnimatedContent(
             targetState = activity,
@@ -321,8 +369,7 @@ private fun RecorderPanel(activity: Activity, level: Float, progress: Float, pro
             Text(
                 when (shown) {
                     Activity.IDLE -> stringResource(R.string.train_idle)
-                    Activity.GET_READY -> stringResource(R.string.train_ready)
-                    Activity.RECORDING -> prompt
+                    Activity.LISTENING -> prompt
                     Activity.WORKING -> stringResource(R.string.train_working)
                 },
                 style = MaterialTheme.typography.headlineSmall,
@@ -330,7 +377,9 @@ private fun RecorderPanel(activity: Activity, level: Float, progress: Float, pro
         }
         Text(stringResource(R.string.train_level), style = MaterialTheme.typography.labelMedium)
         MeterBar(level)
-        Text(stringResource(R.string.train_time), style = MaterialTheme.typography.labelMedium)
-        MeterBar(progress)
+        if (progress != null) {
+            Text(stringResource(R.string.train_time), style = MaterialTheme.typography.labelMedium)
+            MeterBar(progress)
+        }
     }
 }

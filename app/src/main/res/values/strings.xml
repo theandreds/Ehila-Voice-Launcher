@@ -153,20 +153,28 @@
     <string name="train_phrase_desc">Choose a phrase or write your own. Three syllables or more work best: a single short word triggers by mistake more easily.</string>
     <string name="train_phrase_label">Wake phrase</string>
     <string name="train_samples_title">Say “%1$s” five times</string>
-    <string name="train_samples_desc">In a quiet place, one recording at a time. Speak naturally and vary distance and tone a little.</string>
+    <string name="train_samples_desc">Start once, then say it five times with a short pause in between. I notice by myself when you speak and when you have finished. Vary distance and tone a little.</string>
     <string name="train_samples_count">%1$d of %2$d recorded</string>
     <string name="train_say_now">Now say “%1$s”</string>
-    <string name="train_record">Record</string>
+    <string name="train_record">Start</string>
     <string name="train_ordinary_title">Now talk normally</string>
-    <string name="train_ordinary_desc">Read the text below aloud for about 15 seconds, without saying “%1$s”. It teaches the app to tell the phrase from ordinary speech.</string>
-    <string name="train_ordinary_text">This morning I had breakfast, then went out for some shopping. The weather was nice and the streets were full of people. Tomorrow I would like to call a friend, watch a film and maybe cook something good for dinner.</string>
+    <string name="train_ordinary_desc">Read the text below aloud, at your own pace and without saying “%1$s”. I stop by myself when you have finished. It teaches the app to tell the phrase from ordinary speech.</string>
+    <!-- One of these is picked for each reading. They must not contain any phrase or command. -->
+    <string-array name="train_ordinary_texts">
+        <item>This morning I had breakfast, then went out for some shopping. The weather was nice and the streets were full of people. Tomorrow I would like to see a friend, watch a film and maybe cook something good for dinner.</item>
+        <item>The seven o\'clock train was late again, so I waited in the station café. Two people next to me were talking about football. It was raining hard when we arrived, but luckily I had an umbrella in my bag.</item>
+        <item>Last summer we rented a small boat and followed the coast for three days. The water was so clear that you could see the fish. In the evening we ate bread and tomatoes on the beach and counted the stars.</item>
+        <item>My neighbour has twelve tomato plants on her balcony and talks to every one of them. She says it helps. I tried the same with my basil, but after two weeks there were only four sad leaves left.</item>
+        <item>Have you ever tried to fix a bicycle in the rain? First the chain came off, then I lost a screw in the grass. In the end a man with a big grey dog stopped and had everything working in five minutes.</item>
+        <item>On Thursday we have to finish the report, so I will probably stay a little longer. There are still thirty pages to check. If everything goes well, on Saturday I will sleep late and then go for a walk in the woods.</item>
+        <item>The library closes at half past six, and I still had to find two books about volcanoes. The lady at the desk smiled, looked at her watch and whispered that I had exactly nine minutes. I only needed eight.</item>
+    </string-array>
     <string name="train_read_now">Read aloud</string>
     <string name="train_record_ordinary">Start reading</string>
     <string name="train_idle">Ready when you are</string>
-    <string name="train_ready">Get ready…</string>
     <string name="train_working">One moment…</string>
     <string name="train_level">Volume</string>
-    <string name="train_time">Time</string>
+    <string name="train_time">Voice collected</string>
     <string name="train_good_title">Great result</string>
     <string name="train_good_desc">The phrase stands out clearly from your ordinary speech.</string>
     <string name="train_fair_title">Decent result</string>
@@ -176,8 +184,8 @@
     <string name="train_save">Save and start listening</string>
     <string name="train_again">Start over</string>
     <string name="train_error_mic">The microphone couldn\'t be used. Try again.</string>
-    <string name="train_error_quiet">I didn\'t hear you clearly. Speak a little louder, after the prompt.</string>
-    <string name="train_error_short">Too short. Say the whole phrase after the prompt.</string>
+    <string name="train_error_quiet">I didn\'t hear you. Try again, a little louder or closer to the phone.</string>
+    <string name="train_error_short">Too short. Say the whole phrase.</string>
     <string name="train_error_long">Too long. Say only the phrase, without pauses.</string>
     <string name="train_privacy">The recordings stay in memory only and are discarded. The app keeps a numeric voiceprint of the phrase on this phone.</string>
 
