@@ -4,7 +4,7 @@
 
 *A hands-free voice launcher for Android. Ehilà is Italian for "hey there".*
 
-[![Build](https://github.com/theandreds/ehila/actions/workflows/build.yml/badge.svg)](https://github.com/theandreds/ehila/actions/workflows/build.yml)
+[![Build](https://github.com/theandreds/Ehila-Voice-Launcher/actions/workflows/build.yml/badge.svg)](https://github.com/theandreds/Ehila-Voice-Launcher/actions/workflows/build.yml)
 
 **Say your phrase, such as "Hey Claude", and the Claude app opens in voice mode, ready to listen. No button, no tap.**
 
@@ -194,7 +194,7 @@ To add the model to the app, copy it into `app/src/main/assets/models/` and regi
 
 ## Building from source
 
-1. Clone the repository (`git clone https://github.com/theandreds/ehila.git`) and open it in Android Studio.
+1. Clone the repository (`git clone https://github.com/theandreds/Ehila-Voice-Launcher.git`) and open it in Android Studio.
 2. The project uses AGP 9.4, Kotlin 2.4 and Gradle 9.8, so the JDK bundled with a recent Android Studio works. If sync complains about the JVM, check **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**.
 3. Run the `app` configuration, or build an APK with **Build → Build App Bundle(s) / APK(s) → Build APK(s)**.
 
