@@ -11,6 +11,8 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - The text to read during training is a different one each time, out of seven per language.
 - The edge light goes sooner: when Claude starts to answer or lets go of the microphone, and after twelve seconds at the latest.
 - Skipping the guide or the tour asks first.
+- Way home: clear steps for short Maps links, a visible confirmation once the address is saved, and an edit button. Command settings say what is missing and can always be folded away.
+- "Display over other apps" is asked for once, during setup, instead of for every command.
 
 ## 0.6.0
 

@@ -97,7 +97,8 @@ internal fun SetupPanel(
         setup.notifications,
         setup.battery,
         setup.claudeInstalled,
-        if (voice) shizuku == ShizukuStatus.READY else setup.overlay,
+        setup.overlay,
+        !voice || shizuku == ShizukuStatus.READY,
         !voice || setup.claudeIsAssistant != false,
     ).count { !it }
     var expanded by rememberSaveable { mutableStateOf(missing > 0) }
@@ -138,7 +139,7 @@ internal fun SetupPanel(
     }
 }
 
-internal enum class SetupStep { MICROPHONE, NOTIFICATIONS, BATTERY, CLAUDE, ASSISTANT, SHIZUKU, OVERLAY }
+internal enum class SetupStep { MICROPHONE, NOTIFICATIONS, BATTERY, OVERLAY, CLAUDE, ASSISTANT, SHIZUKU }
 
 /** The given steps, each with a check or the button that takes care of it. */
 @Composable

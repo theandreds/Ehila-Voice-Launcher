@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** One permission for all commands, normally given during setup. Shown only while it is missing. */
+@Composable
+internal fun CommandPermission() {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(VoiceCommands.mayOpenFromBackground(context)) }
+    LifecycleResumeEffect(Unit) {
+        allowed = VoiceCommands.mayOpenFromBackground(context)
+        onPauseOrDispose { }
+    }
+    if (allowed) return
+    Panel {
+        SetupRow(
+            R.drawable.ic_layers, R.string.setup_overlay, stringResource(R.string.command_overlay_desc),
+            done = false, action = R.string.open_settings,
+        ) { context.open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}") }
+    }
+}
+
 /** One command in the settings: a switch, and below it everything the command needs. */
 @Composable
 internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain: () -> Unit) {
@@ -50,16 +69,18 @@ internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain:
     val phrase = states.phrase(command)
     val on = states.isOn(command)
     var installed by remember { mutableStateOf(VoiceCommands.isAppInstalled(context, command)) }
-    var allowed by remember { mutableStateOf(VoiceCommands.mayOpenFromBackground(context)) }
     var result by remember { mutableStateOf<LaunchResult?>(null) }
-    // Out of the way once the command works; open while something is missing or was asked for.
-    var details by remember { mutableStateOf(false) }
+    val ready = states.isReady(command) && installed
+    // Begins open if something is missing or was asked for. After that it is up to the user.
+    var details by rememberSaveable { mutableStateOf(on && !ready) }
     val sought = LocalOptionFinder.current.highlighted == texts.option
     LaunchedEffect(sought) { if (sought) details = true }
-    val ready = states.isReady(command) && installed && allowed
+    val missing = listOfNotNull(
+        R.string.missing_address.takeIf { command == VoiceCommand.HOME && states.address.isBlank() },
+        R.string.missing_voice.takeIf { phrase == null },
+    )
     LifecycleResumeEffect(Unit) {
         installed = VoiceCommands.isAppInstalled(context, command)
-        allowed = VoiceCommands.mayOpenFromBackground(context)
         onPauseOrDispose { }
     }
 
@@ -67,8 +88,19 @@ internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain:
         ToggleRow(
             stringResource(texts.title), stringResource(texts.description, phrase ?: stringResource(texts.phrase)),
             on, texts.icon,
-        ) { states.switch(command, it) }
-        AnimatedVisibility(on && ready) {
+        ) {
+            states.switch(command, it)
+            if (it && !ready) details = true
+        }
+        if (on && missing.isNotEmpty()) {
+            Text(
+                stringResource(R.string.command_missing, missing.map { stringResource(it) }.joinToString(", ")),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 54.dp),
+            )
+        }
+        AnimatedVisibility(on || details) {
             // Without an icon and lined up with the text above: it belongs to the command, it isn't one.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -79,7 +111,7 @@ internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain:
                     .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
             ) {
                 Text(
-                    stringResource(R.string.command_customise),
+                    stringResource(if (details) R.string.command_less else R.string.command_customise),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -87,7 +119,7 @@ internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain:
                 Chevron(details)
             }
         }
-        AnimatedVisibility(on && (details || !ready)) {
+        AnimatedVisibility(details) {
             // Set into the card, so it is clear which command these belong to.
             Column(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -122,10 +154,6 @@ internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain:
                         enabled = context.mayRecord,
                     )
                 }
-                SetupRow(
-                    R.drawable.ic_layers, R.string.setup_overlay, stringResource(R.string.command_overlay_desc),
-                    allowed, R.string.open_settings,
-                ) { context.open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}") }
                 if (!installed) {
                     SetupRow(texts.icon, texts.app, stringResource(R.string.command_no_app), false, R.string.open_store) {
                         command.app?.let(context::openStore)

@@ -129,7 +129,7 @@ internal fun Guide(
                         GuideStep.HEARING -> Step(R.string.guide_hearing, R.string.guide_hearing_text) {
                             Panel {
                                 SetupSteps(
-                                    listOf(SetupStep.MICROPHONE, SetupStep.NOTIFICATIONS, SetupStep.BATTERY),
+                                    listOf(SetupStep.MICROPHONE, SetupStep.NOTIFICATIONS, SetupStep.BATTERY, SetupStep.OVERLAY),
                                     setup, shizuku, onSetupChanged,
                                 )
                             }
@@ -145,7 +145,7 @@ internal fun Guide(
                                     if (method == LaunchMethod.ASSIST_KEY) {
                                         listOf(SetupStep.CLAUDE, SetupStep.ASSISTANT, SetupStep.SHIZUKU)
                                     } else {
-                                        listOf(SetupStep.CLAUDE, SetupStep.OVERLAY)
+                                        listOf(SetupStep.CLAUDE)
                                     },
                                     setup, shizuku, onSetupChanged,
                                 )

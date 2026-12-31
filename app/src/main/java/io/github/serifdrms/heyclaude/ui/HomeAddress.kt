@@ -15,14 +15,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -42,13 +46,33 @@ internal fun HomeAddress(saved: String, onSave: (String) -> Unit) {
     var editing by rememberSaveable { mutableStateOf(saved.isBlank()) }
     var draft by rememberSaveable { mutableStateOf(saved) }
     var unclear by rememberSaveable { mutableStateOf(false) }
-    // A short link that only Maps can read.
+    // A short link that only Maps can read. Nothing is saved until the address is here.
     var link by rememberSaveable { mutableStateOf<String?>(null) }
+    var sentToMaps by rememberSaveable { mutableStateOf(false) }
+    var found by rememberSaveable { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
 
     fun enter(text: String) {
         draft = text.take(MAX_INPUT)
         unclear = false
         link = null
+        found = false
+    }
+
+    fun clipboard(): String? {
+        val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
+        return clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()?.ifEmpty { null }
+    }
+
+    // Back from Maps, where the address was copied: take it over, but let the user look before saving.
+    val focused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(focused) {
+        if (!focused || !sentToMaps) return@LaunchedEffect
+        val place = clipboard()?.let(HomePlace::read) ?: return@LaunchedEffect
+        if (HomePlace.isLink(place)) return@LaunchedEffect
+        sentToMaps = false
+        enter(place)
+        found = true
     }
 
     fun save() {
@@ -61,25 +85,43 @@ internal fun HomeAddress(saved: String, onSave: (String) -> Unit) {
         if (HomePlace.isLink(place)) {
             focus.clearFocus()
             link = place
+            sentToMaps = false
             return
         }
         draft = place
         focus.clearFocus()
         editing = false
+        found = false
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         onSave(place)
     }
 
     if (!editing) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Badge(R.drawable.ic_check)
+            Spacer(Modifier.width(12.dp))
             Label(
                 if (HomePlace.isPoint(saved)) stringResource(R.string.home_point, saved.replace(",", ", ")) else saved,
                 stringResource(R.string.home_address_saved),
                 Modifier.weight(1f),
-                R.drawable.ic_home,
             )
             Spacer(Modifier.width(12.dp))
-            PillButton(stringResource(R.string.home_change), { editing = true })
+            PillButton(stringResource(R.string.home_change), {
+                enter(saved)
+                editing = true
+            })
         }
+        return
+    }
+    link?.let { short ->
+        LinkSteps(
+            onOpen = {
+                sentToMaps = HomeCommand.showLink(context, short)
+                if (!sentToMaps) Toast.makeText(context, R.string.command_no_app, Toast.LENGTH_LONG).show()
+            },
+            onPaste = { clipboard()?.let { enter(it) } },
+            onType = { enter("") },
+        )
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -88,39 +130,48 @@ internal fun HomeAddress(saved: String, onSave: (String) -> Unit) {
             onValueChange = { enter(it) },
             isError = unclear,
             trailingIcon = {
-                IconButton(
-                    onClick = {
-                        val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
-                        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)
-                        if (!text.isNullOrBlank()) enter(text.toString().trim())
-                    },
-                ) {
+                IconButton(onClick = { clipboard()?.let { enter(it) } }) {
                     Icon(painterResource(R.drawable.ic_paste), contentDescription = stringResource(R.string.home_paste))
                 }
             },
             label = { Text(stringResource(R.string.home_address)) },
             placeholder = { Text(stringResource(R.string.home_address_example)) },
-            supportingText = { Text(stringResource(if (unclear) R.string.home_bad_link else R.string.home_address_note)) },
+            supportingText = {
+                Text(
+                    stringResource(
+                        when {
+                            unclear -> R.string.home_bad_link
+                            found -> R.string.home_link_found
+                            else -> R.string.home_address_note
+                        },
+                    ),
+                )
+            },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { save() }),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        link?.let { short ->
-            Label(stringResource(R.string.home_link), stringResource(R.string.home_link_desc), icon = R.drawable.ic_info)
-            PillButton(
-                stringResource(R.string.home_link_open),
-                {
-                    if (!HomeCommand.showLink(context, short)) {
-                        Toast.makeText(context, R.string.command_no_app, Toast.LENGTH_LONG).show()
-                    }
-                },
-                Modifier.fillMaxWidth(),
-                icon = R.drawable.ic_navigation,
-            )
-        }
         PillButton(
-            stringResource(R.string.home_save), { save() }, Modifier.fillMaxWidth(), enabled = draft.isNotBlank() && link == null,
+            stringResource(R.string.home_save), { save() }, Modifier.fillMaxWidth(), main = true, enabled = draft.isNotBlank(),
         )
+        if (saved.isNotBlank()) {
+            PillButton(stringResource(R.string.cancel), { editing = false }, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** What to do with a short link, in place of the field, so nobody takes it for saved. */
+@Composable
+private fun LinkSteps(onOpen: () -> Unit, onPaste: () -> Unit, onType: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Label(stringResource(R.string.home_link), stringResource(R.string.home_link_desc), icon = R.drawable.ic_info)
+        PillButton(
+            stringResource(R.string.home_link_open), onOpen, Modifier.fillMaxWidth(), main = true, icon = R.drawable.ic_navigation,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton(stringResource(R.string.home_paste), onPaste, Modifier.weight(1f))
+            PillButton(stringResource(R.string.home_link_type), onType, Modifier.weight(1f))
+        }
     }
 }

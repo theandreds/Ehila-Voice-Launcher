@@ -68,7 +68,7 @@
     <string name="setup_notifications">Notifications</string>
     <string name="setup_notifications_desc">Indique que l\'écoute est active et permet de l\'arrêter.</string>
     <string name="setup_overlay">Superposition aux autres applis</string>
-    <string name="setup_overlay_desc">Utile seulement pour ouvrir le chat texte quand Shizuku n\'est pas actif.</string>
+    <string name="setup_overlay_desc">Pour les commandes vocales, la lumière du bord et le chat texte.</string>
     <string name="setup_battery">Optimisation de la batterie désactivée</string>
     <string name="setup_battery_desc">Évite que le téléphone mette l\'appli en veille.</string>
     <string name="setup_claude">Appli Claude</string>
@@ -204,6 +204,10 @@
     <string name="command_prepare">Préparer</string>
     <string name="command_on">Activé</string>
     <string name="command_customise">Personnaliser</string>
+    <string name="missing_voice">votre voix</string>
+    <string name="missing_address">votre adresse</string>
+    <string name="command_missing">Il manque encore : %1$s</string>
+    <string name="command_less">Afficher moins</string>
     <string name="commands_hint">Touchez pour les activer ou les désactiver.</string>
     <string name="commands_settings">Réglages des commandes</string>
     <string name="home_title">Ramène-moi</string>
@@ -212,7 +216,7 @@
     <string name="home_address">Adresse ou lien Google Maps</string>
     <string name="home_address_example">Numéro, rue, ville</string>
     <string name="home_address_note">Enregistrée uniquement sur ce téléphone, pas même dans les sauvegardes. Google Maps la reçoit au lancement de la navigation.</string>
-    <string name="home_address_saved">Enregistrée uniquement sur ce téléphone</string>
+    <string name="home_address_saved">Enregistrée, uniquement sur ce téléphone</string>
     <string name="home_save">Enregistrer l\'adresse</string>
     <string name="home_change">Modifier</string>
     <string name="home_opening">Lancement de la navigation…</string>
@@ -220,8 +224,10 @@
     <string name="home_waiting">Déverrouillez le téléphone et la navigation démarre.</string>
     <string name="home_paste">Coller</string>
     <string name="home_point">Point sur la carte (%1$s)</string>
-    <string name="home_link">Une étape de plus pour ce lien</string>
-    <string name="home_link_desc">Les liens courts masquent l\'adresse et cette appli n\'a pas Internet pour la lire. Ouvrez-le dans Maps, copiez-y l\'adresse ou les coordonnées, puis revenez et touchez Coller. Une seule fois suffit.</string>
+    <string name="home_link">Pas encore enregistrée : il reste une étape</string>
+    <string name="home_link_desc">Ce lien court cache l\'adresse et je n\'ai pas Internet pour la lire. Ouvrez-le dans Maps, appuyez longuement sur l\'adresse pour la copier, puis revenez : je la remplis pour vous.</string>
+    <string name="home_link_type">L\'écrire</string>
+    <string name="home_link_found">C\'est votre adresse ? Alors enregistrez-la.</string>
     <string name="home_bad_link">Ce n\'est pas un lien Google Maps. Collez-en un depuis Maps ou écrivez l\'adresse.</string>
     <string name="home_link_open">Ouvrir dans Maps</string>
     <string name="home_short">Maison</string>

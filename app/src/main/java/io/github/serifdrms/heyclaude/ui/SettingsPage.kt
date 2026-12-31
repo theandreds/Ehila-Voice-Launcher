@@ -64,6 +64,7 @@ internal fun SettingsPage(
             Box(Modifier.findable(Option.OPENING)) { OpeningPanel(method, shizuku, onMethod) }
         }
         SettingsSection(Section.COMMANDS) {
+            CommandPermission()
             VoiceCommand.entries.forEach { command ->
                 Box(Modifier.findable(command.texts.option)) {
                     CommandPanel(commands, command) { onTrainCommand(command) }
