@@ -17,11 +17,7 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - 🔋 **Light.** The neural networks rest while the room is quiet, and the app steps aside whenever another app needs the microphone.
 - 🌍 **Seven languages.** English, Italian, Spanish, French, German, Portuguese and Chinese.
 
-<p align="center">
-  <img src="docs/images/home.png" width="30%" alt="Home page: the phrase was heard, with the voice commands below">
-  <img src="docs/images/voice.png" width="30%" alt="Voice page: choose, train and try the phrase, and set the sensitivity">
-  <img src="docs/images/settings.png" width="30%" alt="Settings page">
-</p>
+![Three pages of the app: teaching it a phrase in your own voice, the home page just after it heard the phrase, and the settings](docs/images/screens.jpg)
 
 > **Where it comes from.** This is a modified version, by andreds, of [serifdrms/hey-claude-android](https://github.com/serifdrms/hey-claude-android) by Ömer Şerif Durmuş, who solved the hard parts: recognising the phrase on the phone and opening Claude in voice mode. [CHANGELOG.md](CHANGELOG.md) lists what is different.
 

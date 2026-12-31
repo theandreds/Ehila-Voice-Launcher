@@ -41,10 +41,11 @@ data class Hsl(val hue: Float, val saturation: Float, val lightness: Float) {
 data class Accent(val start: Hsl, val end: Hsl)
 
 enum class ThemePreset(val accent: Accent?) {
+    /** The one the app starts with. */
+    VIOLET(Accent(Hsl(260f, 0.6f, 0.57f), Hsl(302f, 0.64f, 0.75f))),
     AMBER(Accent(Hsl(20f, 0.76f, 0.53f), Hsl(41f, 0.95f, 0.64f))),
     GREEN(Accent(Hsl(164f, 0.62f, 0.34f), Hsl(138f, 0.52f, 0.64f))),
     BLUE(Accent(Hsl(224f, 0.74f, 0.55f), Hsl(196f, 0.84f, 0.68f))),
-    VIOLET(Accent(Hsl(260f, 0.6f, 0.57f), Hsl(302f, 0.64f, 0.75f))),
     ROSE(Accent(Hsl(338f, 0.68f, 0.54f), Hsl(14f, 0.9f, 0.76f))),
 
     /** The phone's own palette. */
@@ -61,7 +62,7 @@ object LookChoice {
     private class Chosen(settings: AppSettings) {
         var preset by mutableStateOf(
             ThemePreset.entries.firstOrNull { it.name == settings.themeName && (it != ThemePreset.PHONE || phoneAvailable) }
-                ?: ThemePreset.AMBER,
+                ?: ThemePreset.VIOLET,
         )
         var mode by mutableStateOf(ThemeMode.entries.firstOrNull { it.name == settings.themeMode } ?: ThemeMode.SYSTEM)
         var custom by mutableStateOf(parse(settings.customColors) ?: DEFAULT_CUSTOM)

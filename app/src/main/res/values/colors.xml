@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by andreds; see CHANGELOG.md. -->
 <resources>
-    <color name="brand">#E26C2C</color>
-    <color name="launch_light">#F0EAE5</color>
-    <color name="launch_dark">#0E0C0B</color>
+    <!-- From the violet theme, which the app starts with. -->
+    <color name="brand">#7B50D3</color>
+    <color name="launch_light">#E9E7EE</color>
+    <color name="launch_dark">#0C0C0E</color>
     <color name="launch">@color/launch_light</color>
 </resources>

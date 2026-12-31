@@ -5,6 +5,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 ## 0.6.0
 
 - Light around the edge of the screen when the phrase is heard and, if wanted, for as long as Claude listens. Uses the colours of the theme and goes above any app.
+- The app starts with the violet theme. The others are still there, and a theme chosen before stays.
 
 ## 0.5.0 (modified version)
 
