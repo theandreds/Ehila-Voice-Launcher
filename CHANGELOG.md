@@ -6,6 +6,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 
 - New name: Ehilà. "Claude" is a trademark of Anthropic, so it only describes what the app opens and no longer names it. "Hey Claude" is still the phrase to begin with.
 - Its own application id, `io.github.theandreds.ehila`. It installs next to an older version instead of updating it; a backup carries the settings and the phrase over.
+- The microphone is white with a soft shadow in light mode too.
 
 ## 0.6.0
 

@@ -206,12 +206,8 @@ internal fun Orb(state: OrbState, loudness: State<Float>, actionLabel: String, o
                         else -> R.drawable.ic_mic
                     },
                     description = actionLabel,
-                    tint = when {
-                        shown == OrbState.OFF -> scheme.onSurfaceVariant
-                        dark -> Color.White
-                        else -> scheme.onPrimaryContainer
-                    },
-                    shadow = dark && shown != OrbState.OFF,
+                    tint = if (shown == OrbState.OFF) scheme.onSurfaceVariant else Color.White,
+                    shadow = shown != OrbState.OFF,
                     size = if (shown == OrbState.HEARD) 60.dp else 48.dp,
                 )
             }
@@ -260,7 +256,7 @@ internal fun DrawScope.orbLight(
     // Light shows less on a bright page, so there it needs more colour.
     val rich = if (dark) 1f else 1.45f
     // A wide warm haze, then patches of light that drift around each other, then a
-    // brighter heart. Every edge fades to nothing, so no shape can be made out.
+    // deeper heart. Every edge fades to nothing, so no shape can be made out.
     softLight(if (dark) look.glowDeep else look.accentEnd, 0.5f * rich * strength, center, half * 0.92f)
     val reach = half * 0.17f * (0.4f + 0.6f * on)
     softLight(
@@ -275,12 +271,8 @@ internal fun DrawScope.orbLight(
         look.accentEnd, 0.4f * rich * strength,
         center + Offset(cos(-turn + 4.2f) * 0.8f, sin(-turn + 4.2f)) * reach, half * 0.5f,
     )
-    if (dark) {
-        // A deeper heart, so the white symbol stands out.
-        softLight(look.accentStart, 0.6f * on * fade, center, half * 0.42f)
-    } else {
-        softLight(lerp(look.accentEnd, Color.White, 0.35f), 0.5f * on * fade, center, half * 0.36f)
-    }
+    // A deeper heart, so the white symbol stands out.
+    softLight(look.accentStart, 0.6f * on * fade, center, half * 0.42f)
 }
 
 /** Light that falls off like a real glow: quickly near the middle, then ever more gently. */
