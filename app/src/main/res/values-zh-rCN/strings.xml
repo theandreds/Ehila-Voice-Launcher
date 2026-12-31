@@ -333,7 +333,8 @@
     <string name="color_lightness">亮度</string>
 
     <!-- Settings: language. -->
-    <string name="language_auto">自动</string>
+    <string name="language_auto">系统语言</string>
+    <string name="language_auto_desc">跟随手机设置：%1$s</string>
 
     <!-- Settings: backup and reset. -->
     <string name="backup_title">带走你的设置</string>

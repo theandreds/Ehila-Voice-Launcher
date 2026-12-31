@@ -335,7 +335,8 @@
     <string name="color_lightness">Luminosité</string>
 
     <!-- Settings: language. -->
-    <string name="language_auto">Automatique</string>
+    <string name="language_auto">Langue du système</string>
+    <string name="language_auto_desc">Suit les réglages du téléphone : %1$s</string>
 
     <!-- Settings: backup and reset. -->
     <string name="backup_title">Emportez vos réglages</string>

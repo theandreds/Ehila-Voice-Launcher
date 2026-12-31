@@ -13,25 +13,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.serifdrms.heyclaude.R
+import java.util.Locale
+
+private class Language(val tag: String, flag: String, name: String) {
+    val code = tag.substringBefore('-')
+    val label = "$flag  $name"
+}
 
 /** Each language under its own name, so everyone can find theirs. Keep in step with locales_config.xml. */
 private val Languages = listOf(
-    "en" to "English",
-    "it" to "Italiano",
-    "es" to "Español",
-    "fr" to "Français",
-    "de" to "Deutsch",
-    "pt-BR" to "Português (Brasil)",
-    "zh-CN" to "简体中文",
+    Language("en", "🇬🇧", "English"),
+    Language("it", "🇮🇹", "Italiano"),
+    Language("es", "🇪🇸", "Español"),
+    Language("fr", "🇫🇷", "Français"),
+    Language("de", "🇩🇪", "Deutsch"),
+    Language("pt-BR", "🇧🇷", "Português (Brasil)"),
+    Language("zh-CN", "🇨🇳", "简体中文"),
 )
 
 /** Older Android versions have no language per app; there the app follows the phone. */
 internal val languageChoiceAvailable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun chosenLanguage(context: Context): String? {
+private fun chosenLanguage(context: Context): Language? {
     val locale = context.getSystemService(LocaleManager::class.java).applicationLocales[0] ?: return null
-    return Languages.firstOrNull { (tag, _) -> tag.substringBefore('-') == locale.language }?.first
+    return Languages.firstOrNull { it.code == locale.language }
 }
 
 /** Back to the phone's own language. */
@@ -40,13 +46,17 @@ internal fun resetLanguage(context: Context) {
     context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.getEmptyLocaleList()
 }
 
-/** The app's language in that language, or "Automatic". */
+/** What the app shows when it follows the phone. English stands in for languages it doesn't have. */
+private fun systemLanguage(): Language =
+    Languages.firstOrNull { it.code == Locale.getDefault().language } ?: Languages.first()
+
+/** The app's language in that language, and whether it follows the phone. */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 internal fun currentLanguage(): String {
     val context = LocalContext.current
     val chosen = remember(context) { chosenLanguage(context) }
-    return Languages.firstOrNull { it.first == chosen }?.second ?: stringResource(R.string.language_auto)
+    return chosen?.label ?: "${systemLanguage().label} · ${stringResource(R.string.language_auto)}"
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -63,9 +73,15 @@ internal fun LanguagePanel() {
 
     Panel {
         Column {
-            ChoiceRow(stringResource(R.string.language_auto), null, selected = chosen == null, onClick = { choose(null) })
-            Languages.forEach { (tag, name) ->
-                ChoiceRow(name, null, selected = tag == chosen, onClick = { choose(tag) })
+            ChoiceRow(
+                stringResource(R.string.language_auto),
+                stringResource(R.string.language_auto_desc, systemLanguage().label),
+                selected = chosen == null,
+                onClick = { choose(null) },
+                icon = R.drawable.ic_phone,
+            )
+            Languages.forEach { language ->
+                ChoiceRow(language.label, null, selected = language == chosen, onClick = { choose(language.tag) })
             }
         }
     }

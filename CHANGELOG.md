@@ -13,6 +13,8 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Skipping the guide or the tour asks first.
 - Way home: clear steps for short Maps links, a visible confirmation once the address is saved, and an edit button. Command settings say what is missing and can always be folded away.
 - "Display over other apps" is asked for once, during setup, instead of for every command.
+- The pause after opening Claude goes from one to five seconds and starts at three.
+- Flags next to the languages; following the phone's language is spelled out.
 
 ## 0.6.0
 

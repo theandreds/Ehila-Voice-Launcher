@@ -83,7 +83,7 @@ class AppSettings(context: Context) {
     /** How long to stay quiet after a detection, so Claude gets the microphone to itself. */
     var cooldownSeconds: Int
         get() {
-            // Older versions allowed any value up to 60, so move to the nearest stop.
+            // Older versions allowed longer pauses, so move to the nearest stop.
             val saved = prefs.getInt(KEY_COOLDOWN, DEFAULT_COOLDOWN)
             return COOLDOWN_STOPS.minBy { abs(it - saved) }
         }
@@ -225,13 +225,13 @@ class AppSettings(context: Context) {
         private const val PERSONAL_THRESHOLD = 0.59f
         private const val MIN_THRESHOLD = 0.05f
         private const val MAX_THRESHOLD = 0.9f
-        private const val DEFAULT_COOLDOWN = 10
+        private const val DEFAULT_COOLDOWN = 3
 
         // Chosen by measuring recognition against false alarms on simulated Italian speech.
         private val PERSONAL_STOPS = listOf(0.8f, 0.73f, 0.66f, 0.59f, 0.52f, 0.45f, 0.38f)
         private val BUNDLED_STOPS = listOf(0.7f, 0.5f, 0.35f, 0.25f, 0.18f, 0.12f, 0.08f)
 
-        /** Seconds the slider can stop at. Every other one is labelled. */
-        val COOLDOWN_STOPS = listOf(3, 4, 5, 7, 10, 12, 15)
+        /** Seconds the slider can stop at. */
+        val COOLDOWN_STOPS = listOf(1, 2, 3, 4, 5)
     }
 }

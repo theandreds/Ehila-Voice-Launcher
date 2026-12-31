@@ -334,7 +334,8 @@
     <string name="color_lightness">Helligkeit</string>
 
     <!-- Settings: language. -->
-    <string name="language_auto">Automatisch</string>
+    <string name="language_auto">Systemsprache</string>
+    <string name="language_auto_desc">Folgt den Einstellungen des Telefons: %1$s</string>
 
     <!-- Settings: backup and reset. -->
     <string name="backup_title">Nimm deine Einstellungen mit</string>

@@ -271,9 +271,8 @@ private fun CooldownSlider(seconds: Int, onChange: (Int) -> Unit, onFinished: ()
             onFinished = onFinished,
             modifier = Modifier.padding(horizontal = 8.dp),
         )
-        // The stops in between are dots without a number.
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            stops.filterIndexed { index, _ -> index % 2 == 0 }.forEach { stop ->
+            stops.forEach { stop ->
                 Text(
                     stop.toString(),
                     style = MaterialTheme.typography.labelMedium,
