@@ -1,5 +1,7 @@
 ![Ehilà: say the word, and Claude opens ready to listen](docs/images/banner.jpg)
 
+https://github.com/user-attachments/assets/f5fde844-b2fa-4961-b8c5-713a734e479d
+
 # Ehilà
 
 *A hands-free voice launcher for Android. Ehilà is Italian for "hey there".*
