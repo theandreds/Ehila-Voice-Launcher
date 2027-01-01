@@ -45,6 +45,8 @@ object CarMusic {
         if (!maySeeDevices(context)) return emptyList()
         val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter ?: return emptyList()
         return adapter.bondedDevices.orEmpty()
+            // These can't play music the way a car does. Earbuds are often in the list a second time as one.
+            .filter { it.type != BluetoothDevice.DEVICE_TYPE_LE }
             .sortedWith(compareBy({ rank(it.bluetoothClass) }, { it.name.orEmpty().lowercase() }))
             .map { PairedDevice(it.address, it.name ?: it.address) }
     }

@@ -99,8 +99,14 @@ class CarMusicTest {
     }
 
     @Test
-    fun listsCarsFirst() {
-        fun device(address: String, name: String, kind: Int): BluetoothDevice = adapter.getRemoteDevice(address).also {
+    fun listsCarsFirstAndOnlyWhatPlaysMusic() {
+        fun device(
+            address: String,
+            name: String,
+            kind: Int,
+            type: Int = BluetoothDevice.DEVICE_TYPE_CLASSIC,
+        ): BluetoothDevice = adapter.getRemoteDevice(address).also {
+            shadowOf(it).setType(type)
             shadowOf(it).setName(name)
             shadowOf(it).setBluetoothClass(
                 BluetoothClass::class.java.getDeclaredConstructor(Int::class.javaPrimitiveType)
@@ -111,6 +117,7 @@ class CarMusicTest {
             setOf(
                 device("00:00:00:00:00:01", "A watch", BluetoothClass.Device.WEARABLE_WRIST_WATCH),
                 device(HEADPHONES, "Headphones", BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES),
+                device("00:00:00:00:00:02", "Headphones", 0, BluetoothDevice.DEVICE_TYPE_LE),
                 device(CAR, "My car", BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO),
             ),
         )

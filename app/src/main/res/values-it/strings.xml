@@ -160,6 +160,7 @@
     <string name="car_music_with">Quando il telefono si collega a “%1$s”, Spotify si apre e la musica parte.</string>
     <string name="car_music_which">Qual è la tua auto?</string>
     <string name="car_music_which_desc">I dispositivi abbinati al telefono.</string>
+    <string name="car_music_yours">La tua auto</string>
     <string name="car_music_none">Ancora nessun dispositivo</string>
     <string name="car_music_none_desc">Accendi il Bluetooth e abbina il telefono all\'auto. Poi torna qui.</string>
     <string name="car_music_no_app">Installa Spotify, oppure riattivalo.</string>

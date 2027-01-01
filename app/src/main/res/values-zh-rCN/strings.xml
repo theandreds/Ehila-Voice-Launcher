@@ -158,6 +158,7 @@
     <string name="car_music_with">手机连接到“%1$s”时，自动打开 Spotify 并播放音乐。</string>
     <string name="car_music_which">哪一个是你的车？</string>
     <string name="car_music_which_desc">与手机配对过的设备。</string>
+    <string name="car_music_yours">你的车</string>
     <string name="car_music_none">还没有设备</string>
     <string name="car_music_none_desc">请打开蓝牙并将手机与汽车配对，再返回这里。</string>
     <string name="car_music_no_app">请安装 Spotify，或重新启用它。</string>
