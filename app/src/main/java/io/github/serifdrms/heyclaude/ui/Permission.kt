@@ -36,16 +36,21 @@ internal fun rememberPermission(permission: String, onAnswer: (granted: Boolean)
         onAnswer(granted)
     }
     if (blocked) {
-        val microphone = permission == Manifest.permission.RECORD_AUDIO
+        // What to switch on and how to get there. Only notifications have a page of their own.
+        val (icon, text) = when (permission) {
+            Manifest.permission.RECORD_AUDIO -> R.drawable.ic_mic to R.string.blocked_mic
+            Manifest.permission.POST_NOTIFICATIONS -> R.drawable.ic_bell to R.string.blocked_notifications
+            else -> R.drawable.ic_bluetooth to R.string.blocked_nearby
+        }
         ConfirmDialog(
-            icon = if (microphone) R.drawable.ic_mic else R.drawable.ic_bell,
+            icon = icon,
             question = stringResource(R.string.blocked_title),
-            text = stringResource(if (microphone) R.string.blocked_mic else R.string.blocked_notifications),
+            text = stringResource(text),
             confirm = stringResource(R.string.open_settings),
             dismiss = stringResource(R.string.cancel),
             onConfirm = {
                 blocked = false
-                if (microphone) context.openAppPage() else context.openNotificationPage()
+                if (permission == Manifest.permission.POST_NOTIFICATIONS) context.openNotificationPage() else context.openAppPage()
             },
             onDismiss = { blocked = false },
         )

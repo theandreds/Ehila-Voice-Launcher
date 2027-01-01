@@ -66,6 +66,7 @@
     <string name="blocked_title">Android 不再询问</string>
     <string name="blocked_mic">点按“设置”，然后依次进入“权限”→“麦克风”并选择允许，再返回这里。</string>
     <string name="blocked_notifications">点按“设置”，打开 Ehilà 的通知，再返回这里。</string>
+    <string name="blocked_nearby">点按“设置”，然后依次进入“权限”→“附近的设备”并选择允许，再返回这里。</string>
     <string name="setup_overlay">显示在其他应用上层</string>
     <string name="setup_overlay_desc">用于语音指令、屏幕边缘光效和文字聊天。</string>
     <string name="setup_battery">在后台保持运行</string>
@@ -152,6 +153,17 @@
     <string name="car_auto_title">随 Google 地图自动开启</string>
     <string name="car_auto_desc">地图驾车导航时开启，步行或骑行时不开启，导航结束后关闭。</string>
     <string name="car_auto_needs_shizuku">需要 Shizuku 才能得知地图是否在导航。</string>
+    <string name="car_music_title">上车自动播放音乐</string>
+    <string name="car_music_desc">手机连接到车载蓝牙时，自动打开 Spotify 并播放音乐。</string>
+    <string name="car_music_with">手机连接到“%1$s”时，自动打开 Spotify 并播放音乐。</string>
+    <string name="car_music_which">哪一个是你的车？</string>
+    <string name="car_music_which_desc">与手机配对过的设备。</string>
+    <string name="car_music_yours">你的车</string>
+    <string name="car_music_none">还没有设备</string>
+    <string name="car_music_none_desc">请打开蓝牙并将手机与汽车配对，再返回这里。</string>
+    <string name="car_music_no_app">请安装 Spotify，或重新启用它。</string>
+    <string name="setup_nearby">附近的设备</string>
+    <string name="setup_nearby_desc">让我知道手机何时连接到你的车。</string>
     <string name="car_notification_title">车载模式已开启</string>
     <string name="car_notification_text">Google 地图正在导航，行程结束后会自动关闭。</string>
     <string name="car_turn_off">关闭</string>

@@ -66,6 +66,7 @@
     <string name="blocked_title">Android fragt nicht mehr nach</string>
     <string name="blocked_mic">Tippe auf Einstellungen, dann auf Berechtigungen → Mikrofon, und erlaube es. Komm danach hierher zurück.</string>
     <string name="blocked_notifications">Tippe auf Einstellungen und schalte die Benachrichtigungen von Ehilà ein. Komm danach hierher zurück.</string>
+    <string name="blocked_nearby">Tippe auf Einstellungen, dann auf Berechtigungen → Geräte in der Nähe, und erlaube es. Komm danach hierher zurück.</string>
     <string name="setup_overlay">Über anderen Apps einblenden</string>
     <string name="setup_overlay_desc">Für die Sprachbefehle, das Licht am Rand und den Textchat.</string>
     <string name="setup_battery">Im Hintergrund aktiv bleiben</string>
@@ -153,6 +154,17 @@
     <string name="car_auto_title">Automatisch mit Google Maps</string>
     <string name="car_auto_desc">Geht an, wenn Maps mit dem Auto navigiert, nicht zu Fuß oder mit dem Rad, und am Ende wieder aus.</string>
     <string name="car_auto_needs_shizuku">Braucht Shizuku, um zu sehen, wann Maps navigiert.</string>
+    <string name="car_music_title">Musik beim Einsteigen ins Auto</string>
+    <string name="car_music_desc">Wenn sich das Smartphone per Bluetooth mit dem Auto verbindet, geht Spotify auf und die Musik startet.</string>
+    <string name="car_music_with">Wenn sich das Smartphone mit „%1$s“ verbindet, geht Spotify auf und die Musik startet.</string>
+    <string name="car_music_which">Welches ist dein Auto?</string>
+    <string name="car_music_which_desc">Die Geräte, mit denen dein Smartphone gekoppelt ist.</string>
+    <string name="car_music_yours">Dein Auto</string>
+    <string name="car_music_none">Noch kein Gerät</string>
+    <string name="car_music_none_desc">Schalte Bluetooth ein und kopple das Smartphone mit dem Auto. Komm danach hierher zurück.</string>
+    <string name="car_music_no_app">Installiere Spotify oder aktiviere es wieder.</string>
+    <string name="setup_nearby">Geräte in der Nähe</string>
+    <string name="setup_nearby_desc">Damit ich sehe, wann sich das Smartphone mit dem Auto verbindet.</string>
     <string name="car_notification_title">Automodus ist an</string>
     <string name="car_notification_text">Google Maps navigiert. Er geht am Ende der Fahrt von selbst aus.</string>
     <string name="car_turn_off">Ausschalten</string>

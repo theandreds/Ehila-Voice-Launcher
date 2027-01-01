@@ -160,6 +160,20 @@ class AppSettings(context: Context) {
     /** Switch the car mode on by itself while Google Maps navigates by car. */
     var carAuto by flag(KEY_CAR_AUTO, true)
 
+    /** Open Spotify and start the music when the phone connects to the car. */
+    var carMusic by flag(KEY_CAR_MUSIC, false)
+
+    /** The Bluetooth address of the car, or null before one was picked. Like [homeAddress], it never goes into a backup. */
+    val carAddress: String? get() = prefs.getString(KEY_CAR_ADDRESS, null)
+
+    /** The car as Bluetooth calls it. */
+    val carName: String? get() = prefs.getString(KEY_CAR_NAME, null)
+
+    fun chooseCar(address: String, name: String) = prefs.edit {
+        putString(KEY_CAR_ADDRESS, address)
+        putString(KEY_CAR_NAME, name)
+    }
+
     /**
      * The threshold to listen with. [inCar] it is the most sensitive stop, whatever the slider
      * says: music lowers the score of a phrase that was said well.
@@ -278,7 +292,7 @@ class AppSettings(context: Context) {
 
     /** Forgets every choice, so the defaults apply again. Whether to listen is not a setting. */
     fun reset() = prefs.edit {
-        for (key in PORTABLE + commandKeys + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
+        for (key in PORTABLE + commandKeys + CAR_KEYS + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
     }
 
     // Properties that are nothing but a saved value
@@ -308,6 +322,9 @@ class AppSettings(context: Context) {
         private const val KEY_THRESHOLD_PERSONAL = "threshold_personal_3"
         private const val KEY_CAR_MODE = "car_mode" // Not in a backup: it is about right now.
         private const val KEY_CAR_AUTO = "car_auto"
+        private const val KEY_CAR_MUSIC = "car_music"
+        private const val KEY_CAR_ADDRESS = "car_address"
+        private const val KEY_CAR_NAME = "car_name"
         private const val KEY_PHRASE = "active_phrase"
         private const val KEY_AUTO_START = "auto_start"
         private const val KEY_HOME_ADDRESS = "home_address"
@@ -337,6 +354,9 @@ class AppSettings(context: Context) {
         private val PAUSE_KEYS = setOf(KEY_HOURS, KEY_HOURS_FROM, KEY_HOURS_UNTIL, KEY_IDLE, KEY_IDLE_MINUTES)
         private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS + PAUSE_KEYS +
             setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_SOUND, KEY_GLOW)
+
+        // Not in a backup: another phone is paired with its own devices.
+        private val CAR_KEYS = setOf(KEY_CAR_MUSIC, KEY_CAR_ADDRESS, KEY_CAR_NAME)
 
         private val PackageName = Regex("""[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+""")
         private const val LONGEST_NAME = 80

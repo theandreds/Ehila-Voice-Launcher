@@ -66,6 +66,7 @@
     <string name="blocked_title">Android ne le demande plus</string>
     <string name="blocked_mic">Touchez Réglages, puis Autorisations → Micro, et choisissez d\'autoriser. Revenez ensuite ici.</string>
     <string name="blocked_notifications">Touchez Réglages et activez les notifications d\'Ehilà. Revenez ensuite ici.</string>
+    <string name="blocked_nearby">Touchez Réglages, puis Autorisations → Appareils à proximité, et choisissez d\'autoriser. Revenez ensuite ici.</string>
     <string name="setup_overlay">Superposition aux autres applis</string>
     <string name="setup_overlay_desc">Pour les commandes vocales, la lumière du bord et le chat texte.</string>
     <string name="setup_battery">Rester active en arrière-plan</string>
@@ -154,6 +155,17 @@
     <string name="car_auto_title">Automatique avec Google Maps</string>
     <string name="car_auto_desc">S\'active quand Maps navigue en voiture, pas à pied ni à vélo, et s\'arrête à la fin.</string>
     <string name="car_auto_needs_shizuku">Nécessite Shizuku, pour voir quand Maps navigue.</string>
+    <string name="car_music_title">Musique en montant en voiture</string>
+    <string name="car_music_desc">Quand le téléphone se connecte au Bluetooth de la voiture, Spotify s\'ouvre et la musique démarre.</string>
+    <string name="car_music_with">Quand le téléphone se connecte à “%1$s”, Spotify s\'ouvre et la musique démarre.</string>
+    <string name="car_music_which">Laquelle est votre voiture ?</string>
+    <string name="car_music_which_desc">Les appareils associés au téléphone.</string>
+    <string name="car_music_yours">Votre voiture</string>
+    <string name="car_music_none">Aucun appareil pour l\'instant</string>
+    <string name="car_music_none_desc">Activez le Bluetooth et associez le téléphone à la voiture. Revenez ensuite ici.</string>
+    <string name="car_music_no_app">Installez Spotify, ou réactivez-le.</string>
+    <string name="setup_nearby">Appareils à proximité</string>
+    <string name="setup_nearby_desc">Me permet de voir quand le téléphone se connecte à la voiture.</string>
     <string name="car_notification_title">Mode voiture activé</string>
     <string name="car_notification_text">Google Maps navigue. Il s\'arrête tout seul à la fin du trajet.</string>
     <string name="car_turn_off">Désactiver</string>

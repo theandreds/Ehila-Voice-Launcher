@@ -63,11 +63,7 @@ internal fun SettingsPage(
         SettingsSection(Section.OPENING, first = true) {
             Box(Modifier.findable(Option.OPENING)) { OpeningPanel(method, shizuku, onMethod) }
         }
-        if (setup.maps) {
-            SettingsSection(Section.CAR) {
-                Box(Modifier.findable(Option.CAR_AUTO)) { CarPanel(settings, shizuku) }
-            }
-        }
+        SettingsSection(Section.CAR) { CarPanel(settings, shizuku, setup.maps) }
         SettingsSection(Section.BEHAVIOUR) { BehaviourPanel(settings) }
     }
     SettingsGroup(R.string.category_look) {
@@ -173,21 +169,26 @@ private fun OpeningPanel(method: LaunchMethod, shizuku: ShizukuStatus, onChoose:
     }
 }
 
-/** Car mode itself is switched on the home page; this only decides whether Maps may do it too. */
+/** What happens by itself in the car. Car mode itself is switched on the home page. */
 @Composable
-private fun CarPanel(settings: AppSettings, shizuku: ShizukuStatus) {
+private fun CarPanel(settings: AppSettings, shizuku: ShizukuStatus, maps: Boolean) {
     var automatic by remember { mutableStateOf(settings.carAuto) }
     Panel {
-        Entry {
-            ToggleRow(
-                stringResource(R.string.car_auto_title),
-                stringResource(if (shizuku == ShizukuStatus.READY) R.string.car_auto_desc else R.string.car_auto_needs_shizuku),
-                automatic, R.drawable.ic_navigation,
-            ) {
-                automatic = it
-                settings.carAuto = it
+        if (maps) {
+            Entry {
+                Box(Modifier.findable(Option.CAR_AUTO)) {
+                    ToggleRow(
+                        stringResource(R.string.car_auto_title),
+                        stringResource(if (shizuku == ShizukuStatus.READY) R.string.car_auto_desc else R.string.car_auto_needs_shizuku),
+                        automatic, R.drawable.ic_navigation,
+                    ) {
+                        automatic = it
+                        settings.carAuto = it
+                    }
+                }
             }
         }
+        Entry { Box(Modifier.findable(Option.CAR_MUSIC)) { CarMusicChoice(settings) } }
     }
 }
 

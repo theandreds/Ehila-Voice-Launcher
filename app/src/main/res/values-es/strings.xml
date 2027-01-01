@@ -66,6 +66,7 @@
     <string name="blocked_title">Android ya no lo pregunta</string>
     <string name="blocked_mic">Toca Ajustes, luego Permisos → Micrófono, y elige permitirlo. Después vuelve aquí.</string>
     <string name="blocked_notifications">Toca Ajustes y activa las notificaciones de Ehilà. Después vuelve aquí.</string>
+    <string name="blocked_nearby">Toca Ajustes, luego Permisos → Dispositivos cercanos, y elige permitirlo. Después vuelve aquí.</string>
     <string name="setup_overlay">Mostrar sobre otras apps</string>
     <string name="setup_overlay_desc">Para los comandos de voz, la luz del borde y el chat de texto.</string>
     <string name="setup_battery">Seguir activa en segundo plano</string>
@@ -154,6 +155,17 @@
     <string name="car_auto_title">Automático con Google Maps</string>
     <string name="car_auto_desc">Se activa cuando Maps navega en coche, no a pie ni en bici, y se apaga al final.</string>
     <string name="car_auto_needs_shizuku">Necesita Shizuku para ver cuándo navega Maps.</string>
+    <string name="car_music_title">Música al subir al coche</string>
+    <string name="car_music_desc">Cuando el teléfono se conecta al Bluetooth del coche, Spotify se abre y empieza la música.</string>
+    <string name="car_music_with">Cuando el teléfono se conecta a “%1$s”, Spotify se abre y empieza la música.</string>
+    <string name="car_music_which">¿Cuál es tu coche?</string>
+    <string name="car_music_which_desc">Los dispositivos vinculados al teléfono.</string>
+    <string name="car_music_yours">Tu coche</string>
+    <string name="car_music_none">Aún no hay dispositivos</string>
+    <string name="car_music_none_desc">Activa el Bluetooth y vincula el teléfono con el coche. Después vuelve aquí.</string>
+    <string name="car_music_no_app">Instala Spotify o vuelve a activarlo.</string>
+    <string name="setup_nearby">Dispositivos cercanos</string>
+    <string name="setup_nearby_desc">Me permite ver cuándo el teléfono se conecta al coche.</string>
     <string name="car_notification_title">Modo coche activado</string>
     <string name="car_notification_text">Google Maps está navegando. Se apaga solo al terminar el viaje.</string>
     <string name="car_turn_off">Apagar</string>

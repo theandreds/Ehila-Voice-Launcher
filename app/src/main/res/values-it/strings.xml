@@ -66,6 +66,7 @@
     <string name="blocked_title">Android non lo chiede più</string>
     <string name="blocked_mic">Tocca Impostazioni, poi Autorizzazioni → Microfono, e scegli di consentirlo. Poi torna qui.</string>
     <string name="blocked_notifications">Tocca Impostazioni e attiva le notifiche di Ehilà. Poi torna qui.</string>
+    <string name="blocked_nearby">Tocca Impostazioni, poi Autorizzazioni → Dispositivi nelle vicinanze, e scegli di consentirlo. Poi torna qui.</string>
     <string name="setup_overlay">Mostra sopra altre app</string>
     <string name="setup_overlay_desc">Serve ai comandi vocali, al bordo luminoso e alla chat di testo.</string>
     <string name="setup_battery">Resta attiva in background</string>
@@ -154,6 +155,17 @@
     <string name="car_auto_title">Automatica con Google Maps</string>
     <string name="car_auto_desc">Si accende quando Maps naviga in auto, non a piedi o in bici, e si spegne alla fine.</string>
     <string name="car_auto_needs_shizuku">Serve Shizuku, per vedere quando Maps sta navigando.</string>
+    <string name="car_music_title">Musica quando salgo in auto</string>
+    <string name="car_music_desc">Quando il telefono si collega al Bluetooth dell\'auto, Spotify si apre e la musica parte.</string>
+    <string name="car_music_with">Quando il telefono si collega a “%1$s”, Spotify si apre e la musica parte.</string>
+    <string name="car_music_which">Qual è la tua auto?</string>
+    <string name="car_music_which_desc">I dispositivi abbinati al telefono.</string>
+    <string name="car_music_yours">La tua auto</string>
+    <string name="car_music_none">Ancora nessun dispositivo</string>
+    <string name="car_music_none_desc">Accendi il Bluetooth e abbina il telefono all\'auto. Poi torna qui.</string>
+    <string name="car_music_no_app">Installa Spotify, oppure riattivalo.</string>
+    <string name="setup_nearby">Dispositivi nelle vicinanze</string>
+    <string name="setup_nearby_desc">Mi permette di vedere quando il telefono si collega all\'auto.</string>
     <string name="car_notification_title">Modalità auto accesa</string>
     <string name="car_notification_text">Google Maps sta navigando. Si spegne da sola a fine viaggio.</string>
     <string name="car_turn_off">Spegni</string>
