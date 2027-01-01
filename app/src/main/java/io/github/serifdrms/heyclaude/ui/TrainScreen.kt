@@ -32,7 +32,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -195,7 +197,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
     BackHandler { onDone(false) }
 
     Box(Modifier.fillMaxSize()) {
-        LavaLight(loudness = { smoothLevel.value })
+        LavaLight(loudness = { smoothLevel.value }, quiet = true)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -216,7 +218,6 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
             Text(
                 stringResource(R.string.train_step, step.ordinal + 1, Step.entries.size),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             AnimatedContent(
                 targetState = step,
@@ -232,6 +233,10 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                 onValueChange = { phrase = it.take(40) },
                                 label = { Text(stringResource(R.string.train_phrase_label)) },
                                 singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                ),
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Row(
@@ -244,7 +249,14 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                     listOf("Hey Claude", "Ehi Claude", "Ciao Claude", "Claude")
                                 }
                                 suggestions.forEach { suggestion ->
-                                    SuggestionChip(onClick = { phrase = suggestion }, label = { Text(suggestion) })
+                                    SuggestionChip(
+                                        onClick = { phrase = suggestion },
+                                        label = { Text(suggestion) },
+                                        colors = SuggestionChipDefaults.suggestionChipColors(
+                                            containerColor = cardColor(),
+                                            labelColor = MaterialTheme.colorScheme.onSurface,
+                                        ),
+                                    )
                                 }
                             }
                             BigButton(stringResource(R.string.next), enabled = phrase.isNotBlank()) { step = Step.SAMPLES }
@@ -311,7 +323,6 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
             Text(
                 stringResource(R.string.train_privacy),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

@@ -47,7 +47,7 @@ internal fun CarCard(on: Boolean, description: String, modifier: Modifier = Modi
         if (on) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow), label = "car light",
     )
     Surface(
-        color = scheme.surfaceContainer.copy(alpha = 0.8f),
+        color = cardColor(),
         contentColor = scheme.onSurface,
         shape = RoundedCornerShape(28.dp),
         border = if (on) BorderStroke(1.dp, look.accentStart.copy(alpha = 0.45f)) else litEdge(),

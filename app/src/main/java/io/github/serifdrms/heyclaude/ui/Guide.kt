@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -83,7 +84,7 @@ internal fun Guide(
     val home = animateFloatAsState(if (step == GuideStep.WELCOME || step == GuideStep.READY) 1f else 0f, tween(700), label = "light")
     Box(Modifier.fillMaxSize()) {
         MicrophoneLight(1f, { loudness.value }, { home.value * handover.progress }, { handover.orb?.center })
-        LavaLight({ loudness.value }, { 1f - home.value })
+        LavaLight({ loudness.value }, quiet = true, share = { 1f - home.value })
         Column(
             Modifier
                 .fillMaxSize()
@@ -99,7 +100,11 @@ internal fun Guide(
                 )
                 Spacer(Modifier.weight(1f))
                 if (step != GuideStep.READY) {
-                    TextButton(onClick = { leaving = true }, modifier = Modifier.appear(3)) { Text(stringResource(R.string.guide_skip)) }
+                    TextButton(
+                        onClick = { leaving = true },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
+                        modifier = Modifier.appear(3),
+                    ) { Text(stringResource(R.string.guide_skip)) }
                 }
             }
             MeterBar(

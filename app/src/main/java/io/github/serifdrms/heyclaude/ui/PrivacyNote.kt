@@ -41,7 +41,7 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
         modifier = modifier
             .lifted(shape, 4.dp)
             .clip(shape)
-            .background(scheme.surfaceContainer.copy(alpha = 0.8f))
+            .background(cardColor())
             .sheen()
             .border(litEdge(), shape)
             .clickable(

@@ -82,7 +82,6 @@ internal fun GroupTitle(@StringRes title: Int) {
     Text(
         stringResource(title),
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .enter(Entrance.RISE)
             .padding(start = 20.dp, top = 12.dp, bottom = 5.dp)
@@ -115,7 +114,7 @@ internal fun SettingsSection(
     val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 
     Surface(
-        color = scheme.surfaceContainer.copy(alpha = if (open) 0.92f else 0.8f),
+        color = if (open) scheme.surfaceContainer.copy(alpha = 0.92f) else cardColor(),
         contentColor = scheme.onSurface,
         shape = shape,
         border = if (open) BorderStroke(1.dp, look.accentStart.copy(alpha = 0.45f)) else litEdge(),

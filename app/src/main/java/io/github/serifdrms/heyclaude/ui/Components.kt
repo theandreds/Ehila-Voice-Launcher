@@ -95,15 +95,19 @@ internal fun PageTitle(text: String) {
 internal fun Heading(title: String, text: String, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = MaterialTheme.typography.headlineLarge)
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }
+
+/** Lets a little of the moving light through, but not so much that grey text on the card suffers. */
+@Composable
+internal fun cardColor(): Color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.87f)
 
 /** A card. Inside an open settings section it is a part of that card instead; see [LocalInSection]. */
 @Composable
 internal fun Panel(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.8f),
+    color: Color = cardColor(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalInSection.current) {
