@@ -55,6 +55,7 @@ import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.open
 import io.github.serifdrms.heyclaude.openStore
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
+import io.github.serifdrms.heyclaude.settings.OwnApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -78,6 +79,11 @@ internal fun CommandPermission() {
     }
 }
 
+private class Kept {
+    var app: OwnApp? = null
+    var said = ""
+}
+
 /** Where the line runs that the commands hang on, the middle of their icons. */
 internal val BranchX = Space.large + SettingIconSize / 2
 
@@ -95,14 +101,15 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     val scope = rememberCoroutineScope()
     val texts = command.texts
     val phrase = states.phrase(command)
-    val app = states.app(command)
-    // A removed command keeps its words while it folds away.
-    val kept = remember { arrayOf("", "") }
-    val name = app?.name ?: kept[0]
-    val said = if (command.isOwn && app == null) kept[1] else phrase ?: stringResource(texts.phrase, name)
+    // A removed command keeps its look and its words while it folds away.
+    val kept = remember { Kept() }
+    val removed = command.isOwn && states.app(command) == null
+    val app = if (removed) kept.app else states.app(command)
+    val name = app?.name.orEmpty()
+    val said = if (removed) kept.said else phrase ?: stringResource(texts.phrase, name)
     SideEffect {
-        kept[0] = name
-        kept[1] = said
+        kept.app = app
+        kept.said = said
     }
     var installed by remember { mutableStateOf(VoiceCommands.isAppInstalled(context, command)) }
     var result by remember { mutableStateOf<LaunchResult?>(null) }
@@ -164,7 +171,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                     }
                     .padding(start = Space.large, end = Space.small, top = TouchReach, bottom = TouchReach),
             ) {
-                CommandIcon(texts.icon, on)
+                if (app != null) OwnCommandIcon(app, on) else CommandIcon(texts.icon, on)
                 Spacer(Modifier.width(Space.medium))
                 Column(Modifier.weight(1f)) {
                     Text("“$said”", style = MaterialTheme.typography.titleSmall)
@@ -225,6 +232,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                             enabled = canTrain,
                         )
                     }
+                    if (app != null) IconChoice(app) { states.setIcon(command, it) }
                     if (!installed) {
                         LabelAndAction({
                             Label(stringResource(texts.app, name), stringResource(R.string.command_no_app), it, texts.icon)
@@ -258,7 +266,13 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
 
 /** Lit while the command is on. */
 @Composable
-internal fun CommandIcon(@DrawableRes icon: Int, on: Boolean) {
+internal fun CommandIcon(@DrawableRes icon: Int, on: Boolean) = CommandIcon(on) { ink ->
+    Icon(painterResource(icon), contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+}
+
+/** The same with any [symbol], drawn in the colour it is given. */
+@Composable
+internal fun CommandIcon(on: Boolean, symbol: @Composable (ink: Color) -> Unit) {
     val look = LocalLook.current
     val scheme = MaterialTheme.colorScheme
     val fill = animateFloatAsState(if (on) 1f else 0f, tween(Pace.CHANGE), label = "command")
@@ -275,9 +289,7 @@ internal fun CommandIcon(@DrawableRes icon: Int, on: Boolean) {
                 drawRect(glossBrush(0f, size.height), alpha = fill.value)
             }
             .border(1.dp, scheme.onBackground.copy(alpha = 0.25f), CircleShape),
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
-    }
+    ) { symbol(ink) }
 }
 
 internal val RowHeight = 56.dp

@@ -67,8 +67,12 @@ object VoiceCommands {
             .toMap()
     }
 
-    /** Replaces an earlier training and switches the command on. */
-    fun save(context: Context, command: VoiceCommand, model: PersonalModel) {
+    /**
+     * Replaces an earlier training and switches the command on. A new command of the user's own only
+     * comes into being here, with [newApp], so that one that was given up half way leaves nothing behind.
+     */
+    fun save(context: Context, command: VoiceCommand, model: PersonalModel, newApp: OwnApp? = null) {
+        if (newApp != null) setOwn(context, command, newApp)
         val store = store(context, command)
         val old = store.list()
         store.save(model)

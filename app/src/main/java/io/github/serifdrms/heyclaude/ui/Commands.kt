@@ -82,7 +82,8 @@ internal class CommandStates(private val context: Context) {
         VoiceCommand.entries.forEach { command -> VoiceCommands.phrase(context, command)?.let { put(command, it) } }
     }
     private val apps = mutableStateMapOf<VoiceCommand, OwnApp>().apply {
-        VoiceCommand.Own.forEach { command -> settings.ownApp(command)?.let { put(command, it) } }
+        // Without a recording it was never finished, and its place is still free.
+        VoiceCommand.Own.filter { it in phrases }.forEach { command -> settings.ownApp(command)?.let { put(command, it) } }
     }
     private val on = mutableStateMapOf<VoiceCommand, Boolean>().apply {
         VoiceCommand.entries.forEach { put(it, settings.isOn(it)) }
@@ -99,14 +100,14 @@ internal class CommandStates(private val context: Context) {
     val own: List<VoiceCommand> get() = VoiceCommand.Own.filter { it in apps }
     fun app(command: VoiceCommand): OwnApp? = apps[command]
 
-    /** Takes a free place for [app]. Returns null when there is none. */
-    fun add(app: OwnApp): VoiceCommand? {
-        val command = VoiceCommand.Own.firstOrNull { it !in apps } ?: return null
-        VoiceCommands.setOwn(context, command, app)
-        phrases.remove(command)
-        on[command] = false
+    /** Where the next command can go, or null when all places are taken. */
+    val free: VoiceCommand? get() = VoiceCommand.Own.firstOrNull { it !in apps }
+
+    /** Gives a command of the user's own another icon; null is the app's own. */
+    fun setIcon(command: VoiceCommand, icon: String?) {
+        val app = apps[command]?.copy(icon = icon) ?: return
         apps[command] = app
-        return command
+        settings.setOwnApp(command, app)
     }
 
     fun remove(command: VoiceCommand) {

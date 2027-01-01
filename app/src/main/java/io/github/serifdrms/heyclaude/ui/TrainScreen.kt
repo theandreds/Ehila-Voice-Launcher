@@ -66,6 +66,7 @@ import io.github.serifdrms.heyclaude.audio.loudness
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.OwnApp
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 import io.github.serifdrms.heyclaude.wakeword.PersonalStore
 import io.github.serifdrms.heyclaude.wakeword.PersonalTrainer
@@ -103,11 +104,18 @@ private enum class Activity { IDLE, LISTENING, WORKING }
 
 /**
  * Teaches the app a phrase in the user's voice: name it, say it five times, then talk normally.
+ * With [newApp], saving also creates the [command], which opens that app; leaving creates nothing.
  * [startsListening] says what [onDone] does once it is saved, for the name of the button.
  */
 @Composable
-internal fun TrainScreen(command: VoiceCommand?, startsListening: Boolean, onDone: (saved: Boolean) -> Unit) {
-    val proposal = if (command != null) stringResource(command.texts.phrase, command.appName()) else "Hey Claude"
+internal fun TrainScreen(
+    command: VoiceCommand?, newApp: OwnApp?, startsListening: Boolean, onDone: (saved: Boolean) -> Unit,
+) {
+    val proposal = if (command != null) {
+        stringResource(command.texts.phrase, newApp?.name ?: command.appName())
+    } else {
+        "Hey Claude"
+    }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf(Step.PHRASE) }
@@ -349,7 +357,7 @@ internal fun TrainScreen(command: VoiceCommand?, startsListening: Boolean, onDon
                             Heading(stringResource(title), stringResource(text), Modifier.appear(1))
                             val save = {
                                 if (command != null) {
-                                    VoiceCommands.save(context, command, trained.model)
+                                    VoiceCommands.save(context, command, trained.model, newApp)
                                 } else {
                                     AppSettings(context).activePhrase = PersonalStore(context).save(trained.model)
                                 }

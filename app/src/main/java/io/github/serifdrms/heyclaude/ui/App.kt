@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.service.ListenerState
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.OwnApp
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 
 /** The whole app: the opening on top of the screens, which are built and wait underneath it. */
@@ -46,6 +48,11 @@ fun EhilaScreens(intro: Boolean) {
     }
 }
 
+private val OwnAppSaver = listSaver<OwnApp?, String>(
+    save = { app -> app?.let { listOf(it.packageName, it.name) }.orEmpty() },
+    restore = { if (it.isEmpty()) null else OwnApp(it[0], it[1]) },
+)
+
 /** In the order they follow each other, which decides the direction they slide in from. */
 private enum class Place { GUIDE, PAGES, TRAINING }
 
@@ -57,13 +64,16 @@ private fun Screens() {
     var trainingFrom by rememberSaveable { mutableStateOf(Place.PAGES) }
     var touring by rememberSaveable { mutableStateOf(false) }
     var trainingCommand by rememberSaveable { mutableStateOf<VoiceCommand?>(null) }
+    // The app of a command that is still to be made.
+    var newApp by rememberSaveable(stateSaver = OwnAppSaver) { mutableStateOf<OwnApp?>(null) }
     // Where the pages should open, to come back to the option that was left for training.
     var returnTo by rememberSaveable { mutableStateOf<Option?>(null) }
     var generation by rememberSaveable { mutableIntStateOf(0) }
     var resumeAfterTraining by rememberSaveable { mutableStateOf(false) }
 
-    fun train(command: VoiceCommand? = null) {
+    fun train(command: VoiceCommand? = null, app: OwnApp? = null) {
         trainingCommand = command
+        newApp = app
         returnTo = if (place == Place.PAGES) command?.texts?.option ?: Option.TRAINING else null
         // Training needs the microphone for itself.
         resumeAfterTraining = ListenerState.status.value.isActive
@@ -102,6 +112,7 @@ private fun Screens() {
                 )
                 Place.TRAINING -> TrainScreen(
                     command = trainingCommand,
+                    newApp = newApp,
                     startsListening = trainingFrom == Place.PAGES && trainingCommand == null,
                     onDone = { saved ->
                         val guided = trainingFrom == Place.GUIDE
@@ -120,7 +131,7 @@ private fun Screens() {
                         place = Place.GUIDE
                     },
                     onTrain = { train() },
-                    onTrainCommand = { train(it) },
+                    onTrainCommand = ::train,
                     opening = returnTo,
                     onOpened = { returnTo = null },
                     onRestored = { message ->

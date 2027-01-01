@@ -1,5 +1,6 @@
 package io.github.serifdrms.heyclaude.ui
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -55,21 +56,39 @@ import kotlinx.coroutines.withContext
 
 /** The user's own commands below the included ones on the same line, and at its end a way to add one. */
 @Composable
-internal fun OwnCommands(states: CommandStates, canTrain: Boolean, onTrain: (VoiceCommand) -> Unit) {
+internal fun OwnCommands(
+    states: CommandStates,
+    canTrain: Boolean,
+    onTrain: (VoiceCommand, newApp: OwnApp?) -> Unit,
+    onSetupChanged: () -> Unit,
+) {
+    // Straight on to the recording, and only once that is saved is there a command.
+    fun record(app: OwnApp) {
+        states.free?.let { onTrain(it, app) }
+    }
+    var waiting by remember { mutableStateOf<OwnApp?>(null) }
+    val askForMicrophone = rememberPermission(Manifest.permission.RECORD_AUDIO) { granted ->
+        onSetupChanged()
+        if (granted) waiting?.let(::record)
+        waiting = null
+    }
     val own = states.own
     val full = own.size == VoiceCommand.Own.size
 
     Column(Modifier.findable(Option.OWN)) {
         VoiceCommand.Own.forEach { command ->
             AnimatedVisibility(command in own, enter = unfold, exit = fold) {
-                CommandBranch(states, command, last = full && command == own.last(), canTrain) { onTrain(command) }
+                CommandBranch(states, command, last = full && command == own.last(), canTrain) { onTrain(command, null) }
             }
         }
         AnimatedVisibility(!full, enter = unfold, exit = fold) {
             AddCommand(order = VoiceCommand.Included.size + own.size) { app ->
-                val command = states.add(app)
-                // Straight on to the recording. Without the microphone the command says what it needs.
-                if (command != null && canTrain) onTrain(command)
+                if (canTrain) {
+                    record(app)
+                } else {
+                    waiting = app
+                    askForMicrophone()
+                }
             }
         }
     }
@@ -119,7 +138,6 @@ private fun AddCommand(order: Int, onPick: (OwnApp) -> Unit) {
                 Panel {
                     AppChoice { app ->
                         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        choosing = false
                         onPick(app)
                     }
                 }

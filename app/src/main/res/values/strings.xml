@@ -292,6 +292,37 @@
     <string name="own_pick">Which app should I open?</string>
     <string name="own_search">Search apps</string>
     <string name="own_none">No app found</string>
+    <string name="own_icon">Icon</string>
+    <string name="own_icon_desc">Goes next to the command</string>
+    <string name="own_icon_change">Change</string>
+    <string name="own_icon_done">Done</string>
+    <string name="own_icon_app">The icon of %1$s</string>
+    <string-array name="own_icon_names">
+        <item>Chat</item>
+        <item>Mail</item>
+        <item>People</item>
+        <item>Calendar</item>
+        <item>Camera</item>
+        <item>Picture</item>
+        <item>Music</item>
+        <item>Video</item>
+        <item>News</item>
+        <item>Book</item>
+        <item>Wallet</item>
+        <item>Shopping</item>
+        <item>Work</item>
+        <item>Food</item>
+        <item>Fitness</item>
+        <item>Game</item>
+        <item>Plane</item>
+        <item>Train</item>
+        <item>Map</item>
+        <item>Weather</item>
+        <item>Web</item>
+        <item>House</item>
+        <item>Heart</item>
+        <item>Star</item>
+    </string-array>
     <string name="own_remove">Remove command</string>
     <string name="own_remove_question">Remove “%1$s”?</string>
     <string name="own_remove_text">Your recording of it is deleted too.</string>
