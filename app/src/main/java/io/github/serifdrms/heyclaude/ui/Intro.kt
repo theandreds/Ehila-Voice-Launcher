@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
@@ -37,6 +36,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -96,6 +96,9 @@ private const val MORPH_MS = 800
 
 /** Size of the microphone as a share of the screen's width. */
 private const val MIC_SHARE = 0.5f
+
+/** Widths of the strokes that make up the microphone's shadow, in the units of its path. */
+private val SHADOW = listOf(4.5f, 5.5f, 6.5f, 7.5f, 8.5f, 9.5f)
 
 private val Swift = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 private val Pen = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
@@ -181,8 +184,11 @@ internal fun Intro(handover: Handover, onReveal: () -> Unit, onDone: () -> Unit)
             // Off, the page's light is only a hint, so the opening's dims on the way there.
             val status = ListenerState.status.value
             val on = if (status == ListenerStatus.Listening || handover.bright) 1f else 1f - move
+            val white = if (status.isActive || handover.bright) 1f else 1f - move
             val grown = Swift.transform(part(t, 0f, 0.6f))
             if (grown > 0f && own > 0f) {
+                // White needs a warmer ground on a light page, all the way out to the microphone's edge.
+                if (!dark) softLight(lerp(look.accentStart, look.accentEnd, 0.35f), grown * (1f - move), at, halfFrom * 1.5f)
                 orbLight(look, dark, at, half * (0.25f + 0.75f * grown), on, turn = m * 0.5f, fade = grown * own)
             }
             rings(scheme.onBackground, at, half, move, own)
@@ -190,12 +196,9 @@ internal fun Intro(handover: Handover, onReveal: () -> Unit, onDone: () -> Unit)
                 this, at,
                 size = mix(size.minDimension * MIC_SHARE, ORB_SYMBOL.toPx(), move),
                 written = t,
-                // On a light page the lighter colour alone would be lost in the glow.
-                from = if (dark) look.accentEnd else lerp(look.accentEnd, look.accentStart, 0.45f),
-                to = look.accentStart,
-                // The colour the button's own symbol has, which takes over once it is fully there.
-                settled = if (status.isActive || handover.bright) Color.White else scheme.onSurfaceVariant,
-                settling = move,
+                // White as in the button, whose own symbol takes over once it is fully there.
+                color = lerp(scheme.onSurfaceVariant, Color.White, white),
+                shadow = lerp(look.accentStart, Color.Black, 0.78f).copy(alpha = white),
                 alpha = 1f - part(m, 0.94f, 1f),
             )
         }
@@ -255,15 +258,17 @@ private class MicStrokes {
     private val holder = PathMeasure().apply { setPath(stroke("M8,20.5 A16.2,16.2 0 0 0 40,20.5"), false) }
     private val shown = Path()
 
+    private fun pen(width: Float) = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+
     private fun stroke(data: String) = PathParser().parsePathString(data).toPath()
 
     /**
      * [written] goes from 0 to 1 while the e is written, its holder opens from the middle and the
-     * stand comes down. The colours [from] and [to] give way to [settled] as [settling] goes to 1.
+     * stand comes down. The soft [shadow] keeps white readable on the light.
      */
     fun draw(
         scope: DrawScope, center: Offset, size: Float, written: Float,
-        from: Color, to: Color, settled: Color, settling: Float, alpha: Float,
+        color: Color, shadow: Color, alpha: Float,
     ) {
         if (written <= 0.02f || alpha <= 0f) return
         shown.rewind()
@@ -275,14 +280,15 @@ private class MicStrokes {
             shown.moveTo(24f, 36.7f)
             shown.lineTo(24f, 36.7f + 7.3f * stand)
         }
-        val brush = Brush.linearGradient(
-            listOf(lerp(from, settled, settling), lerp(to, settled, settling)), Offset(4f, 4f), Offset(44f, 44f),
-        )
         scope.withTransform({
             translate(center.x - size / 2, center.y - size / 2)
             scale(size / 48f, size / 48f, Offset.Zero)
         }) {
-            drawPath(shown, brush, alpha, Stroke(4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            // Ever wider and fainter strokes instead of a blur, which older Android versions don't have.
+            translate(top = 0.8f) {
+                for (width in SHADOW) drawPath(shown, shadow, 0.045f * alpha, pen(width))
+            }
+            drawPath(shown, color, alpha, pen(4f))
         }
     }
 }
