@@ -396,7 +396,7 @@
     <string name="help_unheard_desc">Ce qu\'il faut essayer, dans l\'ordre.</string>
     <string name="unheard_mic">La page d\'accueil doit indiquer « %1$s ». Sinon, la ligne en dessous dit quoi faire.</string>
     <string name="unheard_test">Montre si je vous comprends, sans ouvrir Claude.</string>
-    <string name="unheard_sensitivity">Appuyez longuement sur la règle, puis faites-la glisser vers « %1$s ».</string>
+    <string name="unheard_sensitivity">Faites glisser la règle vers « %1$s ».</string>
     <string name="unheard_training">C\'est ce qui aide le plus, surtout si vous avez un accent.</string>
     <string name="unheard_car">En cas de musique forte autour de vous.</string>
 

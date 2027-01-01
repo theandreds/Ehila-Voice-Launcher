@@ -395,7 +395,7 @@
     <string name="help_unheard_desc">Was du nacheinander ausprobieren kannst.</string>
     <string name="unheard_mic">Auf der Startseite muss „%1$s“ stehen. Wenn nicht, sagt die Zeile darunter, was zu tun ist.</string>
     <string name="unheard_test">Zeigt, ob ich dich verstehe, ohne Claude zu öffnen.</string>
-    <string name="unheard_sensitivity">Halte das Lineal gedrückt und schiebe es in Richtung „%1$s“.</string>
+    <string name="unheard_sensitivity">Schiebe das Lineal in Richtung „%1$s“.</string>
     <string name="unheard_training">Hilft am meisten, vor allem wenn du einen Akzent hast.</string>
     <string name="unheard_car">Bei lauter Musik um dich herum.</string>
 

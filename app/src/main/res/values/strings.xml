@@ -401,7 +401,7 @@
     <string name="help_unheard_desc">What to try, one thing after the other.</string>
     <string name="unheard_mic">The Home page has to say “%1$s”. If it doesn\'t, the line below says what to do.</string>
     <string name="unheard_test">Shows whether I understand you, without opening Claude.</string>
-    <string name="unheard_sensitivity">Press and hold the ruler, then slide it towards “%1$s”.</string>
+    <string name="unheard_sensitivity">Slide the ruler towards “%1$s”.</string>
     <string name="unheard_training">Helps most if you have an accent.</string>
     <string name="unheard_car">For loud music around you.</string>
 

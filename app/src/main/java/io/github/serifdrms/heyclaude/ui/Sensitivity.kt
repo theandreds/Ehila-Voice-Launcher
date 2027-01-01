@@ -7,8 +7,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -72,11 +74,13 @@ private val DOTS = 96.dp
 /** The square of the microphone is empty at the bottom; the ruler moves up into it, close to the light. */
 private val CLOSER = 28.dp
 
+/** How far a flick carries on, in seconds at the speed of the finger. */
+private const val CARRY = 0.16f
+
 /**
  * How easily the app reacts to the phrase, the reverse of the threshold: further right is more
- * easily. A ruler that slides under a fixed needle, holding a little at each level. It follows the
- * finger only after a long press, because a quick swipe turns the page; a tap moves it by one level.
- * A dot marks the [recommended] level. Car mode always
+ * easily. A ruler that slides under a fixed needle, holding a little at each level. A dot
+ * marks the [recommended] level. Car mode always
  * listens at the last one, so as long as it is on the ruler rests there and can't be moved; the
  * user's own level comes back afterwards.
  */
@@ -136,15 +140,9 @@ internal fun Sensitivity(
         }
     }
 
-    fun choose(to: Int) {
-        settle(to, 0f, felt = true)
+    fun choose(to: Int, speed: Float = 0f) {
+        settle(to, speed, felt = true)
         change(stops[to])
-    }
-
-    fun release() {
-        if (!held) return
-        held = false
-        choose(raw.roundToInt().coerceIn(0, last))
     }
 
     fun refuse() {
@@ -205,28 +203,32 @@ internal fun Sensitivity(
                         }
                     }
                 }
-                .pointerInput(carMode, stops) {
-                    detectDragGesturesAfterLongPress(
-                        onDragStart = {
-                            if (carMode) {
-                                refuse()
-                            } else {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                moving[0]?.cancel()
-                                raw = shown
-                                held = true
-                            }
-                        },
-                        onDragEnd = ::release,
-                        onDragCancel = ::release,
-                    ) { change, amount ->
-                        change.consume()
+                .draggable(
+                    rememberDraggableState {
                         if (held) {
-                            raw = (raw - amount.x / level).coerceIn(-1.5f, last + 1.5f)
+                            raw = (raw - it / level).coerceIn(-1.5f, last + 1.5f)
                             show(give(raw, last), felt = true)
                         }
-                    }
-                },
+                    },
+                    Orientation.Horizontal,
+                    onDragStarted = {
+                        if (carMode) {
+                            refuse()
+                        } else {
+                            moving[0]?.cancel()
+                            raw = shown
+                            held = true
+                        }
+                    },
+                    onDragStopped = { velocity ->
+                        if (held) {
+                            held = false
+                            val speed = -velocity / level
+                            val to = (raw + speed * CARRY).roundToInt().coerceIn(0, last)
+                            choose(to, speed.coerceIn(-20f, 20f))
+                        }
+                    },
+                ),
         ) {
             ruler(shown, last, advised, level, grip.value, start, end, ink)
         }

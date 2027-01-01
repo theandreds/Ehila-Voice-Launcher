@@ -396,7 +396,7 @@
     <string name="help_unheard_desc">Che cosa provare, una cosa alla volta.</string>
     <string name="unheard_mic">Nella pagina Home deve esserci scritto «%1$s». Se non c\'è, la riga sotto dice che cosa fare.</string>
     <string name="unheard_test">Mostra se ti capisco, senza aprire Claude.</string>
-    <string name="unheard_sensitivity">Tieni premuto il righello, poi trascinalo verso «%1$s».</string>
+    <string name="unheard_sensitivity">Trascina il righello verso «%1$s».</string>
     <string name="unheard_training">È ciò che aiuta di più, soprattutto se hai un accento.</string>
     <string name="unheard_car">Se intorno c\'è musica alta.</string>
 

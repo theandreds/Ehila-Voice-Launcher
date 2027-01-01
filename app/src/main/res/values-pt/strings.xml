@@ -396,7 +396,7 @@
     <string name="help_unheard_desc">O que tentar, uma coisa de cada vez.</string>
     <string name="unheard_mic">A página Início deve mostrar “%1$s”. Se não mostrar, a linha abaixo diz o que fazer.</string>
     <string name="unheard_test">Mostra se eu entendo você, sem abrir o Claude.</string>
-    <string name="unheard_sensitivity">Mantenha a régua pressionada e deslize para “%1$s”.</string>
+    <string name="unheard_sensitivity">Deslize a régua para “%1$s”.</string>
     <string name="unheard_training">É o que mais ajuda, principalmente se você tem sotaque.</string>
     <string name="unheard_car">Se houver música alta por perto.</string>
 

@@ -396,7 +396,7 @@
     <string name="help_unheard_desc">Qué probar, una cosa tras otra.</string>
     <string name="unheard_mic">En la página Inicio tiene que poner «%1$s». Si no, la línea de abajo dice por qué o qué hacer.</string>
     <string name="unheard_test">Muestra si te entiendo, sin abrir Claude.</string>
-    <string name="unheard_sensitivity">Mantén pulsada la regla y deslízala hacia «%1$s».</string>
+    <string name="unheard_sensitivity">Desliza la regla hacia «%1$s».</string>
     <string name="unheard_training">Es lo que más ayuda, sobre todo si tienes acento.</string>
     <string name="unheard_car">Si hay música alta alrededor.</string>
 
