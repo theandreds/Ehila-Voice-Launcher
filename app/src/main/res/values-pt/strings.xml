@@ -56,9 +56,6 @@
     <string name="result_waiting">Desbloqueie o celular e o Claude abre.</string>
     <string name="result_not_unlocked">O celular não foi desbloqueado a tempo.</string>
     <string name="privacy_short">Tudo fica no celular, sem internet</string>
-    <string name="privacy_long">O Ehilà não tem acesso à internet: ninguém pode ouvir você por meio dele, nem com o microfone ligado. Ele só reconhece a sua frase, aqui no celular, e nunca salva áudio. Quando o Claude abre, o que você diz é tratado pelo app Claude.</string>
-    <string name="advice_title">Treine com a sua voz</string>
-    <string name="advice_desc">A frase incluída reconhece principalmente o sotaque inglês. Com um minuto de treino, o Ehilà aprende a sua voz, seja qual for o seu idioma.</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">Configuração inicial</string>
@@ -121,17 +118,18 @@
     <string name="tour_settings">Tema, notificações, backup e todo o resto. Digite aqui para achar uma opção na hora.</string>
     <string name="tour_done">Entendi</string>
 
-    <!-- Voice page: phrases and sensitivity. -->
+    <!-- Voice page: phrases; sensitivity (home page). -->
     <string name="group_phrase">Frase de ativação</string>
     <string name="phrase_bundled_desc">Incluída. Funciona melhor com sotaque inglês.</string>
     <string name="phrase_personal_desc">Treinada com a sua voz</string>
     <string name="phrase_delete">Excluir “%1$s”</string>
-    <string name="train_open">Treinar uma frase com a minha voz</string>
+    <string name="train_open">Treinar com a minha voz</string>
+    <string name="train_open_again">Treinar de novo</string>
+    <string name="phrase_change">Mudar frase</string>
     <string name="sensitivity_title">Sensibilidade</string>
-    <string name="sensitivity_desc">Aumente se ele não ouve você e diminua se o Claude abrir sozinho.</string>
     <string name="sensitivity_low">Mais rigorosa</string>
     <string name="sensitivity_high">Ativa mais fácil</string>
-    <string name="sensitivity_car">O modo carro está ligado: reajo com a maior facilidade possível, seja qual for sua escolha aqui.</string>
+    <string name="sensitivity_car">No máximo com o modo carro</string>
     <string name="car_title">Modo carro</string>
     <string name="car_desc">Um toque e eu ouço você mesmo com a música alta.</string>
     <string name="car_on_desc">Ouço você mesmo com a música alta. O Claude pode abrir sozinho mais vezes: desligue ao sair do carro.</string>
@@ -152,7 +150,7 @@
     <string name="test_good">Reconhecida</string>
     <string name="test_good_desc">Assim funciona bem.</string>
     <string name="test_close">Quase</string>
-    <string name="test_close_desc">Aumente um pouco a sensibilidade ou tente mais perto do celular.</string>
+    <string name="test_close_desc">Aumente um pouco a sensibilidade na página Início ou tente mais perto do celular.</string>
     <string name="test_miss">Não reconhecida</string>
     <string name="test_miss_desc">Tente de novo. Se continuar, treine a frase com a sua voz.</string>
     <string name="test_busy">Microfone ocupado</string>
@@ -202,7 +200,6 @@
     <string name="train_privacy">As gravações ficam só na memória e são descartadas. O app guarda neste celular uma impressão numérica da frase.</string>
 
     <!-- Voice commands. -->
-    <string name="group_commands">Comandos de voz</string>
     <string name="command_voice">Sua voz</string>
     <string name="command_redo">Refazer</string>
     <string name="command_voice_desc">Grave o comando uma vez para eu reconhecê-lo.</string>
@@ -210,12 +207,12 @@
     <string name="command_no_app">O app necessário não está instalado ou está desativado.</string>
     <string name="command_not_allowed">Ouvi você, mas o Android não me deixou abrir o app. Permita “Sobrepor a outros apps” no Início, em Configuração inicial.</string>
     <string name="command_customise">Personalizar</string>
-    <string name="missing_voice">sua voz</string>
-    <string name="missing_address">seu endereço</string>
-    <string name="command_missing">Ainda falta: %1$s</string>
+    <string name="todo_address">Adicione seu endereço</string>
+    <string name="todo_voice">Grave sua voz</string>
     <string name="command_less">Mostrar menos</string>
     <string name="home_title">Me leve para casa</string>
     <string name="home_phrase">Me leve para casa</string>
+    <string name="home_brief">O Google Maps leva você para casa</string>
     <string name="home_desc">Diga “%1$s” e o Google Maps inicia a navegação para casa. Não precisa dizer “Hey Claude” antes.</string>
     <string name="home_address">Endereço ou link do Google Maps</string>
     <string name="home_address_example">Rua, número, cidade</string>
@@ -242,6 +239,7 @@
     <string name="music_short">Música</string>
     <string name="music_title">Tocar música</string>
     <string name="music_phrase">Abra o Spotify</string>
+    <string name="music_brief">Toca a música</string>
     <string name="music_desc">Diga “%1$s” e o Spotify abre e continua de onde você parou.</string>
     <string name="music_play">Tocar já</string>
     <string name="music_open">Só abrir</string>
@@ -251,6 +249,7 @@
     <string name="phone_short">Telefone</string>
     <string name="phone_title">Abrir o telefone</string>
     <string name="phone_phrase">Abra o telefone</string>
+    <string name="phone_brief">Abre o app Telefone</string>
     <string name="phone_desc">Diga “%1$s” e o app Telefone abre. Ele nunca liga para ninguém sozinho.</string>
     <string name="phone_app">App Telefone</string>
     <string name="phone_keypad">Teclado</string>

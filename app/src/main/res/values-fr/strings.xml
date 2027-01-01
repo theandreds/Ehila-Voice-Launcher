@@ -56,9 +56,6 @@
     <string name="result_waiting">Déverrouillez le téléphone et Claude s\'ouvre.</string>
     <string name="result_not_unlocked">Le téléphone n\'a pas été déverrouillé à temps.</string>
     <string name="privacy_short">Tout reste sur le téléphone, sans Internet</string>
-    <string name="privacy_long">Ehilà n\'a pas accès à Internet : personne ne peut vous écouter par son intermédiaire, même quand le micro est actif. L\'appli reconnaît seulement votre phrase, ici sur le téléphone, et n\'enregistre jamais l\'audio. Une fois Claude ouvert, ce que vous dites est traité par l\'appli Claude.</string>
-    <string name="advice_title">Entraînez-la avec votre voix</string>
-    <string name="advice_desc">La phrase incluse reconnaît surtout l\'accent anglais. En une minute d\'entraînement, Ehilà apprend votre voix, quelle que soit votre langue.</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">Configuration</string>
@@ -121,17 +118,18 @@
     <string name="tour_settings">Thème, notifications, sauvegarde et tout le reste. Écrivez ici pour trouver une option aussitôt.</string>
     <string name="tour_done">Compris</string>
 
-    <!-- Voice page: phrases and sensitivity. -->
+    <!-- Voice page: phrases; sensitivity (home page). -->
     <string name="group_phrase">Phrase d\'activation</string>
     <string name="phrase_bundled_desc">Incluse. Fonctionne mieux avec un accent anglais.</string>
     <string name="phrase_personal_desc">Entraînée avec votre voix</string>
     <string name="phrase_delete">Supprimer « %1$s »</string>
-    <string name="train_open">Entraîner une phrase avec ma voix</string>
+    <string name="train_open">Entraîner avec ma voix</string>
+    <string name="train_open_again">Entraîner à nouveau</string>
+    <string name="phrase_change">Changer de phrase</string>
     <string name="sensitivity_title">Sensibilité</string>
-    <string name="sensitivity_desc">Augmentez-la si Claude ne vous entend pas, baissez-la s\'il s\'ouvre tout seul.</string>
     <string name="sensitivity_low">Plus stricte</string>
     <string name="sensitivity_high">Réagit plus facilement</string>
-    <string name="sensitivity_car">Le mode voiture est activé : je réagis le plus facilement possible, quel que soit votre choix ici.</string>
+    <string name="sensitivity_car">Au maximum en mode voiture</string>
     <string name="car_title">Mode voiture</string>
     <string name="car_desc">Un geste, et je vous entends même avec la musique forte.</string>
     <string name="car_on_desc">Je vous entends même avec la musique forte. Claude peut s\'ouvrir tout seul plus souvent : désactivez-le en descendant.</string>
@@ -152,7 +150,7 @@
     <string name="test_good">Reconnue</string>
     <string name="test_good_desc">Cela fonctionne bien ainsi.</string>
     <string name="test_close">Presque</string>
-    <string name="test_close_desc">Augmentez un peu la sensibilité ou réessayez plus près du téléphone.</string>
+    <string name="test_close_desc">Augmentez un peu la sensibilité sur la page Accueil ou réessayez plus près du téléphone.</string>
     <string name="test_miss">Non reconnue</string>
     <string name="test_miss_desc">Réessayez. Si cela se répète, entraînez la phrase avec votre voix.</string>
     <string name="test_busy">Micro occupé</string>
@@ -202,7 +200,6 @@
     <string name="train_privacy">Les enregistrements restent en mémoire puis sont supprimés. L\'appli conserve sur ce téléphone une empreinte vocale numérique de la phrase.</string>
 
     <!-- Voice commands. -->
-    <string name="group_commands">Commandes vocales</string>
     <string name="command_voice">Votre voix</string>
     <string name="command_redo">Refaire</string>
     <string name="command_voice_desc">Enregistrez la commande une fois pour que je la reconnaisse.</string>
@@ -210,12 +207,12 @@
     <string name="command_no_app">L\'appli nécessaire est absente ou désactivée.</string>
     <string name="command_not_allowed">Je vous ai entendu, mais Android m\'a empêché d\'ouvrir l\'appli. Autorisez « Superposition aux autres applis » dans Accueil, sous Configuration.</string>
     <string name="command_customise">Personnaliser</string>
-    <string name="missing_voice">votre voix</string>
-    <string name="missing_address">votre adresse</string>
-    <string name="command_missing">Il manque encore : %1$s</string>
+    <string name="todo_address">Ajoutez votre adresse</string>
+    <string name="todo_voice">Enregistrez votre voix</string>
     <string name="command_less">Afficher moins</string>
     <string name="home_title">Ramène-moi</string>
     <string name="home_phrase">Ramène-moi à la maison</string>
+    <string name="home_brief">Google Maps vous guide chez vous</string>
     <string name="home_desc">Dites « %1$s » et Google Maps lance la navigation vers chez vous. Inutile de dire « Hey Claude » avant.</string>
     <string name="home_address">Adresse ou lien Google Maps</string>
     <string name="home_address_example">Numéro, rue, ville</string>
@@ -242,6 +239,7 @@
     <string name="music_short">Musique</string>
     <string name="music_title">Mettre de la musique</string>
     <string name="music_phrase">Ouvre Spotify</string>
+    <string name="music_brief">Lance la musique</string>
     <string name="music_desc">Dites « %1$s » : Spotify s\'ouvre et reprend là où vous en étiez.</string>
     <string name="music_play">Lire aussitôt</string>
     <string name="music_open">Ouvrir seulement</string>
@@ -251,6 +249,7 @@
     <string name="phone_short">Téléphone</string>
     <string name="phone_title">Ouvrir le téléphone</string>
     <string name="phone_phrase">Ouvre le téléphone</string>
+    <string name="phone_brief">Ouvre l\'appli Téléphone</string>
     <string name="phone_desc">Dites « %1$s » et l\'appli Téléphone s\'ouvre. Elle n\'appelle jamais personne toute seule.</string>
     <string name="phone_app">Appli Téléphone</string>
     <string name="phone_keypad">Clavier</string>

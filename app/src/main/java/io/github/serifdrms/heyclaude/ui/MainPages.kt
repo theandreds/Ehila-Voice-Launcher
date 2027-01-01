@@ -86,7 +86,7 @@ private const val NEIGHBOUR_DELAY_MS = 700L
 private val FADE = 20.dp
 
 /** What the navigation pill takes up at the bottom. */
-private val PILL_ROOM = 104.dp
+internal val PILL_ROOM = 104.dp
 
 private val Pages = listOf(
     R.drawable.ic_home to R.string.tab_home,
@@ -206,6 +206,12 @@ internal fun MainPages(
                                 carMode = it
                                 settings.carMode = it
                             },
+                            threshold = threshold,
+                            stops = remember(active) { settings.sensitivityStops },
+                            onThreshold = {
+                                threshold = it
+                                settings.threshold = it
+                            },
                         ) {
                             setup = readSetup(context)
                         }
@@ -215,9 +221,7 @@ internal fun MainPages(
                             saved = saved,
                             active = active,
                             canTrain = setup.microphone,
-                            threshold = threshold,
-                            stops = remember(active) { settings.sensitivityStops },
-                            carMode = carMode || driving,
+                            loudness = loudness,
                             onChooseBundled = { choose(bundled.id) },
                             onChoose = { choose(it) },
                             onDelete = {
@@ -226,10 +230,6 @@ internal fun MainPages(
                                 saved = store.list()
                             },
                             onTrain = onTrain,
-                            onThreshold = {
-                                threshold = it
-                                settings.threshold = it
-                            },
                             commands = commands,
                             onTrainCommand = onTrainCommand,
                         )

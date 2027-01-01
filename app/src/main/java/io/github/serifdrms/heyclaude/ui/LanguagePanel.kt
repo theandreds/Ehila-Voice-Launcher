@@ -70,7 +70,6 @@ internal fun LanguagePanel() {
                     stringResource(R.string.language_auto_desc, systemLanguage().name),
                     selected = chosen == null,
                     onClick = { choose(null) },
-                    icon = R.drawable.ic_phone,
                 )
                 Languages.forEach { language ->
                     Hairline()

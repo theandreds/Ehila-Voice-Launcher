@@ -56,9 +56,6 @@
     <string name="result_waiting">Entsperre das Smartphone, dann öffnet Claude.</string>
     <string name="result_not_unlocked">Das Smartphone wurde nicht rechtzeitig entsperrt.</string>
     <string name="privacy_short">Alles bleibt auf dem Smartphone, ohne Internet</string>
-    <string name="privacy_long">Ehilà hat keinen Internetzugriff: Niemand kann dich darüber belauschen, auch nicht bei eingeschaltetem Mikrofon. Die App erkennt nur deinen Satz, direkt auf dem Smartphone, und speichert nie Ton. Sobald Claude geöffnet ist, verarbeitet die Claude-App, was du sagst.</string>
-    <string name="advice_title">Trainiere mit deiner Stimme</string>
-    <string name="advice_desc">Der enthaltene Satz erkennt vor allem englische Aussprache. In einer Minute Training lernt Ehilà deine Stimme, egal welche Sprache du sprichst.</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">Einrichtung</string>
@@ -120,17 +117,18 @@
     <string name="tour_settings">Farben, Benachrichtigungen, Sicherung und alles Weitere. Tippe hier, um eine Option sofort zu finden.</string>
     <string name="tour_done">Verstanden</string>
 
-    <!-- Voice page: phrases and sensitivity. -->
+    <!-- Voice page: phrases; sensitivity (home page). -->
     <string name="group_phrase">Aktivierungssatz</string>
     <string name="phrase_bundled_desc">Enthalten. Klappt am besten mit englischem Akzent.</string>
     <string name="phrase_personal_desc">Mit deiner Stimme trainiert</string>
     <string name="phrase_delete">„%1$s“ löschen</string>
-    <string name="train_open">Satz mit meiner Stimme trainieren</string>
+    <string name="train_open">Mit meiner Stimme trainieren</string>
+    <string name="train_open_again">Neu trainieren</string>
+    <string name="phrase_change">Satz ändern</string>
     <string name="sensitivity_title">Empfindlichkeit</string>
-    <string name="sensitivity_desc">Erhöhe sie, wenn du nicht gehört wirst, senke sie, wenn Claude von selbst aufgeht.</string>
     <string name="sensitivity_low">Strenger</string>
     <string name="sensitivity_high">Reagiert leichter</string>
-    <string name="sensitivity_car">Der Automodus ist an: Ich reagiere so leicht wie möglich, egal was du hier wählst.</string>
+    <string name="sensitivity_car">Im Automodus auf dem Maximum</string>
     <string name="car_title">Automodus</string>
     <string name="car_desc">Ein Tipp, und ich höre dich auch bei lauter Musik.</string>
     <string name="car_on_desc">Ich höre dich auch bei lauter Musik. Claude kann öfter von selbst aufgehen: Schalte ihn beim Aussteigen aus.</string>
@@ -151,7 +149,7 @@
     <string name="test_good">Erkannt</string>
     <string name="test_good_desc">So klappt es gut.</string>
     <string name="test_close">Fast</string>
-    <string name="test_close_desc">Erhöhe die Empfindlichkeit etwas oder versuch es näher am Smartphone.</string>
+    <string name="test_close_desc">Erhöhe die Empfindlichkeit auf der Startseite etwas oder versuch es näher am Smartphone.</string>
     <string name="test_miss">Nicht erkannt</string>
     <string name="test_miss_desc">Versuch es noch einmal. Passiert es öfter, trainiere den Satz mit deiner Stimme.</string>
     <string name="test_busy">Mikrofon belegt</string>
@@ -201,7 +199,6 @@
     <string name="train_privacy">Die Aufnahmen bleiben nur im Arbeitsspeicher und werden verworfen. Die App behält auf diesem Smartphone einen numerischen Stimmabdruck des Satzes.</string>
 
     <!-- Voice commands. -->
-    <string name="group_commands">Sprachbefehle</string>
     <string name="command_voice">Deine Stimme</string>
     <string name="command_redo">Neu</string>
     <string name="command_voice_desc">Nimm den Befehl einmal auf, damit ich ihn erkenne.</string>
@@ -209,12 +206,12 @@
     <string name="command_no_app">Die nötige App fehlt oder ist deaktiviert.</string>
     <string name="command_not_allowed">Ich habe dich gehört, aber Android hat die App nicht öffnen lassen. Erlaube „Über anderen Apps einblenden“ auf der Startseite unter Einrichtung.</string>
     <string name="command_customise">Anpassen</string>
-    <string name="missing_voice">deine Stimme</string>
-    <string name="missing_address">deine Adresse</string>
-    <string name="command_missing">Es fehlt noch: %1$s</string>
+    <string name="todo_address">Füge deine Adresse hinzu</string>
+    <string name="todo_voice">Nimm deine Stimme auf</string>
     <string name="command_less">Weniger anzeigen</string>
     <string name="home_title">Bring mich nach Hause</string>
     <string name="home_phrase">Bring mich nach Hause</string>
+    <string name="home_brief">Google Maps führt dich nach Hause</string>
     <string name="home_desc">Sag „%1$s“ und Google Maps startet die Navigation nach Hause. „Hey Claude“ ist davor nicht nötig.</string>
     <string name="home_address">Adresse oder Google-Maps-Link</string>
     <string name="home_address_example">Straße, Hausnummer, Ort</string>
@@ -241,6 +238,7 @@
     <string name="music_short">Musik</string>
     <string name="music_title">Musik abspielen</string>
     <string name="music_phrase">Öffne Spotify</string>
+    <string name="music_brief">Startet die Musik</string>
     <string name="music_desc">Sag „%1$s“, dann öffnet Spotify und spielt dort weiter, wo du aufgehört hast.</string>
     <string name="music_play">Gleich abspielen</string>
     <string name="music_open">Nur öffnen</string>
@@ -250,6 +248,7 @@
     <string name="phone_short">Telefon</string>
     <string name="phone_title">Telefon öffnen</string>
     <string name="phone_phrase">Öffne das Telefon</string>
+    <string name="phone_brief">Öffnet die Telefon-App</string>
     <string name="phone_desc">Sag „%1$s“ und die Telefon-App öffnet. Sie ruft nie von selbst jemanden an.</string>
     <string name="phone_app">Telefon-App</string>
     <string name="phone_keypad">Tastenfeld</string>
@@ -267,7 +266,7 @@
     <string name="group_look">Aussehen</string>
     <string name="group_backup">Sichern und übertragen</string>
     <string name="group_share">Teilen</string>
-    <string name="group_support">Unterstützen</string>
+    <string name="group_support">Spenden</string>
     <string name="group_feedback">Feedback</string>
     <string name="group_language">Sprache</string>
     <string name="group_about">Über die App</string>

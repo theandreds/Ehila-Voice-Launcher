@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modified by andreds; see CHANGELOG.md. -->
+<!-- Modified by andreds; see CHANGELOG.md. The microphone of ic_logo_mic in the amber of the app. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -7,34 +7,15 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M77.49,45.45A25,25 0,1 1,37.93 34.85"
-        android:strokeWidth="5"
-        android:strokeAlpha="0.85"
-        android:strokeLineCap="round">
+        android:pathData="M44.26,46.69L63.74,39.62A10.44,10.44 0,1 0,61.66 50.17M35.44,48.20A18.79,18.79 0,0 0,72.56 48.20M54.00,66.99V75.46"
+        android:strokeWidth="4.64"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
         <aapt:attr name="android:strokeColor">
-            <gradient android:type="linear" android:startX="28" android:startY="30" android:endX="80" android:endY="80">
-                <item android:color="#E896E5" android:offset="0" />
-                <item android:color="#7B50D3" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path
-        android:pathData="M66.56,61.25A14.5,14.5 0,1 1,58.96 40.37"
-        android:strokeWidth="5"
-        android:strokeAlpha="1"
-        android:strokeLineCap="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient android:type="linear" android:startX="28" android:startY="30" android:endX="80" android:endY="80">
-                <item android:color="#E896E5" android:offset="0" />
-                <item android:color="#7B50D3" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M48,54a6,6 0,1 1,12 0a6,6 0,1 1,-12 0z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="52" android:centerY="52" android:gradientRadius="8">
-                <item android:color="#FFF3FF" android:offset="0" />
-                <item android:color="#E896E5" android:offset="1" />
+            <gradient android:type="linear" android:startX="36" android:startY="30" android:endX="72" android:endY="78">
+                <item android:color="#FFD08A" android:offset="0" />
+                <item android:color="#FBA640" android:offset="0.5" />
+                <item android:color="#F0762C" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>

@@ -98,11 +98,7 @@ internal fun Guide(
                 .padding(start = Space.large, end = Space.large, top = Space.small, bottom = Space.large),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = Space.small)) {
-                Text(
-                    stringResource(R.string.app_name),
-                    style = appNameStyle(),
-                    modifier = Modifier.handover(shown = { if (it.named) 1f else 0f }) { place, bounds -> place.title = bounds },
-                )
+                Wordmark(Modifier.handover(shown = { if (it.named) 1f else 0f }) { place, bounds -> place.title = bounds })
                 Spacer(Modifier.weight(1f))
                 if (step != GuideStep.READY) {
                     TextButton(
@@ -198,7 +194,7 @@ internal fun Guide(
 @Composable
 private fun Welcome(loudness: State<Float>, onNext: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Orb(OrbState.LISTENING, loudness, stringResource(R.string.guide_start), onNext)
+        Orb(OrbState.LISTENING, loudness, stringResource(R.string.guide_start), onClick = onNext)
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.appear(1)) {
             Text(
                 stringResource(R.string.guide_welcome),
@@ -258,7 +254,7 @@ private fun Ready(
                 if (microphone) OrbState.HEARD else OrbState.OFF,
                 loudness,
                 stringResource(if (microphone) R.string.guide_finish else R.string.guide_finish_open),
-                onDone,
+                onClick = onDone,
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.appear(1)) {

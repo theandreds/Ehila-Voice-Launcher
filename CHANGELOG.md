@@ -7,19 +7,25 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Car mode, on the home page: hears the phrase and the voice commands over loud music by accepting a less exact match. Switched on and off by hand, or by itself while Google Maps navigates by car (needs Shizuku; not on foot or by bicycle). A notification pops up to say so and can switch it off for that trip.
 - Listening hours: outside them the microphone stays off. They can run past midnight.
 - Pause when not in use: with the screen off, listening stops some minutes after the phone was last used, 15 unless changed, and comes back when it is unlocked. Both are off by default and don't apply in car mode.
-- Home page: car mode is a large switch right below the microphone. What is chosen once has moved away from there: the voice commands to the Voice page, and the automatic car mode to the settings. The note that everything stays on the phone is a quiet line of text below.
+- Home page: car mode is a large switch right below the microphone. What is chosen once has moved away from there: the voice commands to the Voice page, and the automatic car mode to the settings. The note that everything stays on the phone is a quiet line of text at the bottom.
+- The sensitivity is on the home page too, a ruler to slide right below the microphone instead of a part of the Voice page; the light of the microphone follows it, and seven dots show the level. While car mode is on it rests at its highest, and your own level comes back afterwards.
+- Car mode is a pill like the one of the navigation, filled with the accent while it is on, instead of a dark card with a switch.
+- Voice page: the phrase that opens Claude and its training are in the middle, trying and changing it open right below. Its sound wave is always gently moving, and your voice runs through it from the middle outward while the app listens. A line leads from there to the voice commands, each with what to say, a switch, and its options behind a tap.
 - The setup shows on the home page only while something is missing, and only what is missing. The whole list is in the settings.
 - The `debug` variant is now a separate app, Ehilà Test, with its own name and icon. It installs next to the real one.
 - Restoring a backup also brings back the options that were at their default when it was saved. Before, an option changed since then stayed changed.
 - Removed what was left of an unfinished Turkish translation. Phones set to Turkish showed a mix of Turkish and English; now the app is in English there.
 - More depth in the same look: cards, buttons and the navigation bar lie above the page with a soft shadow and a lit upper edge, while the search field and the tracks of switches are set into it.
 - The app starts with the amber theme again. A theme chosen before stays; where none was ever chosen, the colours change from violet to amber.
-- Languages are listed without flags, each set apart by a thin line.
+- Languages are listed without flags or icons, each set apart by a thin line.
 - The moving background is now made of wide zones, from nearly black to nearly white in the shades of the theme, that flow into each other under a fine film grain. It stays darker where there is text, and headings on it are easier to read. It is on the home page too, where the zones gather around the microphone and light up while it listens. Swiping between pages stirs it in the direction of the swipe.
 - Quieter settings: each group is one card with a line for every section, and the sections have new icons drawn in thin lines. The short descriptions below the names are gone, and "Quick Settings and notifications" is now just "Notifications". An open section lies set into its card, with a line between its options. What scrolls up fades out below the status bar.
-- Share, Support and the new Feedback are buttons of their own at the end of the settings, outside the categories. Feedback opens the forms for problems and ideas on GitHub, in the browser; the app adds nothing to them.
+- Share, Support and the new Feedback stand at the end of the settings, outside the categories: plain names with a small icon, and what opens below them is written the same way. Feedback opens the forms for problems and ideas on GitHub, in the browser; the app adds nothing to them.
 - Whatever is opened on a page moves to the middle of the screen, or with its title to the top if it is taller than that.
 - Even spacing everywhere: the same kinds of elements are equally far apart on every page, in every open menu, in the guide and in the voice training. Headings, text and icons line up from one card to the next.
+- The home page, the opening and the guide show the name as a logo of its own, in round letters drawn with one even line. Its dot and accent take the colour of the theme. On the home page it stands in the middle.
+- The large button on the home page shows a microphone with the e of the name as its head. Switched off, it is crossed out as before. The opening writes the same symbol in white, which then moves into the button.
+- New app icon: the same microphone, in amber on a dark ground; Ehilà Test has it in teal. The themed icon, the notification, the Quick Settings tile and the About section show it too.
 - In English, the voice command for the phone app is now called "Open phone". A phrase trained before keeps working.
 
 ## 0.7.0

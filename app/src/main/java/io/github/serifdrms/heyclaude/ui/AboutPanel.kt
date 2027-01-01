@@ -31,7 +31,7 @@ internal fun AboutPanel() {
             modifier = Modifier.fillMaxWidth().padding(vertical = Space.large),
         ) {
             Icon(
-                painterResource(R.drawable.ic_logo),
+                painterResource(R.drawable.ic_logo_mic),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier

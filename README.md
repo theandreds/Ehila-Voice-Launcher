@@ -16,10 +16,15 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - 🗣️ **Your own phrase.** Teach it any phrase in your voice and language in about a minute.
 - ✨ **You see that it heard you.** The edge of the screen lights up, above any app, and can stay lit while you speak to Claude.
 - 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app.
+- 🚗 **Car mode.** Hears you over loud music. One tap on the home page, or by itself while Google Maps navigates by car.
+- 🕙 **Listens when you want.** Only at certain hours, or only while the phone is in use.
 - 🔋 **Light.** The neural networks rest while the room is quiet, and the app steps aside whenever another app needs the microphone.
+- 🎨 **Your colours.** Five themes, the colours of your phone or your own, light or dark.
 - 🌍 **Seven languages.** English, Italian, Spanish, French, German, Portuguese and Chinese.
 
-![Three pages of the app: teaching it a phrase in your own voice, the home page just after it heard the phrase, and the settings](docs/images/screens.jpg)
+![The three pages of the app in dark mode: Voice, with a phrase trained in your own voice and the voice commands, the home page while it listens, and the settings](docs/images/screens.jpg)
+
+![The app in light mode: listening hours in the settings, the home page with car mode on, and the choice of colours](docs/images/options.jpg)
 
 > **Where it comes from.** Ehilà, by andreds, is a modified version of [serifdrms/hey-claude-android](https://github.com/serifdrms/hey-claude-android) by Ömer Şerif Durmuş, who solved the hard parts: recognising the phrase on the phone and opening Claude in voice mode. [CHANGELOG.md](CHANGELOG.md) lists what is different.
 
@@ -130,7 +135,7 @@ Prefer to build it yourself? See [Building from source](#building-from-source). 
 
 Then open the app: a short guide asks for what it needs, lets you choose how Claude opens and offers to learn your voice. Then say **"Hey Claude"**.
 
-You can repeat the guide from **Settings → Help**. As long as something is missing, for example Shizuku after a reboot, the home page shows it and how to fix it. The whole list is under **Settings → Setup**.
+You can repeat the guide and the tour from **Settings → Help**. As long as something is missing, for example Shizuku after a reboot, the home page shows it and how to fix it. The whole list is under **Settings → Setup**.
 
 ### After a reboot
 
@@ -150,18 +155,18 @@ Each command is switched on and set up on the **Voice** page, where you also tea
 
 | Command | What it does | Needs |
 |---|---|---|
-| Way home | Starts navigation in Google Maps from wherever you are | Google Maps and your address |
-| Music | Opens Spotify and presses play | Spotify |
-| Phone | Opens the phone app or its keypad. Never calls anyone | – |
+| Take me home | Starts navigation in Google Maps from wherever you are | Google Maps and your address |
+| Play music | Opens Spotify and presses play | Spotify |
+| Open phone | Opens the phone app or its keypad. Never calls anyone | – |
 
 They also need **Display over other apps**, because Android otherwise keeps an app in the background from opening another one. Your address stays on the phone: it isn't logged and isn't part of a backup.
 
 ## Tuning
 
-- **Sensitivity** (Voice). Move it towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try your phrase** shows whether you were understood, without opening Claude.
+- **Sensitivity** (Home page). Slide the ruler below the microphone towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try it**, on the Voice page, shows whether you were understood, without opening Claude.
 - **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. With Shizuku it comes on by itself while Google Maps navigates by car, not on foot or by bicycle, and goes off when the navigation ends; **Settings → Car mode** turns that off. Switched on by hand, it stays on until you switch it off.
-- **Training** (Voice). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
-- **Pause after opening Claude** (Settings). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
+- **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
+- **Pause after opening Claude** (Settings → Behaviour). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
 
 ## Privacy and security
 
@@ -178,7 +183,7 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 
 Shizuku sleeps until it's needed and costs practically nothing. The detection pipeline takes about 1.9 ms per 80 ms chunk on a single desktop CPU core (about 2.4%); phone cores are slower, but it stays a small fraction of one core. While the room is quiet a [sound gate](app/src/main/java/io/github/serifdrms/heyclaude/audio/SoundGate.kt) skips it altogether.
 
-Listening with the screen off keeps the processor awake, which is probably the largest part of the consumption: Android holds it awake for as long as any app records, even in silence. So what helps is closing the microphone. Three options in **Settings** do that:
+Listening with the screen off keeps the processor awake, which is probably the largest part of the consumption: Android holds it awake for as long as any app records, even in silence. So what helps is closing the microphone. Three options in **Settings → Behaviour** do that:
 
 - **Listen only at certain hours.** Outside them the microphone is off, even with the screen on. After the hours begin, Android may take a few minutes to wake the app.
 - **Pause when not in use.** With the screen off, listening stops between 1 and 60 minutes after the phone was last unlocked or the phrase was last heard. It comes back when you unlock the phone.
@@ -234,7 +239,7 @@ Not promises, but good places to help:
 
 ## Contributing
 
-Help is welcome: translations, testing on other phones, bug reports, code. [CONTRIBUTING.md](CONTRIBUTING.md) has a map of the code, the rules the project keeps to, and recipes for common changes such as adding a voice command, a setting or a language.
+Help is welcome: translations, testing on other phones, bug reports, code. To report a problem or suggest something, open an [issue](https://github.com/theandreds/Ehila-Voice-Launcher/issues/new/choose); **Settings → Feedback** in the app leads there too. [CONTRIBUTING.md](CONTRIBUTING.md) has a map of the code, the rules the project keeps to, and recipes for common changes such as adding a voice command, a setting or a language.
 
 ## Support
 

@@ -17,13 +17,16 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,8 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.LaunchMethod
@@ -55,9 +62,9 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** The microphone with its light, what the app is doing, car mode, and what is missing if anything is. */
+/** The microphone with its light and the sensitivity, what the app is doing, car mode, and what is missing if anything is. */
 @Composable
-internal fun HomePage(
+internal fun ColumnScope.HomePage(
     status: ListenerStatus,
     phrase: String,
     loudness: State<Float>,
@@ -66,6 +73,9 @@ internal fun HomePage(
     method: LaunchMethod,
     carMode: Boolean,
     onCarMode: (Boolean) -> Unit,
+    threshold: Float,
+    stops: List<Float>,
+    onThreshold: (Float) -> Unit,
     onSetupChanged: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -94,16 +104,17 @@ internal fun HomePage(
     }
     val hint = stringResource(if (running) R.string.orb_stop else R.string.orb_start)
 
+    val driving by ListenerState.driving.collectAsStateWithLifecycle()
+    val reach = remember { Reach() }
+
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(R.string.app_name),
-            style = appNameStyle(),
+        Wordmark(Modifier.handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds })
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = Space.small)
-                .handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds },
-        )
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.mark(LocalTourMarks.current, TourStop.MICROPHONE)) {
+                .widthIn(max = roomForOrb())
+                .mark(LocalTourMarks.current, TourStop.MICROPHONE),
+        ) {
             Orb(
                 state = when {
                     !running -> OrbState.OFF
@@ -113,6 +124,7 @@ internal fun HomePage(
                 },
                 loudness = loudness,
                 actionLabel = hint,
+                reach = reach,
             ) {
                 when {
                     running -> ListenerService.stopByUser(context)
@@ -121,6 +133,14 @@ internal fun HomePage(
                 }
             }
         }
+        Sensitivity(
+            threshold, stops, carMode = carMode || driving, reach,
+            Modifier
+                .findable(Option.SENSITIVITY)
+                .appear(1),
+            onThreshold,
+        )
+        Spacer(Modifier.height(Space.large))
         AnimatedContent(
             targetState = title to detail,
             transitionSpec = {
@@ -140,15 +160,9 @@ internal fun HomePage(
                 )
             }
         }
-        Spacer(Modifier.height(Space.medium))
-        Text(
-            hint,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.appear(3),
-        )
+        Spacer(Modifier.height(Space.small))
     }
-    val driving by ListenerState.driving.collectAsStateWithLifecycle()
-    CarCard(
+    CarButton(
         on = carMode || driving,
         description = stringResource(
             when {
@@ -179,8 +193,35 @@ internal fun HomePage(
             .appear(5),
         onSetupChanged,
     )
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) { PrivacyNote(Modifier.appear(6)) }
+    // At the very bottom, just above the navigation.
+    Spacer(Modifier.weight(1f))
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .outset(bottom = Space.medium),
+    ) { PrivacyNote(Modifier.appear(6)) }
 }
+
+/**
+ * How large the microphone's square may be so that everything down to the privacy note stays clear
+ * of the navigation. The text takes more room when it
+ * is set larger.
+ */
+@Composable
+private fun roomForOrb(): Dp {
+    val density = LocalDensity.current
+    val bars = WindowInsets.systemBars
+    val window = LocalWindowInfo.current.containerSize.height
+    return with(density) {
+        val free = (window - bars.getTop(this) - bars.getBottom(this)).toDp() - PILL_ROOM - Space.large
+        (free - REST - TEXT * (fontScale - 1f)).coerceIn(220.dp, 380.dp)
+    }
+}
+
+/** What the home page needs besides the microphone, and how much of that is text. */
+private val REST = 344.dp
+private val TEXT = 190.dp
 
 /** What to say about [status]: a title and one line below it. */
 @Composable

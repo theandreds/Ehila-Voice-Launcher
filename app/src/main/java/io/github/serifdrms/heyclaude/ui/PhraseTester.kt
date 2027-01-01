@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,9 +40,9 @@ private const val SPEAK_MS = 5_000L
 
 private enum class TestStep { IDLE, PREPARING, SPEAK, RECOGNISED, CLOSE, MISSED, UNAVAILABLE }
 
-/** Lets the user say the phrase once and says plainly whether it was recognised. */
+/** Lets the user say the phrase once and says plainly whether it was recognised. [start] begins without a further tap. */
 @Composable
-internal fun PhraseTester(phrase: String, enabled: Boolean) {
+internal fun PhraseTester(phrase: String, enabled: Boolean, start: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf(TestStep.IDLE) }
@@ -80,6 +81,8 @@ internal fun PhraseTester(phrase: String, enabled: Boolean) {
             }
         }
     }
+
+    LaunchedEffect(Unit) { if (start && enabled) run() }
 
     AnimatedContent(
         targetState = step,
