@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,6 +32,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun ShadePanel() {
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     val status by ListenerState.status.collectAsStateWithLifecycle()
     val tileAdded by remember { ListenTile.isAdded(context) }.collectAsStateWithLifecycle()
@@ -44,7 +46,7 @@ internal fun ShadePanel() {
         }
         context.getSystemService(StatusBarManager::class.java).requestAddTileService(
             ListenTile.component(context),
-            context.getString(R.string.app_name),
+            resources.getString(R.string.app_name),
             SystemIcon.createWithResource(context, R.drawable.ic_logo),
             context.mainExecutor,
         ) { result ->

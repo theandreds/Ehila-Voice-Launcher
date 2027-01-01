@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,12 +17,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
@@ -47,9 +47,6 @@ private const val STIR_FLOW = 17f
 private const val STIR_DRIFT = 5f
 private const val STIR_TWIST = 1.7f
 private const val STIR_FADE_SECONDS = 0.75f
-
-/** Broad soft shapes look just as smooth with half the frames, and cost half the battery. */
-private const val FRAME_SECONDS = 0.03f
 
 /** The microphone on the home page as a source of light: where it is and how strongly it shines. */
 internal class Lamp(val strength: Float, val source: () -> Offset?)
@@ -83,39 +80,41 @@ internal fun LavaLight(
     val power = animateFloatAsState(microphone?.strength ?: 0f, tween(900, easing = FastOutSlowInEasing), label = "power")
 
     // Time runs faster with the voice. Adding it up step by step avoids any jump in position.
-    // Frames only come while the app is on screen, so it costs nothing in the background.
+    // The voice is taken over in the same steps: read while drawing, it would redraw the whole
+    // background for every picture the display can show.
+    var voice by remember { mutableFloatStateOf(0f) }
     var time by remember { mutableFloatStateOf(160f) }
     var push by remember { mutableFloatStateOf(0f) }
     var drift by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         snapshotFlow { visible() > 0f }.collectLatest { seen ->
-            var last = 0L
+            if (!seen) return@collectLatest
             var before = place()
-            while (seen) {
-                withFrameNanos { now ->
-                    val passed = (now - last) / 1e9f
-                    if (last == 0L) {
-                        last = now
-                    } else if (passed >= FRAME_SECONDS || push != 0f || place() != before) {
-                        last = now
-                        val step = passed.coerceAtMost(0.1f)
-                        val here = place()
-                        push = ((push + here - before) * exp(-step / STIR_FADE_SECONDS)).coerceIn(-1.5f, 1.5f)
-                        if (abs(push) < 0.01f) push = 0f
-                        before = here
-                        drift += step * STIR_DRIFT * push
-                        time += step * (FLOW + FLOW_VOICE * loud() + STIR_FLOW * abs(push))
-                    }
+            val tempo = {
+                when {
+                    abs(push) > 0.25f || place() != before -> Tempo.FULL
+                    push != 0f -> Tempo.LIVELY
+                    else -> Tempo.CALM
                 }
+            }
+            keepMoving(tempo) { step ->
+                val here = place()
+                push = ((push + here - before) * exp(-step / STIR_FADE_SECONDS)).coerceIn(-1.5f, 1.5f)
+                if (abs(push) < 0.01f) push = 0f
+                before = here
+                drift += step * STIR_DRIFT * push
+                voice = loud()
+                time += step * (FLOW + FLOW_VOICE * voice + STIR_FLOW * abs(push))
             }
         }
     }
 
-    Canvas(Modifier.fillMaxSize()) {
+    // Kept as a picture of its own. Otherwise Android would work out the background again whenever
+    // anything in front of it moves.
+    Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         drawRect(look.background)
         val amount = shown()
         if (amount <= 0f) return@Canvas
-        val voice = loudness()
         val from = microphone?.source?.invoke()
         val near = if (from == null) 0f else home()
         if (shader == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {

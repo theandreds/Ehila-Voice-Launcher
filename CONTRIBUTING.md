@@ -50,6 +50,7 @@ The service and the screens don't know each other. They meet in `ListenerState`,
 | `HomePage`, `VoicePage`, `SettingsPage` | One page each. Larger parts have their own `…Panel` or `…Card` file; `VoicePage` holds the phrase and the voice commands |
 | `Guide`, `Tour`, `TrainScreen`, `Intro` | First start, quick tour, voice training, opening animation |
 | `Components`, `Controls`, `Section`, `Motion`, `Entrance` | Building blocks. Look here before writing a new button, slider or animation |
+| `Beat` | What moves all the time, such as the lava lamp and the light of the microphone: how often, and following the voice |
 | `Spacing` | `Space`: every distance between elements |
 | `Wordmark` | The name as a logo in letters of its own, for the home page, the guide and the opening |
 | `Relief` | Depth: the shadows, lit edges and sunken tracks that cards and controls share |
@@ -77,6 +78,7 @@ The service and the screens don't know each other. They meet in `ListenerState`,
 - Distances between elements come from `Space`, by what the neighbours are and not by what looks right in one place. The touch area of a row reaches past its content (`rowShape`, `outset`) and doesn't count as distance. Only the inside of a control, such as the padding of a button, has numbers of its own.
 - Comments say *why*, not *what*. One line above a function is usually enough.
 - Animated values are read while drawing (`graphicsLayer`, `drawBehind`, `Canvas`), not while composing, so that an animation doesn't rebuild the page on every frame.
+- What moves all the time goes through `keepMoving` or `rememberFollowing` in `Beat`, never through an endless Compose animation. Those draw every picture the display can show, which is 120 a second on many phones, and keep the whole screen from resting.
 - Timings come from `Pace` and `settle` in `Motion`. What replaces something else goes through `Swap`, what unfolds uses `unfold` and `fold`, and what arrives with its page uses `enter` or `appear`.
 - Classes that don't need Android, such as `HomePlace` or `PersonalModel`, stay free of it, so that they can be tested without a phone. Tests of what is saved use Robolectric, which brings Android along.
 - `.editorconfig` holds the formatting; Android Studio picks it up by itself.

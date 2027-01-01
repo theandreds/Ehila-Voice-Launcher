@@ -44,9 +44,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -68,13 +67,12 @@ private const val MAX_RESULTS = 5
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SettingsSearch(onOpen: (Option) -> Unit) {
-    val context = LocalContext.current
-    val language = LocalConfiguration.current.locales[0]
+    val resources = LocalResources.current
     val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
-    val entries = remember(context, language) {
+    val entries = remember(resources, resources.configuration.locales[0]) {
         Option.entries.filter { it.available }
-            .map { SearchEntry(it, context.getString(it.title), context.getString(it.words)) }
+            .map { SearchEntry(it, resources.getString(it.title), resources.getString(it.words)) }
     }
     var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var focused by remember { mutableStateOf(false) }

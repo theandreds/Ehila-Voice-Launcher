@@ -12,6 +12,9 @@ import kotlin.math.sqrt
  * Each recording is kept as a short sequence of speech embeddings (not audio). Live speech is
  * compared to them with dynamic time warping, which tolerates saying the phrase a bit faster
  * or slower. [cutoff] is the distance at which the score is exactly 0.5.
+ *
+ * It remembers the comparisons of the last window, because the next one shares all but one of its
+ * embeddings. So use each instance on one thread at a time.
  */
 class PersonalModel(
     val phrase: String,
@@ -29,19 +32,42 @@ class PersonalModel(
 
     val inputFrames: Int = templates.maxOf { windowFor(it.size) }
 
+    // The last window by identity, and how alike each of its embeddings is to every row of every recording.
+    private var seen: Array<FloatArray> = emptyArray()
+    private var likeness: Array<FloatArray> = emptyArray()
+    private val rows: List<FloatArray> = templates.flatMap { it.asList() }
+
     fun score(window: Array<FloatArray>): Float =
         (1f - 0.5f * distance(window) / limit).coerceIn(0f, 1f)
 
     /** Average distance to the three closest recordings; lower means more alike. */
     fun distance(window: Array<FloatArray>): Float {
-        val live = Array(window.size) { normalize(window[it], mean) }
+        val live = compare(window)
+        var first = 0
         val all = FloatArray(templates.size) { t ->
-            val template = templates[t]
-            align(template, live, maxOf(0, live.size - windowFor(template.size)))
+            val frames = templates[t].size
+            align(live, first, frames, maxOf(0, live.size - windowFor(frames))).also { first += frames }
         }
         all.sort()
         val n = min(3, all.size)
         return (0 until n).map { all[it] }.average().toFloat()
+    }
+
+    /** For each embedding of [window], its likeness to all [rows]. Only works out what is new since last time. */
+    private fun compare(window: Array<FloatArray>): Array<FloatArray> {
+        val shift = if (window.isEmpty()) -1 else seen.indexOfFirst { it === window[0] }
+        val fresh = Array(window.size) { j ->
+            val before = if (shift < 0) -1 else shift + j
+            if (before in seen.indices && seen[before] === window[j]) {
+                likeness[before]
+            } else {
+                val live = normalize(window[j], mean)
+                FloatArray(rows.size) { dot(rows[it], live) }
+            }
+        }
+        seen = window
+        likeness = fresh
+        return fresh
     }
 
     fun write(out: DataOutputStream) {
@@ -98,20 +124,25 @@ class PersonalModel(
             return out
         }
 
-        /** Warped cosine distance; may start anywhere from [from] but must end at the last frame. */
-        private fun align(template: Array<FloatArray>, live: Array<FloatArray>, from: Int): Float {
+        /**
+         * Warped cosine distance between the recording whose [frames] rows begin at [first] and the live
+         * speech in [live]; may start anywhere from [from] but must end at the last frame.
+         */
+        private fun align(live: Array<FloatArray>, first: Int, frames: Int, from: Int): Float {
             val m = live.size - from
-            var previous = FloatArray(m) { 1f - dot(template[0], live[from + it]) }
-            for (i in 1 until template.size) {
-                val current = FloatArray(m)
+            var previous = FloatArray(m) { 1f - live[from + it][first] }
+            var current = FloatArray(m)
+            for (i in first + 1 until first + frames) {
                 for (j in 0 until m) {
                     var best = previous[j]
                     if (j > 0) best = min(best, min(previous[j - 1], current[j - 1]))
-                    current[j] = best + 1f - dot(template[i], live[from + j])
+                    current[j] = best + 1f - live[from + j][i]
                 }
+                val done = previous
                 previous = current
+                current = done
             }
-            return previous[m - 1] / template.size
+            return previous[m - 1] / frames
         }
 
         private fun dot(a: FloatArray, b: FloatArray): Float {

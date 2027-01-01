@@ -30,6 +30,8 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Clearer texts in every language, above all where something is missing or went wrong: they say what to do next instead of what happened inside the app. The home page no longer shows a match in percent or technical details of an error.
 - Every screen moves in the same calm way. On the Voice page the phrase and its button come in one after the other, and the line draws itself down to the commands. Texts, buttons and results turn into each other instead of jumping, a permission that was given springs into a check, the steps of the voice training arrive in turn, and good training ends with a check in a ring of light. A new theme, or light and dark, fades in over the old one. The quick tour fades out at its end. Coming back to the home page, the name, the microphone and everything below come in again, like on the other pages.
 - With the phone's animations turned off, everything is there at once. The rings around the microphone rest while another page is in view.
+- Uses less battery while it is open: the background, the microphone's light and the navigation bar draw far fewer pictures a second than a fast display asks for, and the pages are no longer rebuilt with every sound. They look the same.
+- Comparing what is heard with trained phrases takes about a fifth of the work, with exactly the same result.
 
 ## 0.7.0
 

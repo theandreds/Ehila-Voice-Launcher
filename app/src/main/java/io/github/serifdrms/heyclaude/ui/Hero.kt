@@ -5,16 +5,8 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.InfiniteTransition
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.TweenSpec
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -63,16 +55,21 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.service.ListenerState
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 import io.github.serifdrms.heyclaude.ui.theme.Look
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
 private const val RINGS = 2
+
+/** How long the light takes to breathe in, its patches to go round once, and a ring to travel outward. */
+private const val BREATH_SECONDS = 3.2f
+private const val DRIFT_SECONDS = 14f
+private const val RIPPLE_SECONDS = 7f
 
 /** Reach of the light relative to the width of the orb's square. */
 internal const val ORB_HALF = 0.57f
@@ -91,10 +88,8 @@ internal class Reach {
 
 /** Loudness that rises and falls softly instead of jumping with every audio chunk. */
 @Composable
-internal fun rememberSmoothLoudness(): State<Float> {
-    val raw by ListenerState.loudness.collectAsStateWithLifecycle()
-    return animateFloatAsState(raw, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow), label = "loudness")
-}
+internal fun rememberSmoothLoudness(): State<Float> =
+    rememberFollowing(ListenerState.loudness, dampingRatio = 0.8f, stiffness = Spring.StiffnessLow)
 
 /**
  * The home page's only control: a glow without outline, with thin rings around it. Faint when off;
@@ -128,10 +123,8 @@ internal fun Orb(
     val voice = animateFloatAsState(if (state == OrbState.LISTENING) 1f else 0f, tween(400), label = "voice")
     // Rests while another page is in view, where it would only cost battery.
     var visible by remember { mutableStateOf(false) }
-    val idle = if (visible) rememberInfiniteTransition(label = "orb") else null
-    val breath = idle.loop(tween(3_200, easing = FastOutSlowInEasing), RepeatMode.Reverse)
-    val drift = idle.loop(tween(14_000, easing = LinearEasing))
-    val ripple = idle.loop(tween(7_000, easing = LinearEasing))
+    var time by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(visible) { if (visible && !withoutMotion()) keepMoving({ Tempo.CALM }) { time += it } }
     val pushes = rememberRingPushes()
     val wave = remember { Animatable(1f) }
     LaunchedEffect(state) {
@@ -160,15 +153,18 @@ internal fun Orb(
             val on = energy.value
             val center = Offset(size.width / 2, size.height / 2)
             val half = size.minDimension * ORB_HALF
-            val swell = 1f + (0.07f * breath.value + 0.38f * loudness.value * voice.value) * on
+            val breath = FastOutSlowInEasing.transform(1f - abs(time / BREATH_SECONDS % 2f - 1f))
+            // Not read while another page is in view, where each sound would draw this again for nobody.
+            val heard = if (visible) loudness.value * voice.value else 0f
+            val swell = 1f + (0.07f * breath + 0.38f * heard) * on
             val wide = 1f + 0.24f * ((reach?.share ?: 0.5f) - 0.5f)
-            orbLight(look, dark, center, half * swell * wide, on, drift.value * 2f * PI.toFloat())
+            orbLight(look, dark, center, half * swell * wide, on, time / DRIFT_SECONDS % 1f * 2f * PI.toFloat())
 
             // Thin rings that travel outward. The voice pushes them, each a little after the one before.
             if (on > 0.02f) {
                 pushes.forEachIndexed { i, push ->
-                    val phase = (ripple.value + i / RINGS.toFloat()) % 1f
-                    val sound = push.value.coerceAtLeast(0f) * voice.value
+                    val phase = (time / RIPPLE_SECONDS + i / RINGS.toFloat()) % 1f
+                    val sound = if (visible) push.value.coerceAtLeast(0f) * voice.value else 0f
                     // Comes up softly near the light, then thins out to nothing on the way.
                     val fade = (phase / 0.2f).coerceAtMost(1f) * (1f - phase)
                     drawCircle(
@@ -248,11 +244,6 @@ internal fun Orb(
     }
 }
 
-/** From 0 to 1 over and over, or still at 0 without a transition. */
-@Composable
-private fun InfiniteTransition?.loop(pace: TweenSpec<Float>, repeat: RepeatMode = RepeatMode.Restart): State<Float> =
-    this?.animateFloat(0f, 1f, infiniteRepeatable(pace, repeat), label = "loop") ?: remember { mutableFloatStateOf(0f) }
-
 /** An icon with an optional soft shadow, which keeps white readable on the light. */
 @Composable
 private fun Symbol(@DrawableRes icon: Int, description: String, tint: Color, shadow: Boolean, size: Dp) {
@@ -276,11 +267,8 @@ private fun Symbol(@DrawableRes icon: Int, description: String, tint: Color, sha
 
 /** The same loudness followed ever more lazily, so a word runs through the rings like a wave. */
 @Composable
-private fun rememberRingPushes(): List<State<Float>> {
-    val raw by ListenerState.loudness.collectAsStateWithLifecycle()
-    return List(RINGS) { i ->
-        animateFloatAsState(raw, spring(dampingRatio = 0.6f, stiffness = 260f / (1f + i * 1.3f)), label = "ring")
-    }
+private fun rememberRingPushes(): List<State<Float>> = List(RINGS) { i ->
+    rememberFollowing(ListenerState.loudness, dampingRatio = 0.6f, stiffness = 260f / (1f + i * 1.3f))
 }
 
 /**

@@ -16,6 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.settings.SettingsBackup
@@ -29,6 +30,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun BackupPanel(onRestored: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<Int?>(null) }
 
@@ -68,7 +70,7 @@ internal fun BackupPanel(onRestored: () -> Unit) {
                     .putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 send.clipData = ClipData.newRawUri(null, uri)
-                context.startActivity(Intent.createChooser(send, context.getString(R.string.backup_online)))
+                context.startActivity(Intent.createChooser(send, resources.getString(R.string.backup_online)))
                 null
             } catch (e: CancellationException) {
                 throw e
