@@ -130,6 +130,9 @@
     <string name="sensitivity_desc">Augmentez-la si Claude ne vous entend pas, baissez-la s\'il s\'ouvre tout seul.</string>
     <string name="sensitivity_low">Plus stricte</string>
     <string name="sensitivity_high">Réagit plus facilement</string>
+    <string name="sensitivity_car">Le mode voiture est activé : je réagis le plus facilement possible, quel que soit votre choix ici.</string>
+    <string name="car_title">Mode voiture</string>
+    <string name="car_desc">Vous entend même avec la musique forte. Claude peut s\'ouvrir tout seul plus souvent : désactivez-le en descendant.</string>
 
     <!-- Voice page: trying the phrase. -->
     <string name="test_title">Testez votre phrase</string>

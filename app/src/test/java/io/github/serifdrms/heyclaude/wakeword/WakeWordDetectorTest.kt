@@ -75,4 +75,20 @@ class WakeWordDetectorTest {
         assertNull(detector.process(chunk))
         assertEquals("b", detector.process(chunk)?.wakeWordId)
     }
+
+    @Test
+    fun commandsReactMoreEasilyInTheCar() {
+        fun detector() = WakeWordDetector(
+            extractor,
+            listOf(WakeWord("command", inputFrames = 16, patience = 1, threshold = 0.6f, carThreshold = 0.5f) { 0.55f }),
+        )
+        val usual = detector()
+        warmUp(usual)
+        assertNull(usual.process(chunk))
+
+        extractor.reset()
+        val car = detector().apply { inCar = true }
+        warmUp(car)
+        assertEquals("command", car.process(chunk)?.wakeWordId)
+    }
 }

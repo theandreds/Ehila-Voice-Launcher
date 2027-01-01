@@ -130,6 +130,9 @@
     <string name="sensitivity_desc">Alzala se non ti sente, abbassala se Claude si apre da solo.</string>
     <string name="sensitivity_low">Più severa</string>
     <string name="sensitivity_high">Si attiva più facilmente</string>
+    <string name="sensitivity_car">La modalità auto è accesa: reagisco il più facilmente possibile, qualunque livello scegli qui.</string>
+    <string name="car_title">Modalità auto</string>
+    <string name="car_desc">Ti sente anche con la musica alta. Claude può aprirsi da solo più spesso: spegnila quando scendi.</string>
 
     <!-- Voice page: trying the phrase. -->
     <string name="test_title">Prova la tua frase</string>

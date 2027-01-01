@@ -159,6 +159,7 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 ## Tuning
 
 - **Sensitivity** (Voice page). Move it towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try your phrase** shows whether you were understood, without opening Claude.
+- **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. Switch it off afterwards.
 - **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
 - **Pause after opening Claude** (Settings). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
 

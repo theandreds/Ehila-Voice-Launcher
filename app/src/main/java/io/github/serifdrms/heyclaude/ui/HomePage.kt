@@ -65,6 +65,8 @@ internal fun HomePage(
     shizuku: ShizukuStatus,
     method: LaunchMethod,
     commands: CommandStates,
+    carMode: Boolean,
+    onCarMode: (Boolean) -> Unit,
     onCommandSettings: (VoiceCommand) -> Unit,
     onSetupChanged: () -> Unit,
 ) {
@@ -153,6 +155,14 @@ internal fun HomePage(
         Spacer(Modifier.height(4.dp))
     }
     CommandCard(commands, Modifier.appear(5), onCommandSettings)
+    Panel(Modifier.appear(5)) {
+        Box(Modifier.findable(Option.CAR)) {
+            ToggleRow(
+                stringResource(R.string.car_title), stringResource(R.string.car_desc),
+                carMode, R.drawable.ic_car, onCarMode,
+            )
+        }
+    }
     // Only worth a card when Claude didn't open the way it should.
     AnimatedVisibility(
         visible = !heard && event?.result in Problems,

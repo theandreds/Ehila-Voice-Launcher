@@ -34,6 +34,7 @@ internal fun VoicePage(
     canTrain: Boolean,
     threshold: Float,
     stops: List<Float>,
+    carMode: Boolean,
     onChooseBundled: () -> Unit,
     onChoose: (String) -> Unit,
     onDelete: (String) -> Unit,
@@ -83,21 +84,25 @@ internal fun VoicePage(
     }
     Panel {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.findable(Option.PHRASE_TEST)) {
-            PhraseTester(phrase, threshold, enabled = canTrain)
+            PhraseTester(phrase, enabled = canTrain)
         }
         Hairline()
         Box(Modifier.findable(Option.SENSITIVITY)) {
-            SensitivitySlider(threshold, stops, onThreshold)
+            SensitivitySlider(threshold, stops, carMode, onThreshold)
         }
     }
 }
 
 /** Shown as sensitivity, the reverse of the threshold: further right reacts more easily. */
 @Composable
-private fun SensitivitySlider(threshold: Float, stops: List<Float>, onChange: (Float) -> Unit) {
+private fun SensitivitySlider(threshold: Float, stops: List<Float>, carMode: Boolean, onChange: (Float) -> Unit) {
     var index by remember(threshold, stops) { mutableIntStateOf(stops.indices.minBy { abs(stops[it] - threshold) }) }
     Column {
-        Label(stringResource(R.string.sensitivity_title), stringResource(R.string.sensitivity_desc), icon = R.drawable.ic_waves)
+        Label(
+            stringResource(R.string.sensitivity_title),
+            stringResource(if (carMode) R.string.sensitivity_car else R.string.sensitivity_desc),
+            icon = R.drawable.ic_waves,
+        )
         StopSlider(stops.size, index, onChange = { index = it }, onFinished = { onChange(stops[index]) })
         Row {
             Text(

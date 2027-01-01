@@ -133,6 +133,9 @@
     <string name="sensitivity_desc">Raise it if Claude doesn\'t hear you, lower it if it opens by itself.</string>
     <string name="sensitivity_low">Stricter</string>
     <string name="sensitivity_high">Reacts more easily</string>
+    <string name="sensitivity_car">Car mode is on: I react as easily as possible, whatever you choose here.</string>
+    <string name="car_title">Car mode</string>
+    <string name="car_desc">Hears you over loud music. Claude may open by itself more often, so switch it off when you get out.</string>
 
     <!-- Voice page: trying the phrase. -->
     <string name="test_title">Try your phrase</string>
@@ -403,6 +406,7 @@
     <string name="words_mode" translatable="false">dark light mode night day automatic chiaro scuro notte giorno automatico tema claro oscuro clair sombre hell dunkel escuro 浅色 深色</string>
     <string name="words_tile" translatable="false">quick settings panel toggle switch shade tile tendina riquadro pannello interruttore rapide mattonella ajustes rápidos panel réglages rapides volet schnelleinstellungen kachel bloco painel 快捷 磁贴</string>
     <string name="words_sensitivity" translatable="false">microphone threshold hear recognise false trigger sensibilità microfono soglia sentire riconoscimento volume sensibilidad sensibilité empfindlichkeit sensibilidade micrófono micro mikrofon microfone 灵敏度 麦克风</string>
+    <string name="words_car" translatable="false">car drive driving loud music radio noise auto macchina guida guidare musica alta rumore coche conducir ruido voiture conduire musique bruit fahren laut musik lärm carro dirigir barulho 开车 汽车 音乐 噪音</string>
     <string name="words_backup" translatable="false">save restore export import google drive account login transfer sync copy salva salvare ripristina esporta importa trasferire telefono sincronizza accesso onedrive dropbox cloud online nube guardar restaurar enregistrer sauvegarde sichern speichern wiederherstellen salvar nuvem 备份 恢复 云</string>
     <string name="words_opening" translatable="false">voice mode text chat shizuku side key assistant apertura modalità vocale chat testo assistente aprire voz asistente vocal sprachmodus assistente 语音 助理</string>
     <string name="words_opening_test" translatable="false">test check open works prova verifica controlla aprire probar tester testen testar 测试</string>

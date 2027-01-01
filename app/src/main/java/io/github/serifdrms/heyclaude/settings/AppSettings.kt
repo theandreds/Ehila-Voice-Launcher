@@ -97,14 +97,23 @@ class AppSettings(context: Context) {
     /** Levels the sensitivity slider stops at for the active phrase, from strictest to most sensitive. */
     val sensitivityStops: List<Float> get() = if (isPersonal) PERSONAL_STOPS else BUNDLED_STOPS
 
-    private var thresholdListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+    /** Hears the phrase over loud music, such as a car radio, at the price of more false alarms. */
+    var carMode by flag(KEY_CAR_MODE, false)
 
-    /** Lets the running service pick up slider changes without a restart. */
-    fun onThresholdChanged(block: ((Float) -> Unit)?) {
-        thresholdListener?.let(prefs::unregisterOnSharedPreferenceChangeListener)
-        thresholdListener = block?.let { callback ->
+    /**
+     * The threshold to listen with. In the car it is the most sensitive stop, whatever the slider
+     * says: music lowers the score of a phrase that was said well.
+     */
+    val listeningThreshold: Float get() = if (carMode) minOf(threshold, sensitivityStops.last()) else threshold
+
+    private var sensitivityListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    /** Lets the running service pick up the slider and the car mode without a restart. */
+    fun onSensitivityChanged(block: (() -> Unit)?) {
+        sensitivityListener?.let(prefs::unregisterOnSharedPreferenceChangeListener)
+        sensitivityListener = block?.let { callback ->
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == KEY_THRESHOLD_BUNDLED || key == KEY_THRESHOLD_PERSONAL) callback(threshold)
+                if (key == KEY_THRESHOLD_BUNDLED || key == KEY_THRESHOLD_PERSONAL || key == KEY_CAR_MODE) callback()
             }.also(prefs::registerOnSharedPreferenceChangeListener)
         }
     }
@@ -175,7 +184,7 @@ class AppSettings(context: Context) {
 
     /** Forgets every choice, so the defaults apply again. Whether to listen is not a setting. */
     fun reset() = prefs.edit {
-        for (key in PORTABLE + commandKeys + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
+        for (key in PORTABLE + commandKeys + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
     }
 
     // Properties that are nothing but a saved value
@@ -196,6 +205,7 @@ class AppSettings(context: Context) {
         // The number goes up whenever the scale changes, because old values would mean something else.
         private const val KEY_THRESHOLD_BUNDLED = "threshold_bundled_2"
         private const val KEY_THRESHOLD_PERSONAL = "threshold_personal_3"
+        private const val KEY_CAR_MODE = "car_mode" // Not in a backup: it is about right now.
         private const val KEY_PHRASE = "active_phrase"
         private const val KEY_AUTO_START = "auto_start"
         private const val KEY_HOME_ADDRESS = "home_address"

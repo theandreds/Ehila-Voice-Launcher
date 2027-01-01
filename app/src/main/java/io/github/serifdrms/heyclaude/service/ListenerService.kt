@@ -35,6 +35,7 @@ import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.settings.AppSettings
 import io.github.serifdrms.heyclaude.settings.GlowMode
 import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
+import io.github.serifdrms.heyclaude.wakeword.WakeWordDetector
 import io.github.serifdrms.heyclaude.wakeword.WakeWordEngine
 import java.util.concurrent.Executors
 
@@ -120,7 +121,7 @@ class ListenerService : Service() {
     override fun onCreate() {
         super.onCreate()
         settings = AppSettings(this)
-        settings.onThresholdChanged { engine?.detector?.threshold = it }
+        settings.onSensitivityChanged { engine?.detector?.let(::applySensitivity) }
         audio = getSystemService(AudioManager::class.java)
         audio.registerAudioRecordingCallback(recordingWatch, main)
         Notifications.createChannels(this)
@@ -161,7 +162,7 @@ class ListenerService : Service() {
      */
     private fun loadEngine() {
         try {
-            engine = WakeWordEngine.load(this, settings.threshold, settings.activePhrase, VoiceCommands.models(this))
+            engine = WakeWordEngine.load(this, settings.listeningThreshold, settings.activePhrase, VoiceCommands.models(this))
             main.post { if (!destroyed) listen() }
         } catch (e: Exception) {
             Log.e(TAG, "Could not load models", e)
@@ -174,7 +175,7 @@ class ListenerService : Service() {
         val loaded = engine ?: return
         if (mic == null) mic = MicCapture(this, ::onChunk) { error -> main.post { fail(ErrorReason.MICROPHONE, error) } }
         ListenerState.setPhrases(loaded.phrases)
-        loaded.detector.threshold = settings.threshold
+        applySensitivity(loaded.detector)
         settings.listeningWanted = true
         Notifications.hideReminder(this)
         enterForeground() // Again, because the phrase to show is known only now.
@@ -200,6 +201,11 @@ class ListenerService : Service() {
         if (mayListen()) resumeIfAllowed() else pause(ListenerStatus.PausedLocked)
     }
 
+    private fun applySensitivity(detector: WakeWordDetector) {
+        detector.threshold = settings.listeningThreshold
+        detector.inCar = settings.carMode
+    }
+
     /** Gives up. If listening was on, [onDestroy] offers to start it again. */
     private fun fail(reason: ErrorReason, cause: Throwable? = null) {
         if (cause != null) Log.e(TAG, "Stopping: $reason", cause)
@@ -211,7 +217,7 @@ class ListenerService : Service() {
     override fun onDestroy() {
         destroyed = true
         main.removeCallbacksAndMessages(null)
-        settings.onThresholdChanged(null)
+        settings.onSensitivityChanged(null)
         audio.unregisterAudioRecordingCallback(recordingWatch)
         if (receiverRegistered) unregisterReceiver(screenReceiver)
         mic?.shutdown()
@@ -396,7 +402,7 @@ class ListenerService : Service() {
             return
         }
         engine?.detector?.apply {
-            threshold = settings.threshold
+            applySensitivity(this)
             reset()
         }
         gate.reset()

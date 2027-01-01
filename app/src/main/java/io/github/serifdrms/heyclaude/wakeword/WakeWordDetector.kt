@@ -11,6 +11,8 @@ class WakeWord(
     val patience: Int? = null,
     /** A limit of its own, for a command that doesn't follow the sensitivity setting. */
     val threshold: Float? = null,
+    /** What [threshold] becomes in the car, where music lowers every score. */
+    val carThreshold: Float? = threshold,
     private val classify: (Array<FloatArray>) -> Float,
 ) {
     fun score(features: Array<FloatArray>): Float = classify(features)
@@ -29,6 +31,9 @@ class WakeWordDetector(
     @Volatile var threshold: Float = DEFAULT_THRESHOLD,
     private val patience: Int = DEFAULT_PATIENCE,
 ) {
+    /** Uses the limits for the car for words that have one of their own; [threshold] is up to the caller. */
+    @Volatile var inCar = false
+
     private val streaks = IntArray(wakeWords.size)
 
     /** Highest score of the last processed chunk, for trying the phrase. Commands don't count. */
@@ -56,7 +61,8 @@ class WakeWordDetector(
             val score = wakeWord.score(window)
             if (wakeWord.threshold == null && score > top) top = score
 
-            streaks[index] = if (score >= (wakeWord.threshold ?: threshold)) streaks[index] + 1 else 0
+            val limit = (if (inCar) wakeWord.carThreshold else wakeWord.threshold) ?: threshold
+            streaks[index] = if (score >= limit) streaks[index] + 1 else 0
             if (streaks[index] >= (wakeWord.patience ?: patience) && (best == null || score > best.score)) {
                 best = Detection(wakeWord.id, score)
             }
