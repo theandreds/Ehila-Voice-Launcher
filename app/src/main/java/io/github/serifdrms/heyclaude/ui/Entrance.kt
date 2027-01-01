@@ -34,6 +34,9 @@ private class Scroll {
     /** New on the page, or the page itself is new: it may take its time. */
     var arriving = true
 
+    /** Hasn't been out of view yet, for what is there from the start. Read while drawing. */
+    var unmoved by mutableStateOf(true)
+
     /** Passing by too quickly for an entrance. Read while drawing, so it shows without delay. */
     var hurried by mutableStateOf(false)
 }
@@ -47,10 +50,11 @@ private const val FAST_DP_PER_SECOND = 1_000
 /**
  * Brings the element in as it scrolls into view from below, or one after the other from the top
  * when its page is swiped in. Once it is out of sight again, the next time starts afresh.
- * [order] delays neighbours that arrive together.
+ * [order] delays neighbours that arrive together. What the opening turns into is there from the
+ * start, so it only makes an entrance when [returning] to its page.
  */
 @Composable
-internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
+internal fun Modifier.enter(kind: Entrance, order: Int = 0, returning: Boolean = false): Modifier {
     if (!LocalEntrances.current) return this
     val density = LocalDensity.current
     // Starts just before the element comes into view, rows a little earlier than their card.
@@ -63,9 +67,11 @@ internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
     val scroll = remember { Scroll() }
 
     val scope = rememberCoroutineScope()
-    LaunchedEffect(inside) {
+    val revealed = LocalRevealed.current
+    LaunchedEffect(inside, revealed) {
         if (inside) {
-            if (scroll.hurried) {
+            if (!revealed) return@LaunchedEffect
+            if (scroll.hurried || (returning && scroll.unmoved)) {
                 // Scrolling quickly means looking for something: nothing may be missing then.
                 shown.snapTo(1f)
                 return@LaunchedEffect
@@ -99,6 +105,7 @@ internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
             val beside = at.x >= screen.width - 1f || at.x + place.size.width <= 1f
             if (beside) {
                 wait[0] = -1L
+                scroll.unmoved = false
                 scroll.arriving = true
                 inside = false
             } else if (!inside && at.y < screen.height + early) {
@@ -120,7 +127,7 @@ internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
         .graphicsLayer {
             // The default would cut off the shadow around the element while it fades in.
             compositingStrategy = CompositingStrategy.ModulateAlpha
-            val value = if (inside && scroll.hurried) 1f else shown.value
+            val value = if ((inside && scroll.hurried) || (returning && scroll.unmoved)) 1f else shown.value
             val left = 1f - value
             alpha = if (kind == Entrance.DRAW) (value * 8f).coerceIn(0f, 1f) else value.coerceIn(0f, 1f)
             when (kind) {

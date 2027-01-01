@@ -108,7 +108,11 @@ internal fun ColumnScope.HomePage(
     val reach = remember { Reach() }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Wordmark(Modifier.handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds })
+        Wordmark(
+            Modifier
+                .handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds }
+                .enter(Entrance.RISE, returning = true),
+        )
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -140,7 +144,7 @@ internal fun ColumnScope.HomePage(
             threshold, stops, recommended, carMode = carMode || driving, reach,
             Modifier
                 .findable(Option.SENSITIVITY)
-                .appear(1),
+                .enter(Entrance.RISE, 1),
             onThreshold,
         )
         Spacer(Modifier.height(Space.large))
@@ -151,7 +155,7 @@ internal fun ColumnScope.HomePage(
             },
             contentAlignment = Alignment.Center,
             label = "status",
-            modifier = Modifier.appear(2),
+            modifier = Modifier.enter(Entrance.RISE, 2),
         ) { (shownTitle, shownDetail) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(shownTitle, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
@@ -177,8 +181,7 @@ internal fun ColumnScope.HomePage(
         ),
         modifier = Modifier
             .mark(LocalTourMarks.current, TourStop.CAR)
-            .findable(Option.CAR)
-            .appear(4),
+            .findable(Option.CAR),
     ) {
         when {
             !it -> {
@@ -219,7 +222,7 @@ internal fun ColumnScope.HomePage(
         modifier = Modifier
             .fillMaxWidth()
             .outset(bottom = Space.medium),
-    ) { PrivacyNote(Modifier.appear(6)) }
+    ) { PrivacyNote(Modifier.enter(Entrance.RISE, 5)) }
 }
 
 /**
