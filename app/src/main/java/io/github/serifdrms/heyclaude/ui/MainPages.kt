@@ -73,7 +73,7 @@ import kotlinx.coroutines.launch
 
 private const val NEIGHBOUR_DELAY_MS = 700L
 
-internal val Pages = listOf(
+private val Pages = listOf(
     R.drawable.ic_home to R.string.tab_home,
     R.drawable.ic_mic to R.string.tab_voice,
     R.drawable.ic_tune to R.string.tab_settings,
@@ -233,28 +233,20 @@ internal fun MainPages(
                 }
             }
         }
-        var keys by remember { mutableStateOf(settings.barOfKeys) }
-        val bar = Modifier
-            .align(Alignment.BottomCenter)
-            .navigationBarsPadding()
-            .padding(bottom = 14.dp)
-        fun open(page: Int) {
+        NavigationPill(
+            pager,
+            loudness,
+            marks,
+            Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 14.dp),
+        ) { page ->
             scope.launch {
                 pager.animateScrollToPage(
                     page, animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
                 )
             }
-        }
-        if (keys) KeyBar(pager, loudness, marks, bar, ::open) else NavigationPill(pager, loudness, marks, bar, ::open)
-        StyleSwitch(
-            keys,
-            Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(end = 12.dp, bottom = 23.dp),
-        ) {
-            keys = it
-            settings.barOfKeys = it
         }
         if (touring) {
             // Decided once, so that the tour doesn't change under way.
