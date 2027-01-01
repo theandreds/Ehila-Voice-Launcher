@@ -126,6 +126,7 @@ internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain:
                 modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f))
+                    .inset(RoundedCornerShape(20.dp))
                     .padding(14.dp),
             ) {
                 if (command == VoiceCommand.HOME) {

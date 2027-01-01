@@ -6,7 +6,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -125,13 +124,15 @@ internal fun Panel(
         color = color,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(28.dp),
-        border = BorderStroke(1.dp, LocalLook.current.hairline),
+        border = litEdge(),
         modifier = modifier
             .enter(Entrance.RISE)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .lifted(RoundedCornerShape(28.dp)),
     ) {
         Column(
             Modifier
+                .sheen()
                 .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -182,8 +183,10 @@ internal fun PillButton(
         modifier = modifier
             .pressable(source)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
+            .then(if (enabled) Modifier.lifted(CircleShape, 4.dp) else Modifier)
             .clip(CircleShape)
             .background(if (main) look.action else MaterialTheme.colorScheme.surfaceContainerHighest)
+            .then(if (main) Modifier else Modifier.sheen())
             .clickable(source, ripple(), enabled = enabled, role = Role.Button) {
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()
@@ -331,16 +334,19 @@ internal fun SettingIcon(@DrawableRes icon: Int) {
 /** Round accent badge with an icon. */
 @Composable
 internal fun Badge(@DrawableRes icon: Int, size: Int = 32) {
+    val look = LocalLook.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(size.dp)
-            .background(accentBrush(), CircleShape),
+            .lifted(CircleShape, 3.dp, look.accentStart.copy(alpha = 0.45f))
+            .background(accentBrush(), CircleShape)
+            .gloss(CircleShape),
     ) {
         Icon(
             painterResource(icon),
             contentDescription = null,
-            tint = LocalLook.current.onAccent,
+            tint = look.onAccent,
             modifier = Modifier.size((size * 0.56f).dp),
         )
     }

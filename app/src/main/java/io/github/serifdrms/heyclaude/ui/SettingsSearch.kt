@@ -119,6 +119,7 @@ internal fun SettingsSearch(onOpen: (Option) -> Unit) {
                 .height(56.dp)
                 .clip(CircleShape)
                 .background(scheme.surfaceContainer.copy(alpha = 0.9f))
+                .inset(CircleShape)
                 .border(1.dp, if (focused) scheme.primary else LocalLook.current.hairline, CircleShape)
                 .padding(start = 18.dp, end = 6.dp),
         ) {

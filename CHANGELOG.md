@@ -12,6 +12,8 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - The `debug` variant is now a separate app, Ehilà Test, with its own name and icon. It installs next to the real one.
 - Restoring a backup also brings back the options that were at their default when it was saved. Before, an option changed since then stayed changed.
 - Removed what was left of an unfinished Turkish translation. Phones set to Turkish showed a mix of Turkish and English; now the app is in English there.
+- More depth in the same look: cards, buttons and the navigation bar lie above the page with a soft shadow and a lit upper edge, while the search field and the tracks of switches are set into it.
+- The app starts with the amber theme again. A theme chosen before stays; where none was ever chosen, the colours change from violet to amber.
 
 ## 0.7.0
 

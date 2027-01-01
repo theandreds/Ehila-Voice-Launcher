@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
-import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 
 /** Says on the first screen that nothing heard leaves the phone; tapping it explains how. */
 @Composable
@@ -40,9 +39,11 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
+            .lifted(shape, 4.dp)
             .clip(shape)
             .background(scheme.surfaceContainer.copy(alpha = 0.8f))
-            .border(1.dp, LocalLook.current.hairline, shape)
+            .sheen()
+            .border(litEdge(), shape)
             .clickable(
                 onClickLabel = stringResource(if (open) R.string.collapse else R.string.expand),
                 role = Role.Button,

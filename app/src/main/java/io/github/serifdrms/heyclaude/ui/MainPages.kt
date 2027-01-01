@@ -307,16 +307,24 @@ private fun NavigationPill(
 
     Row(
         modifier = modifier
+            .lifted(CircleShape, 9.dp)
             .drawBehind { shine(inset.toPx(), 0.5f) }
             .clip(CircleShape)
-            .background(scheme.surfaceContainerHigh.copy(alpha = 0.96f))
-            .border(1.dp, look.hairline, CircleShape)
+            .background(scheme.surfaceContainerHigh)
+            .sheen()
+            .border(litEdge(), CircleShape)
             .padding(inset)
             .drawBehind {
                 shine(0f, 0.42f)
                 val x = (pager.currentPage + pager.currentPageOffsetFraction) * cell.toPx()
                 drawRoundRect(
                     Brush.horizontalGradient(listOf(look.accentStart, look.accentEnd), x, x + cell.toPx()),
+                    topLeft = Offset(x, 0f),
+                    size = Size(cell.toPx(), size.height),
+                    cornerRadius = CornerRadius(size.height / 2),
+                )
+                drawRoundRect(
+                    glossBrush(0f, size.height),
                     topLeft = Offset(x, 0f),
                     size = Size(cell.toPx(), size.height),
                     cornerRadius = CornerRadius(size.height / 2),

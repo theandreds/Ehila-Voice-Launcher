@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -36,6 +37,8 @@ internal fun Modifier.appear(order: Int): Modifier {
         shown.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessLow))
     }
     return graphicsLayer {
+        // The default would cut off the shadow around the element while it fades in.
+        compositingStrategy = CompositingStrategy.ModulateAlpha
         alpha = shown.value.coerceIn(0f, 1f)
         translationY = (1f - shown.value) * 28.dp.toPx()
     }
