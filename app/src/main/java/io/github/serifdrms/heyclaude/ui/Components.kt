@@ -380,12 +380,12 @@ internal fun Badge(@DrawableRes icon: Int, size: Int = 32) {
     }
 }
 
-/** A [MeterBar] with what it shows written above. */
+/** A [MeterBar] with what it shows written above. Only this is rebuilt when [value] changes. */
 @Composable
-internal fun Meter(@StringRes caption: Int, value: Float) {
+internal fun Meter(@StringRes caption: Int, value: () -> Float) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
         Text(stringResource(caption), style = MaterialTheme.typography.labelMedium)
-        MeterBar(value)
+        MeterBar(value())
     }
 }
 

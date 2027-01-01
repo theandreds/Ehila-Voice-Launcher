@@ -45,7 +45,6 @@ internal fun PhraseTester(phrase: String, enabled: Boolean, start: Boolean = fal
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf(TestStep.IDLE) }
-    val loudness by ListenerState.loudness.collectAsStateWithLifecycle()
     val busy = step == TestStep.PREPARING || step == TestStep.SPEAK
 
     fun run() {
@@ -114,7 +113,10 @@ internal fun PhraseTester(phrase: String, enabled: Boolean, start: Boolean = fal
             )
         }
     }
-    AnimatedVisibility(step == TestStep.SPEAK, enter = unfold, exit = fold) { Meter(R.string.train_level, loudness) }
+    AnimatedVisibility(step == TestStep.SPEAK, enter = unfold, exit = fold) {
+        val loudness = ListenerState.loudness.collectAsStateWithLifecycle()
+        Meter(R.string.train_level) { loudness.value }
+    }
     PillButton(
         stringResource(if (step == TestStep.IDLE || busy) R.string.test_start else R.string.test_again),
         { run() },

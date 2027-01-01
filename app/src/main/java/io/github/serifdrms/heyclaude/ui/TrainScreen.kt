@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -113,7 +114,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
     var activity by remember { mutableStateOf(Activity.IDLE) }
     var level by remember { mutableFloatStateOf(0f) }
     var progress by remember { mutableFloatStateOf(0f) }
-    val smoothLevel = animateFloatAsState(level, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow), label = "level")
+    val smoothLevel = rememberFollowing(remember { snapshotFlow { level } }, dampingRatio = 0.8f, stiffness = Spring.StiffnessLow)
     var problem by remember { mutableStateOf<Int?>(null) }
 
     val texts = stringArrayResource(R.array.train_ordinary_texts)
@@ -277,7 +278,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                 stringResource(R.string.train_samples_desc),
                                 Modifier.appear(0),
                             )
-                            RecorderPanel(activity, level, stringResource(R.string.train_say_now, phrase.trim()), Modifier.appear(1))
+                            RecorderPanel(activity, { level }, stringResource(R.string.train_say_now, phrase.trim()), Modifier.appear(1))
                             SampleDots(samples.size, Modifier.appear(2))
                             RecordButton(R.string.train_record, activity, Modifier.appear(3), { listening?.cancel() }) { recordSamples() }
                         }
@@ -291,7 +292,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                             Panel(Modifier.appear(1), color = MaterialTheme.colorScheme.secondaryContainer) {
                                 Text(texts[reading], style = MaterialTheme.typography.titleMedium)
                             }
-                            RecorderPanel(activity, level, stringResource(R.string.train_read_now), Modifier.appear(2), progress)
+                            RecorderPanel(activity, { level }, stringResource(R.string.train_read_now), Modifier.appear(2)) { progress }
                             RecordButton(R.string.train_record_ordinary, activity, Modifier.appear(3), { listening?.cancel() }) { recordReading() }
                         }
 
@@ -419,7 +420,7 @@ private fun SampleDots(done: Int, modifier: Modifier) {
 
 @Composable
 private fun RecorderPanel(
-    activity: Activity, level: Float, prompt: String, modifier: Modifier, progress: Float? = null,
+    activity: Activity, level: () -> Float, prompt: String, modifier: Modifier, progress: (() -> Float)? = null,
 ) {
     Panel(modifier) {
         Swap(activity) { shown ->

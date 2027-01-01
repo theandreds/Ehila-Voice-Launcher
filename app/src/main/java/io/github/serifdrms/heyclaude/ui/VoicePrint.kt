@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
@@ -28,7 +27,6 @@ import kotlin.math.sin
 
 /** Bars on either side of the one in the middle. */
 private const val SIDE = 20
-private const val FRAME_SECONDS = 1 / 70f
 
 /** How long a sound takes from one bar to the next on its way out. */
 private const val STEP_SECONDS = 0.022f
@@ -71,20 +69,8 @@ internal fun VoicePrint(phrase: String, loudness: State<Float>, modifier: Modifi
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val motion = coroutineContext[MotionDurationScale]
-        // Frames only come while the app is on screen, so it costs nothing in the background.
         snapshotFlow { visible && motion?.scaleFactor != 0f }.collectLatest { moving ->
-            var last = 0L
-            while (moving) {
-                withFrameNanos { now ->
-                    val passed = (now - last) / 1e9f
-                    if (last == 0L) {
-                        last = now
-                    } else if (passed >= FRAME_SECONDS) {
-                        last = now
-                        wave.advance(passed.coerceAtMost(0.1f), loudness.value)
-                    }
-                }
-            }
+            if (moving) keepMoving({ Tempo.LIVELY }) { wave.advance(it, loudness.value) }
         }
     }
     Canvas(modifier.onVisibilityChanged { visible = it }.fillMaxWidth().height(112.dp)) {

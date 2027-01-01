@@ -39,4 +39,16 @@ class PersonalModelTest {
         assertEquals(trained.model.score(live), loaded.score(live), 0f)
         assertEquals("Ciao", PersonalModel.readPhrase(DataInputStream(ByteArrayInputStream(bytes))))
     }
+
+    @Test
+    fun rememberingTheLastWindowChangesNoScore() {
+        val speech = rows(20) + said.again() + rows(20)
+        fun fresh() = with(trained.model) { PersonalModel(phrase, mean, templates, cutoff) }
+        val size = trained.model.inputFrames
+        // Chunk by chunk, then from the start again, as after a pause.
+        for (end in (size..speech.size) + (size..speech.size step 3)) {
+            val window = speech.copyOfRange(end - size, end)
+            assertEquals(fresh().distance(window), trained.model.distance(window), 0f)
+        }
+    }
 }
