@@ -77,6 +77,7 @@ import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.service.ListenerState
 import io.github.serifdrms.heyclaude.service.ListenerStatus
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.OwnApp
 import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 import io.github.serifdrms.heyclaude.wakeword.ModelCatalog
@@ -106,7 +107,7 @@ internal fun MainPages(
     onTour: (Boolean) -> Unit,
     onGuide: () -> Unit,
     onTrain: () -> Unit,
-    onTrainCommand: (VoiceCommand) -> Unit,
+    onTrainCommand: (VoiceCommand, newApp: OwnApp?) -> Unit,
     opening: Option?,
     onOpened: () -> Unit,
     onRestored: (message: Int) -> Unit,
@@ -158,17 +159,17 @@ internal fun MainPages(
         settings.launchMethod = value
     }
 
-    fun find(option: Option) {
+    fun find(option: Option, light: Boolean = true) {
         scope.launch {
             if (option.page != pager.currentPage) pager.animateScrollToPage(option.page)
             finder.unfold(option)
-            finder.show(option, margin)
+            finder.show(option, margin, light)
         }
     }
 
     LaunchedEffect(Unit) {
         if (opening != null) {
-            find(opening)
+            find(opening, light = false)
             onOpened()
         }
     }

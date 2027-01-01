@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
+import io.github.serifdrms.heyclaude.settings.OwnApp
 import io.github.serifdrms.heyclaude.wakeword.SavedPhrase
 
 /**
@@ -33,18 +34,19 @@ internal fun VoicePage(
     onDelete: (String) -> Unit,
     onTrain: () -> Unit,
     commands: CommandStates,
-    onTrainCommand: (VoiceCommand) -> Unit,
+    onTrainCommand: (VoiceCommand, newApp: OwnApp?) -> Unit,
     onSetupChanged: () -> Unit,
 ) {
     PageTitle(stringResource(R.string.tab_voice))
     PhraseHero(phrase, bundled, saved, active, canTrain, loudness, onChooseBundled, onChoose, onDelete, onTrain, onSetupChanged)
     Column {
         BranchStart()
-        VoiceCommand.entries.forEach { command ->
+        VoiceCommand.Included.forEach { command ->
             Box(Modifier.findable(command.texts.option)) {
-                CommandBranch(commands, command, last = command == VoiceCommand.entries.last(), canTrain) { onTrainCommand(command) }
+                CommandBranch(commands, command, last = false, canTrain) { onTrainCommand(command, null) }
             }
         }
+        OwnCommands(commands, canTrain, onTrainCommand, onSetupChanged)
     }
     CommandPermission()
 }

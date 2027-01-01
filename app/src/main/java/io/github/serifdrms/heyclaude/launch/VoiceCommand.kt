@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.KeyEvent
 import io.github.serifdrms.heyclaude.isInstalled
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.OwnApp
 import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
 import io.github.serifdrms.heyclaude.wakeword.PersonalModel
 import io.github.serifdrms.heyclaude.wakeword.PersonalStore
@@ -20,9 +21,20 @@ enum class VoiceCommand(val id: String, /** The app it can't do without. */ val 
     HOME("home", HomeCommand.MAPS_PACKAGE),
     MUSIC("music", "com.spotify.music"),
     PHONE("phone", null),
+
+    /** Places for commands of the user's own, each opening an app they chose; see AppSettings.ownApp. */
+    OWN_1("own1", null),
+    OWN_2("own2", null),
+    OWN_3("own3", null),
     ;
 
+    val isOwn: Boolean get() = this in Own
+
     companion object {
+        /** Few on purpose: every further phrase can be mistaken for something else that was said. */
+        val Own = listOf(OWN_1, OWN_2, OWN_3)
+        val Included = entries - Own.toSet()
+
         fun of(id: String): VoiceCommand? = entries.firstOrNull { it.id == id }
     }
 }
@@ -45,7 +57,9 @@ object VoiceCommands {
     fun models(context: Context): Map<String, PersonalModel> {
         val settings = AppSettings(context)
         return VoiceCommand.entries
-            .filter { settings.isOn(it) && (it != VoiceCommand.HOME || settings.homeAddress.isNotBlank()) }
+            .filter { settings.isOn(it) }
+            .filter { it != VoiceCommand.HOME || settings.homeAddress.isNotBlank() }
+            .filter { !it.isOwn || settings.ownApp(it) != null }
             .mapNotNull { command ->
                 val store = store(context, command)
                 store.latest()?.let { store.load(it.id) }?.let { command.id to it }
@@ -53,8 +67,12 @@ object VoiceCommands {
             .toMap()
     }
 
-    /** Replaces an earlier training and switches the command on. */
-    fun save(context: Context, command: VoiceCommand, model: PersonalModel) {
+    /**
+     * Replaces an earlier training and switches the command on. A new command of the user's own only
+     * comes into being here, with [newApp], so that one that was given up half way leaves nothing behind.
+     */
+    fun save(context: Context, command: VoiceCommand, model: PersonalModel, newApp: OwnApp? = null) {
+        if (newApp != null) setOwn(context, command, newApp)
         val store = store(context, command)
         val old = store.list()
         store.save(model)
@@ -64,8 +82,21 @@ object VoiceCommands {
 
     fun forgetAll(context: Context) = VoiceCommand.entries.forEach { store(context, it).deleteAll() }
 
+    /** The package of the app [command] can't do without, if there is one. */
+    fun app(context: Context, command: VoiceCommand): String? =
+        if (command.isOwn) AppSettings(context).ownApp(command)?.packageName else command.app
+
     fun isAppInstalled(context: Context, command: VoiceCommand): Boolean =
-        command.app == null || context.isInstalled(command.app)
+        app(context, command)?.let(context::isInstalled) ?: !command.isOwn
+
+    /** Starts a command of the user's own for [app], without what was recorded there before. */
+    fun setOwn(context: Context, command: VoiceCommand, app: OwnApp?) {
+        store(context, command).deleteAll()
+        AppSettings(context).apply {
+            setOn(command, false)
+            setOwnApp(command, app)
+        }
+    }
 
     /** Android only lets an app open another from the background with this permission. */
     fun mayOpenFromBackground(context: Context): Boolean = Settings.canDrawOverlays(context)
@@ -90,6 +121,8 @@ object VoiceCommands {
                 }
             VoiceCommand.MUSIC -> command.app?.let(context.packageManager::getLaunchIntentForPackage)
             VoiceCommand.PHONE -> phone(context, keypad = mode == 1)
+            VoiceCommand.OWN_1, VoiceCommand.OWN_2, VoiceCommand.OWN_3 ->
+                app(context, command)?.let(context.packageManager::getLaunchIntentForPackage)
         } ?: return LaunchResult.COMMAND_NO_APP
         try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

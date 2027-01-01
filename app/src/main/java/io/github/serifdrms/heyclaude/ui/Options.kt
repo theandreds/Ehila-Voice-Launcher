@@ -61,11 +61,13 @@ internal enum class Option(
     WAY_HOME(VOICE, R.drawable.ic_navigation, R.string.home_title, R.string.words_home),
     MUSIC(VOICE, R.drawable.ic_music, R.string.music_title, R.string.words_music),
     PHONE(VOICE, R.drawable.ic_call, R.string.phone_title, R.string.words_phone),
+    OWN(VOICE, R.drawable.ic_add, R.string.own_add, R.string.words_own),
     LOCKED(SETTINGS, R.drawable.ic_lock, R.string.locked_title, R.string.words_locked, Section.BEHAVIOUR),
     HOURS(SETTINGS, R.drawable.ic_moon, R.string.hours_title, R.string.words_hours, Section.BEHAVIOUR),
     IDLE(SETTINGS, R.drawable.ic_battery, R.string.idle_title, R.string.words_idle, Section.BEHAVIOUR),
     AUTO_START(SETTINGS, R.drawable.ic_power, R.string.auto_start_title, R.string.words_auto_start, Section.BEHAVIOUR),
     VIBRATE(SETTINGS, R.drawable.ic_vibration, R.string.vibrate_title, R.string.words_vibrate, Section.BEHAVIOUR),
+    SOUND(SETTINGS, R.drawable.ic_sound, R.string.sound_title, R.string.words_sound, Section.BEHAVIOUR),
     GLOW(SETTINGS, R.drawable.ic_glow, R.string.glow_title, R.string.words_glow, Section.BEHAVIOUR),
     COOLDOWN(SETTINGS, R.drawable.ic_timer, R.string.search_cooldown, R.string.words_cooldown, Section.BEHAVIOUR),
     NOTIFICATION(SETTINGS, R.drawable.ic_bell, R.string.notification_toggle, R.string.words_notification, Section.SHADE),
@@ -113,7 +115,12 @@ internal class OptionFinder {
     }
 
     val places = Option.entries.associateWith { Place() }
+    /** The option that was just led to. What is folded away around it opens. */
     var highlighted by mutableStateOf<Option?>(null)
+        private set
+
+    /** Whether it is lit up too, which shows where it is among the others. */
+    var lit by mutableStateOf(false)
         private set
 
     /** The sections of the settings page that are open. */
@@ -140,10 +147,11 @@ internal class OptionFinder {
         place.requester.bringIntoView(Rect(0f, -margin, place.size.width.toFloat(), place.size.height + margin))
     }
 
-    /** Scrolls to it and lights it up for a moment. */
-    suspend fun show(option: Option, margin: Float) {
+    /** Scrolls to it and, unless the user is only coming back to it, lights it up for a moment. */
+    suspend fun show(option: Option, margin: Float, light: Boolean = true) {
         delay(150) // Lets the keyboard and the list of results get out of the way first.
         reveal(option, margin)
+        lit = light
         highlighted = option
         delay(1_800)
         if (highlighted == option) highlighted = null
@@ -160,7 +168,7 @@ internal fun Modifier.findable(option: Option): Modifier {
     val color = LocalLook.current.accentEnd
     val place = finder.places.getValue(option)
     val light = remember { Animatable(0f) }
-    val lit = finder.highlighted == option
+    val lit = finder.lit && finder.highlighted == option
     LaunchedEffect(lit) { light.animateTo(if (lit) 1f else 0f, tween(if (lit) 350 else 800, easing = FastOutSlowInEasing)) }
     return this
         .bringIntoViewRequester(place.requester)

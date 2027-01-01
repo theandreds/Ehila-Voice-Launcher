@@ -25,6 +25,21 @@ enum class GlowMode {
     LISTENING,
 }
 
+/** When a short sound tells that the phrase was heard. */
+enum class SoundMode {
+    OFF,
+
+    /** Only in car mode, where nobody looks at the screen. */
+    CAR,
+    ALWAYS,
+}
+
+/**
+ * An app the user chose for a command of their own, with the name it had then. [icon] is the id of
+ * the icon they picked for it, or null for the app's own.
+ */
+data class OwnApp(val packageName: String, val name: String, val icon: String? = null)
+
 /**
  * Everything the user can choose. Cheap to create, so make one wherever it is needed; all of them
  * share the same values. To add a setting, add a key and a property, and list the key under
@@ -45,6 +60,12 @@ class AppSettings(context: Context) {
 
     /** Vibrate when the phrase is recognised. */
     var vibrate by flag(KEY_VIBRATE, true)
+
+    /** Play a short sound when the phrase is recognised. */
+    var soundMode: SoundMode
+        get() = prefs.getString(KEY_SOUND, null)?.let { name -> SoundMode.entries.firstOrNull { it.name == name } }
+            ?: SoundMode.CAR
+        set(value) = prefs.edit { putString(KEY_SOUND, value.name) }
 
     /** Light around the edge of the screen. */
     var glowMode: GlowMode
@@ -172,6 +193,18 @@ class AppSettings(context: Context) {
         if (command == VoiceCommand.HOME) remove(KEY_HOME_STARTED)
     }
 
+    /** The app a command of the user's own opens, or null while that place is free. */
+    fun ownApp(command: VoiceCommand): OwnApp? {
+        val app = prefs.getString(appKey(command), null) ?: return null
+        return OwnApp(app, prefs.getString(nameKey(command), null) ?: app, prefs.getString(iconKey(command), null))
+    }
+
+    fun setOwnApp(command: VoiceCommand, app: OwnApp?) = prefs.edit {
+        putString(appKey(command), app?.packageName)
+        putString(nameKey(command), app?.name)
+        putString(iconKey(command), app?.icon)
+    }
+
     /** Where home is. Never leaves the phone with a backup, so it is not in [PORTABLE]. */
     var homeAddress: String
         get() = prefs.getString(KEY_HOME_ADDRESS, null).orEmpty()
@@ -188,7 +221,13 @@ class AppSettings(context: Context) {
     private fun switchKey(command: VoiceCommand) = command.id + "_command"
     private fun modeKey(command: VoiceCommand) = command.id + "_mode"
 
-    private val commandKeys get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) }
+    private fun appKey(command: VoiceCommand) = command.id + "_app"
+    private fun nameKey(command: VoiceCommand) = command.id + "_app_name"
+    private fun iconKey(command: VoiceCommand) = command.id + "_app_icon"
+
+    private val commandKeys
+        get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) } +
+            VoiceCommand.Own.flatMap { listOf(appKey(it), nameKey(it), iconKey(it)) }
 
     // Backup and reset
 
@@ -224,6 +263,13 @@ class AppSettings(context: Context) {
         for (command in VoiceCommand.entries) {
             (json.opt(switchKey(command)) as? Boolean)?.let { putBoolean(switchKey(command), it) }
             (json.opt(modeKey(command)) as? Number)?.let { putInt(modeKey(command), it.toInt().coerceAtLeast(0)) }
+        }
+        for (command in VoiceCommand.Own) {
+            val app = json.opt(appKey(command)) as? String ?: continue
+            if (!PackageName.matches(app)) continue
+            putString(appKey(command), app)
+            putString(nameKey(command), (json.opt(nameKey(command)) as? String)?.take(LONGEST_NAME))
+            putString(iconKey(command), (json.opt(iconKey(command)) as? String)?.take(LONGEST_NAME))
         }
     }
 
@@ -273,6 +319,7 @@ class AppSettings(context: Context) {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_CUSTOM_COLORS = "custom_colors"
         private const val KEY_VIBRATE = "vibrate"
+        private const val KEY_SOUND = "heard_sound"
         private const val KEY_GLOW = "edge_glow"
         private const val KEY_LAUNCH_METHOD = "launch_method"
         private const val KEY_LISTEN_LOCKED = "listen_when_locked"
@@ -289,7 +336,10 @@ class AppSettings(context: Context) {
         private val SENSITIVITY_KEYS = PORTABLE_THRESHOLDS + KEY_CAR_MODE + KEY_CAR_AUTO
         private val PAUSE_KEYS = setOf(KEY_HOURS, KEY_HOURS_FROM, KEY_HOURS_UNTIL, KEY_IDLE, KEY_IDLE_MINUTES)
         private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS + PAUSE_KEYS +
-            setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_GLOW)
+            setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_SOUND, KEY_GLOW)
+
+        private val PackageName = Regex("""[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+""")
+        private const val LONGEST_NAME = 80
 
         // The model's author found that real voices need a low threshold.
         private const val BUNDLED_THRESHOLD = 0.25f

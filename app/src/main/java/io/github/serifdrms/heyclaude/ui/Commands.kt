@@ -3,15 +3,18 @@ package io.github.serifdrms.heyclaude.ui
 import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.OwnApp
 
 /** How a command looks and what it says. */
 internal class CommandTexts(
@@ -57,12 +60,31 @@ internal val VoiceCommand.texts: CommandTexts
             listOf("Apri il telefono"),
             listOf(R.drawable.ic_call to R.string.phone_app, R.drawable.ic_keypad to R.string.phone_keypad),
         )
+        VoiceCommand.OWN_1, VoiceCommand.OWN_2, VoiceCommand.OWN_3 -> CommandTexts(
+            Option.OWN, R.drawable.ic_tiles, R.string.own_phrase, R.string.own_phrase, R.string.own_phrase,
+            R.string.own_brief, R.string.own_desc, R.string.own_opening, R.string.own_started, R.string.own_waiting, R.string.own_phrase,
+            emptyList(),
+            emptyList(),
+        )
     }
+
+/** The name of the app a command of the user's own opens, which its texts have a gap for. */
+@Composable
+internal fun VoiceCommand.appName(): String {
+    val context = LocalContext.current
+    return if (isOwn) AppSettings(context).ownApp(this)?.name.orEmpty() else ""
+}
 
 /** The commands' settings, kept while the pages are open. */
 internal class CommandStates(private val context: Context) {
     private val settings = AppSettings(context)
-    private val phrases = VoiceCommand.entries.associateWith { VoiceCommands.phrase(context, it) }
+    private val phrases = mutableStateMapOf<VoiceCommand, String>().apply {
+        VoiceCommand.entries.forEach { command -> VoiceCommands.phrase(context, command)?.let { put(command, it) } }
+    }
+    private val apps = mutableStateMapOf<VoiceCommand, OwnApp>().apply {
+        // Without a recording it was never finished, and its place is still free.
+        VoiceCommand.Own.filter { it in phrases }.forEach { command -> settings.ownApp(command)?.let { put(command, it) } }
+    }
     private val on = mutableStateMapOf<VoiceCommand, Boolean>().apply {
         VoiceCommand.entries.forEach { put(it, settings.isOn(it)) }
     }
@@ -73,6 +95,29 @@ internal class CommandStates(private val context: Context) {
         private set
 
     fun phrase(command: VoiceCommand): String? = phrases[command]
+
+    /** The user's own commands, in the order of their places. */
+    val own: List<VoiceCommand> get() = VoiceCommand.Own.filter { it in apps }
+    fun app(command: VoiceCommand): OwnApp? = apps[command]
+
+    /** Where the next command can go, or null when all places are taken. */
+    val free: VoiceCommand? get() = VoiceCommand.Own.firstOrNull { it !in apps }
+
+    /** Gives a command of the user's own another icon; null is the app's own. */
+    fun setIcon(command: VoiceCommand, icon: String?) {
+        val app = apps[command]?.copy(icon = icon) ?: return
+        apps[command] = app
+        settings.setOwnApp(command, app)
+    }
+
+    fun remove(command: VoiceCommand) {
+        val heard = isWanted(command) && isReady(command)
+        VoiceCommands.setOwn(context, command, null)
+        apps.remove(command)
+        phrases.remove(command)
+        on[command] = false
+        if (heard) ListenerService.restart(context)
+    }
 
     /** Switched on by the user. It may still have to wait for what it needs. */
     fun isWanted(command: VoiceCommand): Boolean = on[command] == true

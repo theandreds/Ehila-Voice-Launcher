@@ -66,6 +66,7 @@ import io.github.serifdrms.heyclaude.audio.loudness
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.OwnApp
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 import io.github.serifdrms.heyclaude.wakeword.PersonalStore
 import io.github.serifdrms.heyclaude.wakeword.PersonalTrainer
@@ -103,11 +104,18 @@ private enum class Activity { IDLE, LISTENING, WORKING }
 
 /**
  * Teaches the app a phrase in the user's voice: name it, say it five times, then talk normally.
+ * With [newApp], saving also creates the [command], which opens that app; leaving creates nothing.
  * [startsListening] says what [onDone] does once it is saved, for the name of the button.
  */
 @Composable
-internal fun TrainScreen(command: VoiceCommand?, startsListening: Boolean, onDone: (saved: Boolean) -> Unit) {
-    val proposal = if (command != null) stringResource(command.texts.phrase) else "Hey Claude"
+internal fun TrainScreen(
+    command: VoiceCommand?, newApp: OwnApp?, startsListening: Boolean, onDone: (saved: Boolean) -> Unit,
+) {
+    val proposal = if (command != null) {
+        stringResource(command.texts.phrase, newApp?.name ?: command.appName())
+    } else {
+        "Hey Claude"
+    }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf(Step.PHRASE) }
@@ -216,9 +224,11 @@ internal fun TrainScreen(command: VoiceCommand?, startsListening: Boolean, onDon
     }
 
     var leaving by remember { mutableStateOf(false) }
+    // The first step leads out of here, the others to the step before.
+    val leadsOut = step == Step.PHRASE
     val onBack = {
-        // Anything recorded would be lost.
-        if (samples.isEmpty()) {
+        // Asks whenever something would be lost. A new command is not saved anywhere yet.
+        if (if (leadsOut) newApp == null && phrase == proposal else samples.isEmpty()) {
             goBack()
         } else {
             listening?.cancel()
@@ -229,9 +239,9 @@ internal fun TrainScreen(command: VoiceCommand?, startsListening: Boolean, onDon
     if (leaving) {
         ConfirmDialog(
             icon = R.drawable.ic_back,
-            question = stringResource(R.string.train_back_question),
-            text = stringResource(R.string.train_back_text),
-            confirm = stringResource(R.string.train_back),
+            question = stringResource(if (leadsOut) R.string.train_leave_question else R.string.train_back_question),
+            text = stringResource(if (leadsOut) R.string.train_leave_text else R.string.train_back_text),
+            confirm = stringResource(if (leadsOut) R.string.train_leave else R.string.train_back),
             dismiss = stringResource(R.string.skip_stay),
             onConfirm = {
                 leaving = false
@@ -277,19 +287,18 @@ internal fun TrainScreen(command: VoiceCommand?, startsListening: Boolean, onDon
                                 stringResource(R.string.train_phrase_title), stringResource(R.string.train_phrase_desc),
                                 Modifier.appear(0),
                             )
-                            OutlinedTextField(
-                                value = phrase,
-                                onValueChange = { phrase = it.take(40) },
-                                label = { Text(stringResource(R.string.train_phrase_label)) },
-                                singleLine = true,
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                ),
-                                modifier = Modifier
-                                    .appear(1)
-                                    .fillMaxWidth(),
-                            )
+                            LabelledField(stringResource(R.string.train_phrase_label), Modifier.appear(1), indent = Space.small) {
+                                OutlinedTextField(
+                                    value = phrase,
+                                    onValueChange = { phrase = it.take(40) },
+                                    singleLine = true,
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    ),
+                                    modifier = it,
+                                )
+                            }
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(Space.small),
                                 modifier = Modifier
@@ -349,7 +358,7 @@ internal fun TrainScreen(command: VoiceCommand?, startsListening: Boolean, onDon
                             Heading(stringResource(title), stringResource(text), Modifier.appear(1))
                             val save = {
                                 if (command != null) {
-                                    VoiceCommands.save(context, command, trained.model)
+                                    VoiceCommands.save(context, command, trained.model, newApp)
                                 } else {
                                     AppSettings(context).activePhrase = PersonalStore(context).save(trained.model)
                                 }

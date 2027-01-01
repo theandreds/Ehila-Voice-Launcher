@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.open
 import io.github.serifdrms.heyclaude.openStore
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
+import io.github.serifdrms.heyclaude.settings.OwnApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -77,6 +79,11 @@ internal fun CommandPermission() {
     }
 }
 
+private class Kept {
+    var app: OwnApp? = null
+    var said = ""
+}
+
 /** Where the line runs that the commands hang on, the middle of their icons. */
 internal val BranchX = Space.large + SettingIconSize / 2
 
@@ -94,6 +101,16 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     val scope = rememberCoroutineScope()
     val texts = command.texts
     val phrase = states.phrase(command)
+    // A removed command keeps its look and its words while it folds away.
+    val kept = remember { Kept() }
+    val removed = command.isOwn && states.app(command) == null
+    val app = if (removed) kept.app else states.app(command)
+    val name = app?.name.orEmpty()
+    val said = if (removed) kept.said else phrase ?: stringResource(texts.phrase, name)
+    SideEffect {
+        kept.app = app
+        kept.said = said
+    }
     var installed by remember { mutableStateOf(VoiceCommands.isAppInstalled(context, command)) }
     var result by remember { mutableStateOf<LaunchResult?>(null) }
     val ready = states.isReady(command) && installed
@@ -101,7 +118,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     val on = wanted && ready
     // Opens by itself when the switch is tapped while something is missing, or when it was searched for.
     var details by rememberSaveable { mutableStateOf(false) }
-    val sought = LocalOptionFinder.current.highlighted == texts.option
+    val sought = !command.isOwn && LocalOptionFinder.current.highlighted == texts.option
     LaunchedEffect(sought) { if (sought) details = true }
     // What to do next, one thing at a time.
     val next = when {
@@ -115,7 +132,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
         onPauseOrDispose { }
     }
 
-    val title = stringResource(texts.title)
+    val title = stringResource(texts.title, name)
     val line = branchColor()
     val scheme = MaterialTheme.colorScheme
     val ink by animateColorAsState(
@@ -154,11 +171,11 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                     }
                     .padding(start = Space.large, end = Space.small, top = TouchReach, bottom = TouchReach),
             ) {
-                CommandIcon(texts.icon, on)
+                if (app != null) OwnCommandIcon(app, on) else CommandIcon(texts.icon, on)
                 Spacer(Modifier.width(Space.medium))
                 Column(Modifier.weight(1f)) {
-                    Text("“${phrase ?: stringResource(texts.phrase)}”", style = MaterialTheme.typography.titleSmall)
-                    Swap(stringResource(next ?: texts.brief)) {
+                    Text("“$said”", style = MaterialTheme.typography.titleSmall)
+                    Swap(stringResource(next ?: texts.brief, name)) {
                         Text(it, style = MaterialTheme.typography.labelMedium, color = ink)
                     }
                 }
@@ -182,7 +199,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
             Box(Modifier.padding(bottom = Space.small)) {
                 Panel {
                     Text(
-                        stringResource(texts.description, phrase ?: stringResource(texts.phrase)),
+                        stringResource(texts.description, said, name),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -192,12 +209,14 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                             result = null
                         }
                     }
-                    Segmented(
-                        options = texts.modes.map { (_, name) -> stringResource(name) },
-                        selected = states.mode(command),
-                        onSelect = { states.choose(command, it) },
-                        icons = texts.modes.map { (icon, _) -> icon },
-                    )
+                    if (texts.modes.isNotEmpty()) {
+                        Segmented(
+                            options = texts.modes.map { (_, mode) -> stringResource(mode) },
+                            selected = states.mode(command),
+                            onSelect = { states.choose(command, it) },
+                            icons = texts.modes.map { (icon, _) -> icon },
+                        )
+                    }
                     LabelAndAction({
                         Label(
                             phrase ?: stringResource(R.string.command_voice),
@@ -213,9 +232,16 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                             enabled = canTrain,
                         )
                     }
+                    if (app != null) IconChoice(app) { states.setIcon(command, it) }
                     if (!installed) {
-                        SetupRow(texts.icon, texts.app, stringResource(R.string.command_no_app), false, R.string.open_store) {
-                            command.app?.let(context::openStore)
+                        LabelAndAction({
+                            Label(stringResource(texts.app, name), stringResource(R.string.command_no_app), it, texts.icon)
+                        }) {
+                            PillButton(
+                                stringResource(R.string.open_store),
+                                { VoiceCommands.app(context, command)?.let(context::openStore) },
+                                it,
+                            )
                         }
                     } else if (command != VoiceCommand.HOME || states.address.isNotBlank()) {
                         PillButton(
@@ -231,6 +257,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                         )
                     }
                     Outcome(result?.let { resultText(it, command) })
+                    if (command.isOwn) RemoveCommand(said) { states.remove(command) }
                 }
             }
         }
@@ -239,7 +266,13 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
 
 /** Lit while the command is on. */
 @Composable
-private fun CommandIcon(@DrawableRes icon: Int, on: Boolean) {
+internal fun CommandIcon(@DrawableRes icon: Int, on: Boolean) = CommandIcon(on) { ink ->
+    Icon(painterResource(icon), contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+}
+
+/** The same with any [symbol], drawn in the colour it is given. */
+@Composable
+internal fun CommandIcon(on: Boolean, symbol: @Composable (ink: Color) -> Unit) {
     val look = LocalLook.current
     val scheme = MaterialTheme.colorScheme
     val fill = animateFloatAsState(if (on) 1f else 0f, tween(Pace.CHANGE), label = "command")
@@ -256,9 +289,7 @@ private fun CommandIcon(@DrawableRes icon: Int, on: Boolean) {
                 drawRect(glossBrush(0f, size.height), alpha = fill.value)
             }
             .border(1.dp, scheme.onBackground.copy(alpha = 0.25f), CircleShape),
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
-    }
+    ) { symbol(ink) }
 }
 
-private val RowHeight = 56.dp
+internal val RowHeight = 56.dp

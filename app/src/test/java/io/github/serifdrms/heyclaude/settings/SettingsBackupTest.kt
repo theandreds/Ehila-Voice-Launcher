@@ -62,6 +62,7 @@ class SettingsBackupTest {
         settings.autoStart = false
         settings.vibrate = false
         settings.glowMode = GlowMode.HEARD
+        settings.soundMode = SoundMode.ALWAYS
         settings.listenWhenLocked = false
         settings.hoursOn = true
         settings.hoursFrom = 22 * 60
@@ -80,6 +81,7 @@ class SettingsBackupTest {
         assertFalse(settings.autoStart)
         assertFalse(settings.vibrate)
         assertEquals(GlowMode.HEARD, settings.glowMode)
+        assertEquals(SoundMode.ALWAYS, settings.soundMode)
         assertFalse(settings.listenWhenLocked)
         assertTrue(settings.hoursOn)
         assertEquals(22 * 60, settings.hoursFrom)
@@ -98,6 +100,7 @@ class SettingsBackupTest {
         assertTrue(settings.autoStart)
         assertTrue(settings.vibrate)
         assertEquals(GlowMode.LISTENING, settings.glowMode)
+        assertEquals(SoundMode.CAR, settings.soundMode)
         assertTrue(settings.listenWhenLocked)
         assertNull(settings.listeningHours)
         assertEquals(7 * 60, settings.hoursFrom)
@@ -165,6 +168,49 @@ class SettingsBackupTest {
         restore(backup)
         val saved = VoiceCommands.store(context, VoiceCommand.PHONE).list()
         assertEquals(listOf("Apri il telefono"), saved.map { it.phrase })
+    }
+
+    @Test
+    fun bringsOwnCommandsToAnotherPhone() {
+        VoiceCommands.setOwn(context, VoiceCommand.OWN_2, OwnApp("com.whatsapp", "WhatsApp"))
+        VoiceCommands.save(context, VoiceCommand.OWN_2, phrase("Apri WhatsApp"))
+        val backup = save()
+        startOver()
+        assertNull(settings.ownApp(VoiceCommand.OWN_2))
+
+        restore(backup)
+        assertEquals(OwnApp("com.whatsapp", "WhatsApp"), settings.ownApp(VoiceCommand.OWN_2))
+        assertEquals("Apri WhatsApp", VoiceCommands.phrase(context, VoiceCommand.OWN_2))
+        assertEquals(setOf("own2"), VoiceCommands.models(context).keys)
+    }
+
+    @Test
+    fun theIconOfAnOwnCommandIsPartOfTheBackup() {
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Apri WhatsApp"), OwnApp("com.whatsapp", "WhatsApp", "chat"))
+        val backup = save()
+        startOver()
+        restore(backup)
+        assertEquals("chat", settings.ownApp(VoiceCommand.OWN_1)?.icon)
+        // The next command in the same place starts with the icon of its own app.
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Apri Telegram"), OwnApp("org.telegram", "Telegram"))
+        assertEquals(OwnApp("org.telegram", "Telegram"), settings.ownApp(VoiceCommand.OWN_1))
+    }
+
+    @Test
+    fun aFreedPlaceForgetsWhatWasRecorded() {
+        VoiceCommands.setOwn(context, VoiceCommand.OWN_1, OwnApp("com.whatsapp", "WhatsApp"))
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Apri WhatsApp"))
+        VoiceCommands.setOwn(context, VoiceCommand.OWN_1, OwnApp("org.telegram", "Telegram"))
+        assertNull(VoiceCommands.phrase(context, VoiceCommand.OWN_1))
+        assertTrue(VoiceCommands.models(context).isEmpty())
+    }
+
+    @Test
+    fun ignoresAnAppThatIsNoPackage() {
+        val backup = save()
+        backup.getJSONObject("settings").put("own1_app", "../nope")
+        restore(backup)
+        assertNull(settings.ownApp(VoiceCommand.OWN_1))
     }
 
     @Test

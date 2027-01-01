@@ -326,6 +326,8 @@ class ListenerService : Service() {
         // Release the mic first so Claude can open it right away.
         startCooldown()
         if (settings.vibrate) vibrate()
+        // Ahead of what opens next, on the same thread: Claude shouldn't hear the sound.
+        if (Chime.isWanted(settings.soundMode, inCarMode(), audio.ringerMode)) background.execute(Chime::play)
         if (isUnlocked()) lightUp(command)
         val event = WakeEvent(System.currentTimeMillis(), result = null, command = command)
         ListenerState.setLastEvent(event)

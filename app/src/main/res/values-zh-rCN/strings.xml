@@ -213,6 +213,9 @@
     <string name="train_back">返回上一步</string>
     <string name="train_back_question">返回上一步？</string>
     <string name="train_back_text">刚才录制的内容需要重新录制。</string>
+    <string name="train_leave">离开</string>
+    <string name="train_leave_question">不保存就离开？</string>
+    <string name="train_leave_text">到目前为止输入的内容将会丢失。</string>
     <string name="train_error_mic">无法使用麦克风，请重试。</string>
     <string name="train_error_quiet">没有听到你的声音。请再试一次，声音大一点或离手机近一点。</string>
     <string name="train_error_short">太短了。请说出完整短语。</string>
@@ -276,6 +279,52 @@
     <string name="phone_opening">正在打开电话…</string>
     <string name="phone_started">已打开电话应用。</string>
     <string name="phone_waiting">解锁后即打开电话应用。</string>
+    <string name="own_phrase">打开%1$s</string>
+    <string name="own_brief">打开%1$s</string>
+    <string name="own_desc">说“%1$s”，%2$s就会打开，仅此而已。</string>
+    <string name="own_opening">正在打开%1$s…</string>
+    <string name="own_started">已打开%1$s。</string>
+    <string name="own_waiting">解锁后即打开%1$s。</string>
+    <string name="own_add">添加指令</string>
+    <string name="own_add_desc">选择一个应用和打开它的语句</string>
+    <string name="own_pick">要我打开哪个应用？</string>
+    <string name="own_search">搜索应用</string>
+    <string name="own_none">未找到应用</string>
+    <string name="own_icon">图标</string>
+    <string name="own_icon_desc">显示在指令旁边</string>
+    <string name="own_icon_change">更改</string>
+    <string name="own_icon_done">完成</string>
+    <string name="own_icon_app">%1$s的图标</string>
+    <string-array name="own_icon_names">
+        <item>聊天</item>
+        <item>邮件</item>
+        <item>人物</item>
+        <item>日历</item>
+        <item>相机</item>
+        <item>图片</item>
+        <item>音乐</item>
+        <item>视频</item>
+        <item>新闻</item>
+        <item>书</item>
+        <item>钱包</item>
+        <item>购物</item>
+        <item>工作</item>
+        <item>美食</item>
+        <item>运动</item>
+        <item>游戏</item>
+        <item>飞机</item>
+        <item>火车</item>
+        <item>地图</item>
+        <item>天气</item>
+        <item>网页</item>
+        <item>房子</item>
+        <item>爱心</item>
+        <item>星星</item>
+    </string-array>
+    <string name="own_remove">移除指令</string>
+    <string name="own_remove_question">移除“%1$s”？</string>
+    <string name="own_remove_text">你的录音也会一并删除。</string>
+    <string name="own_remove_confirm">移除</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">聆听</string>
@@ -319,6 +368,10 @@
     <string name="auto_start_desc">Shizuku 运行后自动恢复聆听。在此之前，可通过通知一键恢复。</string>
     <string name="vibrate_title">听到我时振动</string>
     <string name="vibrate_desc">识别到唤醒词时短促振动。</string>
+    <string name="sound_title">听到我时播放提示音</string>
+    <string name="sound_desc">短促的提示音，播放音乐时也能听到。手机静音时，仅在车载模式下响起。</string>
+    <string name="sound_car">仅车载模式</string>
+    <string name="sound_always">始终</string>
     <string name="glow_title">点亮屏幕边缘</string>
     <string name="glow_desc">听到你时，屏幕边缘会以你的主题色亮起，显示在任何应用之上。锁屏时不显示。</string>
     <string name="glow_heard">听到时</string>

@@ -214,6 +214,9 @@
     <string name="train_back">Zurückgehen</string>
     <string name="train_back_question">Zum vorherigen Schritt zurück?</string>
     <string name="train_back_text">Was du gerade aufgenommen hast, musst du noch einmal aufnehmen.</string>
+    <string name="train_leave">Verlassen</string>
+    <string name="train_leave_question">Verlassen, ohne zu speichern?</string>
+    <string name="train_leave_text">Was du bisher eingegeben hast, geht verloren.</string>
     <string name="train_error_mic">Das Mikrofon konnte nicht genutzt werden. Versuch es noch einmal.</string>
     <string name="train_error_quiet">Ich habe dich nicht gehört. Versuch es noch einmal, etwas lauter oder näher am Telefon.</string>
     <string name="train_error_short">Zu kurz. Sag den ganzen Satz.</string>
@@ -277,6 +280,52 @@
     <string name="phone_opening">Telefon wird geöffnet…</string>
     <string name="phone_started">Telefon-App geöffnet.</string>
     <string name="phone_waiting">Entsperre, dann öffnet die Telefon-App.</string>
+    <string name="own_phrase">Öffne %1$s</string>
+    <string name="own_brief">Öffnet %1$s</string>
+    <string name="own_desc">Sag „%1$s“ und %2$s öffnet sich. Mehr passiert nicht.</string>
+    <string name="own_opening">%1$s wird geöffnet…</string>
+    <string name="own_started">%1$s geöffnet.</string>
+    <string name="own_waiting">Entsperre, dann öffnet sich %1$s.</string>
+    <string name="own_add">Befehl hinzufügen</string>
+    <string name="own_add_desc">Wähle eine App und den Satz, der sie öffnet</string>
+    <string name="own_pick">Welche App soll ich öffnen?</string>
+    <string name="own_search">Apps suchen</string>
+    <string name="own_none">Keine App gefunden</string>
+    <string name="own_icon">Symbol</string>
+    <string name="own_icon_desc">Steht neben dem Befehl</string>
+    <string name="own_icon_change">Ändern</string>
+    <string name="own_icon_done">Fertig</string>
+    <string name="own_icon_app">Das Symbol von %1$s</string>
+    <string-array name="own_icon_names">
+        <item>Chat</item>
+        <item>E-Mail</item>
+        <item>Personen</item>
+        <item>Kalender</item>
+        <item>Kamera</item>
+        <item>Bild</item>
+        <item>Musik</item>
+        <item>Video</item>
+        <item>Nachrichten</item>
+        <item>Buch</item>
+        <item>Geldbörse</item>
+        <item>Einkauf</item>
+        <item>Arbeit</item>
+        <item>Essen</item>
+        <item>Sport</item>
+        <item>Spiel</item>
+        <item>Flugzeug</item>
+        <item>Zug</item>
+        <item>Karte</item>
+        <item>Wetter</item>
+        <item>Web</item>
+        <item>Haus</item>
+        <item>Herz</item>
+        <item>Stern</item>
+    </string-array>
+    <string name="own_remove">Befehl entfernen</string>
+    <string name="own_remove_question">„%1$s“ entfernen?</string>
+    <string name="own_remove_text">Deine Aufnahme davon wird auch gelöscht.</string>
+    <string name="own_remove_confirm">Entfernen</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">Zuhören</string>
@@ -320,6 +369,10 @@
     <string name="auto_start_desc">Hört von selbst wieder zu, sobald Shizuku läuft. Bis dahin geht es per Tipp auf eine Benachrichtigung.</string>
     <string name="vibrate_title">Vibrieren, wenn ich gehört werde</string>
     <string name="vibrate_desc">Ein kurzes Vibrieren, sobald der Satz erkannt wird.</string>
+    <string name="sound_title">Ton, wenn ich gehört werde</string>
+    <string name="sound_desc">Ein kurzer Ton, auch über Musik. Ist das Handy lautlos, ertönt er nur im Automodus.</string>
+    <string name="sound_car">Nur im Auto</string>
+    <string name="sound_always">Immer</string>
     <string name="glow_title">Bildschirmrand leuchten lassen</string>
     <string name="glow_desc">Wenn ich dich höre, leuchtet der Rand in deinen Farben, über jeder App. Nicht auf dem Sperrbildschirm.</string>
     <string name="glow_heard">Gehört</string>
