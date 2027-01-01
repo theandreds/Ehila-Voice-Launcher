@@ -60,19 +60,18 @@ internal fun SharePanel() {
     val context = LocalContext.current
     val link = Support.install ?: return
     val message = stringResource(R.string.share_message, link)
-    Panel {
-        Entry {
-            ActionRow(
-                R.drawable.ic_share,
-                stringResource(R.string.share_send),
-                stringResource(R.string.share_send_desc),
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message)
-                    context.startActivity(Intent.createChooser(send, null))
-                },
-            )
-        }
-        Entry { QrRow(link) }
+    Column {
+        LinkRow(
+            R.drawable.ic_line_send,
+            stringResource(R.string.share_send),
+            stringResource(R.string.share_send_desc),
+            onClick = {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message)
+                context.startActivity(Intent.createChooser(send, null))
+            },
+            first = true,
+        )
+        QrRow(link)
     }
 }
 
@@ -80,17 +79,15 @@ internal fun SharePanel() {
 @Composable
 internal fun SupportPanel() {
     val context = LocalContext.current
-    Panel {
-        Explanation(stringResource(R.string.support_title), stringResource(R.string.support_desc))
+    Column {
+        LinkNote(stringResource(R.string.support_title), stringResource(R.string.support_desc), first = true)
         Support.donations.forEach { (name, address) ->
-            Entry {
-                ActionRow(
-                    R.drawable.ic_heart,
-                    stringResource(R.string.donate_with, name),
-                    stringResource(R.string.donate_desc),
-                    onClick = { context.openPage(address) },
-                )
-            }
+            LinkRow(
+                R.drawable.ic_line_heart,
+                stringResource(R.string.donate_with, name),
+                stringResource(R.string.donate_desc),
+                onClick = { context.openPage(address) },
+            )
         }
     }
 }
@@ -100,24 +97,21 @@ internal fun SupportPanel() {
 internal fun FeedbackPanel() {
     val context = LocalContext.current
     val issues = Support.issues ?: return
-    Panel {
-        Entry {
-            ActionRow(
-                R.drawable.ic_flask,
-                stringResource(R.string.feedback_problem),
-                stringResource(R.string.feedback_problem_desc),
-                onClick = { context.openPage("$issues/new?template=bug_report.yml") },
-            )
-        }
-        Entry {
-            ActionRow(
-                R.drawable.ic_spark,
-                stringResource(R.string.feedback_idea),
-                stringResource(R.string.feedback_idea_desc),
-                onClick = { context.openPage("$issues/new?template=idea.yml") },
-            )
-        }
-        Entry { Label(stringResource(R.string.feedback_public), stringResource(R.string.feedback_public_desc)) }
+    Column {
+        LinkRow(
+            R.drawable.ic_line_alert,
+            stringResource(R.string.feedback_problem),
+            stringResource(R.string.feedback_problem_desc),
+            onClick = { context.openPage("$issues/new?template=bug_report.yml") },
+            first = true,
+        )
+        LinkRow(
+            R.drawable.ic_line_bulb,
+            stringResource(R.string.feedback_idea),
+            stringResource(R.string.feedback_idea_desc),
+            onClick = { context.openPage("$issues/new?template=idea.yml") },
+        )
+        LinkNote(stringResource(R.string.feedback_public), stringResource(R.string.feedback_public_desc))
     }
 }
 
@@ -130,8 +124,8 @@ private fun Context.openPage(address: String) {
 private fun QrRow(link: String) {
     var open by remember { mutableStateOf(false) }
     Column(Modifier.centredOnOpening(link.takeIf { open })) {
-        ActionRow(
-            R.drawable.ic_qr,
+        LinkRow(
+            R.drawable.ic_line_qr,
             stringResource(R.string.share_qr),
             stringResource(R.string.share_qr_desc),
             onClick = { open = !open },
