@@ -38,6 +38,8 @@
     <string name="status_paused_locked">屏幕已锁定。</string>
     <string name="status_paused_cooldown">Claude 刚刚打开。</string>
     <string name="status_paused_mic_busy">其他应用（例如 Claude）正在使用麦克风。</string>
+    <string name="status_paused_hours">当前不在聆听时段内。</string>
+    <string name="status_paused_idle">解锁手机即可继续聆听。</string>
     <string name="status_error_models">无法加载语音模型。</string>
     <string name="status_error_mic">无法打开麦克风。</string>
     <string name="status_error_permission">缺少麦克风权限。</string>
@@ -296,6 +298,13 @@
     <!-- Settings: while listening. -->
     <string name="locked_title">熄屏时聆听</string>
     <string name="locked_desc">手机锁定时也能听到你，解锁后立即打开 Claude。会更耗电。</string>
+    <string name="hours_title">仅在特定时段聆听</string>
+    <string name="hours_desc">时段之外麦克风保持关闭，亮屏时也一样。更省电。</string>
+    <string name="hours_from">从 %1$s</string>
+    <string name="hours_until">到 %1$s</string>
+    <string name="idle_title">不使用时暂停</string>
+    <string name="idle_desc">熄屏一段时间后停止聆听，解锁手机后恢复。更省电。</string>
+    <string name="idle_label">闲置 %1$d 分钟后</string>
     <string name="auto_start_title">重启后恢复</string>
     <string name="auto_start_desc">Shizuku 运行后自动恢复聆听。在此之前，可通过通知一键恢复。</string>
     <string name="vibrate_title">听到我时振动</string>

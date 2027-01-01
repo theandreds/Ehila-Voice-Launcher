@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import io.github.serifdrms.heyclaude.launch.LaunchMethod
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
+import io.github.serifdrms.heyclaude.service.ListeningHours
 import io.github.serifdrms.heyclaude.wakeword.ModelCatalog
 import io.github.serifdrms.heyclaude.wakeword.PersonalStore
 import kotlin.math.abs
@@ -53,6 +54,38 @@ class AppSettings(context: Context) {
 
     /** Keep listening while the screen is off or locked. Uses more battery. */
     var listenWhenLocked by flag(KEY_LISTEN_LOCKED, true)
+
+    /** Listen only between two times of the day. */
+    var hoursOn by flag(KEY_HOURS, false)
+
+    /** The two times, in minutes since midnight. */
+    var hoursFrom by minuteOfDay(KEY_HOURS_FROM, 7 * 60)
+    var hoursUntil by minuteOfDay(KEY_HOURS_UNTIL, 23 * 60)
+
+    /** The hours to listen in, or null for always. */
+    val listeningHours: ListeningHours? get() = if (hoursOn) ListeningHours(hoursFrom, hoursUntil) else null
+
+    /** Stop listening once the phone hasn't been used for [idleMinutes]. */
+    var idlePause by flag(KEY_IDLE, false)
+
+    var idleMinutes: Int
+        get() {
+            val saved = prefs.getInt(KEY_IDLE_MINUTES, DEFAULT_IDLE_MINUTES)
+            return IDLE_STOPS.minBy { abs(it - saved) }
+        }
+        set(value) = prefs.edit { putInt(KEY_IDLE_MINUTES, value) }
+
+    private var pausesListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    /** Tells the running service when it may have to pause or resume. */
+    fun onPausesChanged(block: (() -> Unit)?) {
+        pausesListener?.let(prefs::unregisterOnSharedPreferenceChangeListener)
+        pausesListener = block?.let { callback ->
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key in PAUSE_KEYS) callback()
+            }.also(prefs::registerOnSharedPreferenceChangeListener)
+        }
+    }
 
     /** Name of the light/dark choice; see ThemeMode. */
     var themeMode by text(KEY_THEME_MODE)
@@ -170,7 +203,9 @@ class AppSettings(context: Context) {
                 in PORTABLE_FLAGS -> if (value is Boolean) putBoolean(key, value)
                 in PORTABLE_THRESHOLDS ->
                     if (value is Number) putFloat(key, value.toFloat().coerceIn(MIN_THRESHOLD, MAX_THRESHOLD))
-                KEY_COOLDOWN -> if (value is Number) putInt(key, value.toInt())
+                KEY_COOLDOWN, KEY_IDLE_MINUTES -> if (value is Number) putInt(key, value.toInt())
+                KEY_HOURS_FROM, KEY_HOURS_UNTIL ->
+                    if (value is Number) putInt(key, value.toInt().coerceIn(0, LAST_MINUTE))
                 // Becomes part of a file name, so take only ids the app could have made itself.
                 KEY_PHRASE -> if (value is String && isKnownPhrase(value)) putString(key, value)
                 else -> if (value is String) putString(key, value)
@@ -196,6 +231,13 @@ class AppSettings(context: Context) {
         override fun getValue(thisRef: AppSettings, property: KProperty<*>) = prefs.getBoolean(key, default)
         override fun setValue(thisRef: AppSettings, property: KProperty<*>, value: Boolean) =
             prefs.edit { putBoolean(key, value) }
+    }
+
+    private fun minuteOfDay(key: String, default: Int) = object : ReadWriteProperty<AppSettings, Int> {
+        override fun getValue(thisRef: AppSettings, property: KProperty<*>) =
+            prefs.getInt(key, default).coerceIn(0, LAST_MINUTE)
+        override fun setValue(thisRef: AppSettings, property: KProperty<*>, value: Int) =
+            prefs.edit { putInt(key, value) }
     }
 
     private fun text(key: String) = object : ReadWriteProperty<AppSettings, String?> {
@@ -225,12 +267,18 @@ class AppSettings(context: Context) {
         private const val KEY_LAUNCH_METHOD = "launch_method"
         private const val KEY_LISTEN_LOCKED = "listen_when_locked"
         private const val KEY_COOLDOWN = "cooldown_seconds"
+        private const val KEY_HOURS = "listening_hours"
+        private const val KEY_HOURS_FROM = "listening_hours_from"
+        private const val KEY_HOURS_UNTIL = "listening_hours_until"
+        private const val KEY_IDLE = "idle_pause"
+        private const val KEY_IDLE_MINUTES = "idle_minutes"
 
         private val PORTABLE_FLAGS =
-            setOf(KEY_AUTO_START, KEY_PHONE_COLORS, KEY_VIBRATE, KEY_LISTEN_LOCKED, KEY_CAR_AUTO)
+            setOf(KEY_AUTO_START, KEY_PHONE_COLORS, KEY_VIBRATE, KEY_LISTEN_LOCKED, KEY_CAR_AUTO, KEY_HOURS, KEY_IDLE)
         private val PORTABLE_THRESHOLDS = setOf(KEY_THRESHOLD_BUNDLED, KEY_THRESHOLD_PERSONAL)
         private val SENSITIVITY_KEYS = PORTABLE_THRESHOLDS + KEY_CAR_MODE + KEY_CAR_AUTO
-        private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS +
+        private val PAUSE_KEYS = setOf(KEY_HOURS, KEY_HOURS_FROM, KEY_HOURS_UNTIL, KEY_IDLE, KEY_IDLE_MINUTES)
+        private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS + PAUSE_KEYS +
             setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_GLOW)
 
         // The model's author found that real voices need a low threshold.
@@ -239,6 +287,8 @@ class AppSettings(context: Context) {
         private const val MIN_THRESHOLD = 0.05f
         private const val MAX_THRESHOLD = 0.9f
         private const val DEFAULT_COOLDOWN = 3
+        private const val DEFAULT_IDLE_MINUTES = 15
+        private const val LAST_MINUTE = 24 * 60 - 1
 
         // Chosen by measuring recognition against false alarms on simulated Italian speech.
         private val PERSONAL_STOPS = listOf(0.8f, 0.73f, 0.66f, 0.59f, 0.52f, 0.45f, 0.38f)
@@ -246,5 +296,8 @@ class AppSettings(context: Context) {
 
         /** Seconds the slider can stop at. */
         val COOLDOWN_STOPS = listOf(1, 2, 3, 4, 5)
+
+        /** Minutes without use the other slider can stop at. */
+        val IDLE_STOPS = listOf(1, 2, 5, 10, 15, 30, 60)
     }
 }

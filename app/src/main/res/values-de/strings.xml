@@ -38,6 +38,8 @@
     <string name="status_paused_locked">Der Bildschirm ist gesperrt.</string>
     <string name="status_paused_cooldown">Claude wurde gerade geöffnet.</string>
     <string name="status_paused_mic_busy">Eine andere App (z. B. Claude) verwendet das Mikrofon.</string>
+    <string name="status_paused_hours">Außerhalb der Zuhörzeiten.</string>
+    <string name="status_paused_idle">Entsperre das Smartphone, um weiter zuzuhören.</string>
     <string name="status_error_models">Die Sprachmodelle konnten nicht geladen werden.</string>
     <string name="status_error_mic">Das Mikrofon konnte nicht geöffnet werden.</string>
     <string name="status_error_permission">Die Mikrofonberechtigung fehlt.</string>
@@ -297,6 +299,13 @@
     <!-- Settings: while listening. -->
     <string name="locked_title">Bei ausgeschaltetem Bildschirm zuhören</string>
     <string name="locked_desc">Hört dich auch bei gesperrtem Smartphone und öffnet Claude, sobald du es entsperrst. Braucht mehr Akku.</string>
+    <string name="hours_title">Nur zu bestimmten Zeiten zuhören</string>
+    <string name="hours_desc">Außerhalb bleibt das Mikrofon aus, auch bei eingeschaltetem Bildschirm. Braucht weniger Akku.</string>
+    <string name="hours_from">Von %1$s</string>
+    <string name="hours_until">Bis %1$s</string>
+    <string name="idle_title">Pause bei Nichtnutzung</string>
+    <string name="idle_desc">Bei ausgeschaltetem Bildschirm endet das Zuhören nach einer Weile und beginnt wieder beim Entsperren. Braucht weniger Akku.</string>
+    <string name="idle_label">Nach %1$d min ohne Nutzung</string>
     <string name="auto_start_title">Nach einem Neustart fortsetzen</string>
     <string name="auto_start_desc">Hört von selbst wieder zu, sobald Shizuku läuft. Bis dahin geht es per Tipp auf eine Benachrichtigung.</string>
     <string name="vibrate_title">Vibrieren, wenn ich gehört werde</string>

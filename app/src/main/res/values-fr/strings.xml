@@ -38,6 +38,8 @@
     <string name="status_paused_locked">L\'écran est verrouillé.</string>
     <string name="status_paused_cooldown">Claude vient de s\'ouvrir.</string>
     <string name="status_paused_mic_busy">Une autre appli (p. ex. Claude) utilise le micro.</string>
+    <string name="status_paused_hours">En dehors des heures d\'écoute.</string>
+    <string name="status_paused_idle">Déverrouillez le téléphone pour reprendre l\'écoute.</string>
     <string name="status_error_models">Impossible de charger les modèles vocaux.</string>
     <string name="status_error_mic">Impossible d\'ouvrir le micro.</string>
     <string name="status_error_permission">L\'autorisation du micro est manquante.</string>
@@ -298,6 +300,13 @@
     <!-- Settings: while listening. -->
     <string name="locked_title">Écouter écran éteint</string>
     <string name="locked_desc">Vous entend aussi téléphone verrouillé, puis ouvre Claude dès le déverrouillage. Consomme plus de batterie.</string>
+    <string name="hours_title">Écouter seulement à certaines heures</string>
+    <string name="hours_desc">En dehors, le micro reste coupé, même écran allumé. Consomme moins de batterie.</string>
+    <string name="hours_from">De %1$s</string>
+    <string name="hours_until">À %1$s</string>
+    <string name="idle_title">Pause en cas d\'inactivité</string>
+    <string name="idle_desc">Écran éteint, l\'écoute s\'arrête après un moment et reprend au déverrouillage. Consomme moins de batterie.</string>
+    <string name="idle_label">Après %1$d min sans utilisation</string>
     <string name="auto_start_title">Reprendre après un redémarrage</string>
     <string name="auto_start_desc">Reprend l\'écoute toute seule dès que Shizuku est actif. D\'ici là, une notification permet de le faire d\'un geste.</string>
     <string name="vibrate_title">Vibrer quand il m\'entend</string>

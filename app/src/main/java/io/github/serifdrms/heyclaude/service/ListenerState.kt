@@ -17,6 +17,12 @@ sealed interface ListenerStatus {
     data object PausedLocked : ListenerStatus
     data object PausedCooldown : ListenerStatus
     data object PausedMicBusy : ListenerStatus
+
+    /** Outside the hours chosen for listening. */
+    data object PausedHours : ListenerStatus
+
+    /** The phone hasn't been used for a while. */
+    data object PausedIdle : ListenerStatus
     data class Error(val reason: ErrorReason, val detail: String? = null) : ListenerStatus
 
     /** Switched on, even if it is pausing at the moment. */

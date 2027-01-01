@@ -112,7 +112,11 @@ internal fun MainPages(
     LifecycleResumeEffect(Unit) {
         setup = readSetup(context)
         ShizukuBridge.refresh()
-        if (ListenerState.status.value == ListenerStatus.PausedLocked) ListenerService.recheck(context)
+        when (ListenerState.status.value) {
+            ListenerStatus.PausedLocked, ListenerStatus.PausedHours, ListenerStatus.PausedIdle ->
+                ListenerService.recheck(context)
+            else -> Unit
+        }
         onPauseOrDispose { }
     }
 

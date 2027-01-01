@@ -178,7 +178,13 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 
 Shizuku sleeps until it's needed and costs practically nothing. The detection pipeline takes about 1.9 ms per 80 ms chunk on a single desktop CPU core (about 2.4%); phone cores are slower, but it stays a small fraction of one core. While the room is quiet a [sound gate](app/src/main/java/io/github/serifdrms/heyclaude/audio/SoundGate.kt) skips it altogether.
 
-Listening with the screen off keeps the processor awake, which is the largest part of the consumption. Turn off **Listen with the screen off** to avoid it.
+Listening with the screen off keeps the processor awake, which is probably the largest part of the consumption: Android holds it awake for as long as any app records, even in silence. So what helps is closing the microphone. Three options in **Settings** do that:
+
+- **Listen only at certain hours.** Outside them the microphone is off, even with the screen on. After the hours begin, Android may take a few minutes to wake the app.
+- **Pause when not in use.** With the screen off, listening stops between 1 and 60 minutes after the phone was last unlocked or the phrase was last heard. It comes back when you unlock the phone.
+- **Listen with the screen off.** Turn it off to listen only while the phone is unlocked.
+
+Neither of the first two applies while car mode is on.
 
 ## Training your own wake word
 
@@ -221,7 +227,7 @@ Unit tests run on the plain JVM:
 
 Not promises, but good places to help:
 
-- **When to listen.** Only at certain hours, in the car, while charging, or not with a low battery.
+- **When to listen.** Only while charging, or not with a low battery.
 - **Commands of your own.** A phrase of your choice, followed by one or more actions.
 - **A diary of what was heard.** Mark mistakes, so that the app adjusts its sensitivity.
 - **A desk clock** that keeps listening while the phone charges.
