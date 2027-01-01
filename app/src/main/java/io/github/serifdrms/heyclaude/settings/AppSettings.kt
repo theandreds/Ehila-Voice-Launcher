@@ -90,6 +90,9 @@ class AppSettings(context: Context) {
     /** Name of the light/dark choice; see ThemeMode. */
     var themeMode by text(KEY_THEME_MODE)
 
+    /** Ehilà Test only: shows the new style that is being tried out. Not in a backup. */
+    var newStyle by flag(KEY_NEW_STYLE, false)
+
     /** The two custom colours as six numbers: hue, saturation and lightness of each. */
     var customColors by text(KEY_CUSTOM_COLORS)
 
@@ -268,6 +271,7 @@ class AppSettings(context: Context) {
         private const val KEY_PHONE_COLORS = "phone_colors"
         private const val KEY_THEME = "theme"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_NEW_STYLE = "new_style"
         private const val KEY_CUSTOM_COLORS = "custom_colors"
         private const val KEY_VIBRATE = "vibrate"
         private const val KEY_GLOW = "edge_glow"

@@ -86,6 +86,10 @@ internal fun rememberSmoothLoudness(): State<Float> {
  */
 @Composable
 internal fun Orb(state: OrbState, loudness: State<Float>, actionLabel: String, onClick: () -> Unit) {
+    if (calmStyle) {
+        Dial(state, loudness, actionLabel, onClick)
+        return
+    }
     val look = LocalLook.current
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
@@ -252,6 +256,7 @@ private fun rememberRingPushes(): List<State<Float>> {
 internal fun DrawScope.orbLight(
     look: Look, dark: Boolean, center: Offset, half: Float, on: Float, turn: Float, fade: Float = 1f,
 ) {
+    if (look.relief != null) return // The new style has shadows, not light.
     val strength = (0.16f + 0.84f * on) * fade
     // Light shows less on a bright page, so there it needs more colour.
     val rich = if (dark) 1f else 1.45f

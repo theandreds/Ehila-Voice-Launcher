@@ -103,52 +103,67 @@ internal fun HomePage(
                 .padding(start = 6.dp)
                 .handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds },
         )
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.mark(LocalTourMarks.current, TourStop.MICROPHONE)) {
-            Orb(
-                state = when {
-                    !running -> OrbState.OFF
-                    heard -> OrbState.HEARD
-                    status == ListenerStatus.Listening -> OrbState.LISTENING
-                    else -> OrbState.PAUSED
-                },
-                loudness = loudness,
-                actionLabel = hint,
-            ) {
-                when {
-                    running -> ListenerService.stopByUser(context)
-                    setup.microphone -> ListenerService.start(context)
-                    else -> microphone.launch(Manifest.permission.RECORD_AUDIO)
+        val microphoneButton = @Composable {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.mark(LocalTourMarks.current, TourStop.MICROPHONE)) {
+                Orb(
+                    state = when {
+                        !running -> OrbState.OFF
+                        heard -> OrbState.HEARD
+                        status == ListenerStatus.Listening -> OrbState.LISTENING
+                        else -> OrbState.PAUSED
+                    },
+                    loudness = loudness,
+                    actionLabel = hint,
+                ) {
+                    when {
+                        running -> ListenerService.stopByUser(context)
+                        setup.microphone -> ListenerService.start(context)
+                        else -> microphone.launch(Manifest.permission.RECORD_AUDIO)
+                    }
                 }
             }
         }
-        AnimatedContent(
-            targetState = title to detail,
-            transitionSpec = {
-                (fadeIn(tween(350, 80)) + slideInVertically(tween(350, 80)) { it / 5 }) togetherWith fadeOut(tween(140))
-            },
-            contentAlignment = Alignment.Center,
-            label = "status",
-            modifier = Modifier.appear(2),
-        ) { (shownTitle, shownDetail) ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(shownTitle, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(4.dp))
+        val words = @Composable {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                AnimatedContent(
+                    targetState = title to detail,
+                    transitionSpec = {
+                        (fadeIn(tween(350, 80)) + slideInVertically(tween(350, 80)) { it / 5 }) togetherWith fadeOut(tween(140))
+                    },
+                    contentAlignment = Alignment.Center,
+                    label = "status",
+                    modifier = Modifier.appear(2),
+                ) { (shownTitle, shownDetail) ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                        Text(shownTitle, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            shownDetail,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
                 Text(
-                    shownDetail,
-                    style = MaterialTheme.typography.bodyLarge,
+                    hint,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
+                    modifier = Modifier.appear(3),
                 )
+                Spacer(Modifier.height(4.dp))
             }
         }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            hint,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.appear(3),
-        )
-        Spacer(Modifier.height(4.dp))
+        if (calmStyle) {
+            Spacer(Modifier.height(36.dp))
+            words()
+            Spacer(Modifier.height(28.dp))
+            microphoneButton()
+        } else {
+            microphoneButton()
+            words()
+        }
     }
     val driving by ListenerState.driving.collectAsStateWithLifecycle()
     CarCard(

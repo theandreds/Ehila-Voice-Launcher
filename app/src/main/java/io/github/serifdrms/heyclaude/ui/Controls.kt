@@ -191,7 +191,11 @@ internal fun GradientSwitch(checked: Boolean) {
     )
     val fill = animateFloatAsState(if (checked) 1f else 0f, tween(260), label = "fill")
     val brush = accentBrush()
-    Canvas(Modifier.size(54.dp, 32.dp)) {
+    Canvas(
+        Modifier
+            .size(54.dp, 32.dp)
+            .raised(CircleShape, 1.5.dp),
+    ) {
         val radius = CornerRadius(size.height / 2)
         drawRoundRect(scheme.surfaceContainerHighest, cornerRadius = radius)
         drawRoundRect(brush, cornerRadius = radius, alpha = fill.value)
@@ -232,6 +236,7 @@ internal fun Segmented(
     modifier: Modifier = Modifier,
     icons: List<Int>? = null,
 ) {
+    val calm = calmStyle
     val look = LocalLook.current
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
@@ -243,10 +248,15 @@ internal fun Segmented(
             .fillMaxWidth()
             .clip(CircleShape)
             .background(scheme.surfaceContainerHighest)
+            .sunken(CircleShape)
             .padding(4.dp)
             .drawBehind {
                 val cell = size.width / options.size
                 val x = cell * position.value
+                if (calm) {
+                    drawRoundRect(look.action, Offset(x, 0f), Size(cell, size.height), CornerRadius(size.height / 2))
+                    return@drawBehind
+                }
                 drawRoundRect(
                     Brush.linearGradient(
                         listOf(look.accentStart, look.accentEnd), Offset(x, 0f), Offset(x + cell, size.height),
@@ -257,7 +267,12 @@ internal fun Segmented(
     ) {
         options.forEachIndexed { index, text ->
             val color by animateColorAsState(
-                if (index == selected) look.onAccent else scheme.onSurfaceVariant, tween(220), label = "segment text",
+                when {
+                    index != selected -> scheme.onSurfaceVariant
+                    calm -> look.onAction
+                    else -> look.onAccent
+                },
+                tween(220), label = "segment text",
             )
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

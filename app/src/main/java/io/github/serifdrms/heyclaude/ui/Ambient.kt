@@ -42,6 +42,7 @@ internal fun MicrophoneLight(strength: Float, loudness: () -> Float, share: () -
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Canvas(Modifier.fillMaxSize()) {
         drawRect(look.background)
+        if (look.relief != null) return@Canvas
         val from = source() ?: return@Canvas
         val light = share() * power.value
         // On a light page only strong colour reads as light; pale tones vanish.
@@ -57,6 +58,7 @@ internal fun MicrophoneLight(strength: Float, loudness: () -> Float, share: () -
  */
 @Composable
 internal fun LavaLight(loudness: () -> Float, share: () -> Float = { 1f }) {
+    if (calmStyle) return
     val look = LocalLook.current
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val loud by rememberUpdatedState(loudness)

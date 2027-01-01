@@ -28,6 +28,7 @@ import kotlinx.coroutines.delay
 /** Fades and lifts an element in; a higher [order] starts a little later. */
 @Composable
 internal fun Modifier.appear(order: Int): Modifier {
+    val strategy = fading
     val shown = remember { Animatable(0f) }
     val revealed = LocalRevealed.current
     LaunchedEffect(revealed) {
@@ -36,6 +37,7 @@ internal fun Modifier.appear(order: Int): Modifier {
         shown.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessLow))
     }
     return graphicsLayer {
+        compositingStrategy = strategy
         alpha = shown.value.coerceIn(0f, 1f)
         translationY = (1f - shown.value) * 28.dp.toPx()
     }

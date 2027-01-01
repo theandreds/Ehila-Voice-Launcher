@@ -53,7 +53,8 @@ internal fun CarCard(on: Boolean, description: String, modifier: Modifier = Modi
         border = BorderStroke(1.dp, if (on) look.accentStart.copy(alpha = 0.45f) else look.hairline),
         modifier = modifier
             .enter(Entrance.RISE)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .raised(RoundedCornerShape(28.dp)),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

@@ -246,8 +246,10 @@ fun EhilaTheme(content: @Composable () -> Unit) {
     }
     val preset = LookChoice.preset(context)
     val accent = if (preset == ThemePreset.CUSTOM) LookChoice.custom(context) else preset.accent
-    val (colors, look) = remember(preset, accent, dark, context) {
+    val newStyle = LookChoice.newStyle(context)
+    val (colors, look) = remember(preset, accent, dark, newStyle, context) {
         when {
+            newStyle -> calmScheme(dark).let { it to calmLook(LookChoice.accentColors(context, preset), it, dark) }
             preset == ThemePreset.PHONE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
                 scheme to phoneLook(scheme, dark)
@@ -283,6 +285,6 @@ fun EhilaTheme(content: @Composable () -> Unit) {
     }
 
     CompositionLocalProvider(LocalLook provides look) {
-        MaterialTheme(colorScheme = colors, typography = Type, content = content)
+        MaterialTheme(colorScheme = colors, typography = if (newStyle) remember { calmType(Type) } else Type, content = content)
     }
 }

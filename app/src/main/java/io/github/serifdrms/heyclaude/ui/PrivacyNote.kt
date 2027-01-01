@@ -40,6 +40,7 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
+            .raised(shape, 4.dp)
             .clip(shape)
             .background(scheme.surfaceContainer.copy(alpha = 0.8f))
             .border(1.dp, LocalLook.current.hairline, shape)
