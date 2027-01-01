@@ -119,17 +119,16 @@
     <string name="tour_settings">主题、通知、备份等一切设置。在此输入即可快速找到选项。</string>
     <string name="tour_done">知道了</string>
 
-    <!-- Voice page: phrases and sensitivity. -->
+    <!-- Voice page: phrases; sensitivity (home page). -->
     <string name="group_phrase">唤醒词</string>
     <string name="phrase_bundled_desc">内置。英语口音效果最佳。</string>
     <string name="phrase_personal_desc">已用你的声音训练</string>
     <string name="phrase_delete">删除“%1$s”</string>
     <string name="train_open">用我的声音训练唤醒词</string>
     <string name="sensitivity_title">灵敏度</string>
-    <string name="sensitivity_desc">听不到你时调高，自行打开时调低。</string>
     <string name="sensitivity_low">更严格</string>
     <string name="sensitivity_high">更易触发</string>
-    <string name="sensitivity_car">车载模式已开启：无论这里如何选择，都会以最高灵敏度响应。</string>
+    <string name="sensitivity_car">车载模式下为最高</string>
     <string name="car_title">车载模式</string>
     <string name="car_desc">点按一下，音乐声大时我也能听到你。</string>
     <string name="car_on_desc">音乐声大时我也能听到你。Claude 可能更常自行打开，下车后请关闭。</string>
@@ -150,7 +149,7 @@
     <string name="test_good">已识别</string>
     <string name="test_good_desc">当前设置效果良好。</string>
     <string name="test_close">差一点</string>
-    <string name="test_close_desc">请稍微调高灵敏度，或靠近手机再试。</string>
+    <string name="test_close_desc">请在主页稍微调高灵敏度，或靠近手机再试。</string>
     <string name="test_miss">未识别</string>
     <string name="test_miss_desc">请再试一次。如果多次失败，请用你的声音训练。</string>
     <string name="test_busy">麦克风被占用</string>

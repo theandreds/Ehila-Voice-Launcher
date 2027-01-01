@@ -35,9 +35,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -75,6 +78,13 @@ internal val ORB_SYMBOL = 64.dp
 
 internal enum class OrbState { OFF, PAUSED, LISTENING, HEARD }
 
+/** How far the light reaches, which follows the sensitivity: [share] is 0..1, [pulse] a ring sent out at each step. */
+@Stable
+internal class Reach {
+    var share by mutableFloatStateOf(0.5f)
+    val pulse = Animatable(1f)
+}
+
 /** Loudness that rises and falls softly instead of jumping with every audio chunk. */
 @Composable
 internal fun rememberSmoothLoudness(): State<Float> {
@@ -88,7 +98,13 @@ internal fun rememberSmoothLoudness(): State<Float> {
  * recognised. Tapping it starts or stops.
  */
 @Composable
-internal fun Orb(state: OrbState, loudness: State<Float>, actionLabel: String, onClick: () -> Unit) {
+internal fun Orb(
+    state: OrbState,
+    loudness: State<Float>,
+    actionLabel: String,
+    reach: Reach? = null,
+    onClick: () -> Unit,
+) {
     val look = LocalLook.current
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
@@ -142,7 +158,8 @@ internal fun Orb(state: OrbState, loudness: State<Float>, actionLabel: String, o
             val center = Offset(size.width / 2, size.height / 2)
             val half = size.minDimension * ORB_HALF
             val swell = 1f + (0.07f * breath.value + 0.38f * loudness.value * voice.value) * on
-            orbLight(look, dark, center, half * swell, on, drift.value * 2f * PI.toFloat())
+            val wide = 1f + 0.24f * ((reach?.share ?: 0.5f) - 0.5f)
+            orbLight(look, dark, center, half * swell * wide, on, drift.value * 2f * PI.toFloat())
 
             // Thin rings that travel outward. The voice pushes them, each a little after the one before.
             if (on > 0.02f) {
@@ -158,6 +175,16 @@ internal fun Orb(state: OrbState, loudness: State<Float>, actionLabel: String, o
                         style = Stroke((1f + 0.8f * sound).dp.toPx()),
                     )
                 }
+            }
+
+            val step = reach?.pulse?.value ?: 1f
+            if (step < 1f) {
+                drawCircle(
+                    look.glow.copy(alpha = 0.55f * (1f - step) * on),
+                    radius = half * (0.24f + 0.58f * step),
+                    center = center,
+                    style = Stroke((0.5f + 2.5f * (1f - step)).dp.toPx()),
+                )
             }
 
             // Recognised: a soft wave of light, brightest at its crest

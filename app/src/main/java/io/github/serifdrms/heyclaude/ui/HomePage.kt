@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** The microphone with its light, what the app is doing, car mode, and what is missing if anything is. */
+/** The microphone with its light and the sensitivity, what the app is doing, car mode, and what is missing if anything is. */
 @Composable
 internal fun HomePage(
     status: ListenerStatus,
@@ -65,6 +65,9 @@ internal fun HomePage(
     method: LaunchMethod,
     carMode: Boolean,
     onCarMode: (Boolean) -> Unit,
+    threshold: Float,
+    stops: List<Float>,
+    onThreshold: (Float) -> Unit,
     onSetupChanged: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -93,6 +96,9 @@ internal fun HomePage(
     }
     val hint = stringResource(if (running) R.string.orb_stop else R.string.orb_start)
 
+    val driving by ListenerState.driving.collectAsStateWithLifecycle()
+    val reach = remember { Reach() }
+
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Wordmark(Modifier.handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds })
         Box(contentAlignment = Alignment.Center, modifier = Modifier.mark(LocalTourMarks.current, TourStop.MICROPHONE)) {
@@ -105,6 +111,7 @@ internal fun HomePage(
                 },
                 loudness = loudness,
                 actionLabel = hint,
+                reach = reach,
             ) {
                 when {
                     running -> ListenerService.stopByUser(context)
@@ -113,6 +120,14 @@ internal fun HomePage(
                 }
             }
         }
+        Sensitivity(
+            threshold, stops, carMode = carMode || driving, reach,
+            Modifier
+                .findable(Option.SENSITIVITY)
+                .appear(1),
+            onThreshold,
+        )
+        Spacer(Modifier.height(Space.large))
         AnimatedContent(
             targetState = title to detail,
             transitionSpec = {
@@ -139,8 +154,7 @@ internal fun HomePage(
             modifier = Modifier.appear(3),
         )
     }
-    val driving by ListenerState.driving.collectAsStateWithLifecycle()
-    CarCard(
+    CarButton(
         on = carMode || driving,
         description = stringResource(
             when {

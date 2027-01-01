@@ -8,6 +8,8 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Listening hours: outside them the microphone stays off. They can run past midnight.
 - Pause when not in use: with the screen off, listening stops some minutes after the phone was last used, 15 unless changed, and comes back when it is unlocked. Both are off by default and don't apply in car mode.
 - Home page: car mode is a large switch right below the microphone. What is chosen once has moved away from there: the voice commands to the Voice page, and the automatic car mode to the settings. The note that everything stays on the phone is a quiet line of text below.
+- The sensitivity is on the home page too, a ruler to slide right below the microphone instead of a part of the Voice page; the light of the microphone follows it. While car mode is on it rests at its highest, and your own level comes back afterwards.
+- Car mode is a pill like the one of the navigation, filled with the accent while it is on, instead of a dark card with a switch.
 - The setup shows on the home page only while something is missing, and only what is missing. The whole list is in the settings.
 - The `debug` variant is now a separate app, Ehilà Test, with its own name and icon. It installs next to the real one.
 - Restoring a backup also brings back the options that were at their default when it was saved. Before, an option changed since then stayed changed.

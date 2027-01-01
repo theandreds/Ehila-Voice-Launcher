@@ -194,7 +194,7 @@ internal fun Guide(
 @Composable
 private fun Welcome(loudness: State<Float>, onNext: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Orb(OrbState.LISTENING, loudness, stringResource(R.string.guide_start), onNext)
+        Orb(OrbState.LISTENING, loudness, stringResource(R.string.guide_start), onClick = onNext)
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.appear(1)) {
             Text(
                 stringResource(R.string.guide_welcome),
@@ -254,7 +254,7 @@ private fun Ready(
                 if (microphone) OrbState.HEARD else OrbState.OFF,
                 loudness,
                 stringResource(if (microphone) R.string.guide_finish else R.string.guide_finish_open),
-                onDone,
+                onClick = onDone,
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.appear(1)) {

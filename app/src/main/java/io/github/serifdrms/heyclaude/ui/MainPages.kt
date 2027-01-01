@@ -206,6 +206,12 @@ internal fun MainPages(
                                 carMode = it
                                 settings.carMode = it
                             },
+                            threshold = threshold,
+                            stops = remember(active) { settings.sensitivityStops },
+                            onThreshold = {
+                                threshold = it
+                                settings.threshold = it
+                            },
                         ) {
                             setup = readSetup(context)
                         }
@@ -215,9 +221,6 @@ internal fun MainPages(
                             saved = saved,
                             active = active,
                             canTrain = setup.microphone,
-                            threshold = threshold,
-                            stops = remember(active) { settings.sensitivityStops },
-                            carMode = carMode || driving,
                             onChooseBundled = { choose(bundled.id) },
                             onChoose = { choose(it) },
                             onDelete = {
@@ -226,10 +229,6 @@ internal fun MainPages(
                                 saved = store.list()
                             },
                             onTrain = onTrain,
-                            onThreshold = {
-                                threshold = it
-                                settings.threshold = it
-                            },
                             commands = commands,
                             onTrainCommand = onTrainCommand,
                         )

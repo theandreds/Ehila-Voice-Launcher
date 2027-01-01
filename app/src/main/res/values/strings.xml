@@ -124,17 +124,16 @@
     <string name="tour_settings">Theme, notifications, backup and everything else. Type here to find an option right away.</string>
     <string name="tour_done">Got it</string>
 
-    <!-- Voice page: phrases and sensitivity. -->
+    <!-- Voice page: phrases; sensitivity (home page). -->
     <string name="group_phrase">Wake phrase</string>
     <string name="phrase_bundled_desc">Included. Works best with an English accent.</string>
     <string name="phrase_personal_desc">Trained on your voice</string>
     <string name="phrase_delete">Delete “%1$s”</string>
     <string name="train_open">Train a phrase with my voice</string>
     <string name="sensitivity_title">Sensitivity</string>
-    <string name="sensitivity_desc">Raise it if Claude doesn\'t hear you, lower it if it opens by itself.</string>
     <string name="sensitivity_low">Stricter</string>
     <string name="sensitivity_high">Reacts more easily</string>
-    <string name="sensitivity_car">Car mode is on: I react as easily as possible, whatever you choose here.</string>
+    <string name="sensitivity_car">At its highest while car mode is on</string>
     <string name="car_title">Car mode</string>
     <string name="car_desc">One tap, and I hear you over loud music.</string>
     <string name="car_on_desc">I hear you over loud music. Claude may open by itself more often, so switch it off when you get out.</string>
@@ -155,7 +154,7 @@
     <string name="test_good">Recognised</string>
     <string name="test_good_desc">It works well like this.</string>
     <string name="test_close">Almost</string>
-    <string name="test_close_desc">Raise the sensitivity a little, or try again closer to the phone.</string>
+    <string name="test_close_desc">Raise the sensitivity on the home page a little, or try again closer to the phone.</string>
     <string name="test_miss">Not recognised</string>
     <string name="test_miss_desc">Try again. If it keeps happening, train the phrase with your voice.</string>
     <string name="test_busy">Microphone busy</string>
