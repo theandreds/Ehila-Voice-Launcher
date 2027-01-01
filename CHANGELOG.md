@@ -27,6 +27,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - The large button on the home page shows a microphone with the e of the name as its head. Switched off, it is crossed out as before. The opening writes the same symbol in white, which then moves into the button.
 - New app icon: the same microphone, in amber on a dark ground; Ehilà Test has it in teal. The themed icon, the notification, the Quick Settings tile and the About section show it too.
 - In English, the voice command for the phone app is now called "Open phone". A phrase trained before keeps working.
+- Clearer texts in every language, above all where something is missing or went wrong: they say what to do next instead of what happened inside the app. The home page no longer shows a match in percent or technical details of an error.
 
 ## 0.7.0
 

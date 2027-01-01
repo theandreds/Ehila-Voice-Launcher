@@ -58,7 +58,6 @@ import io.github.serifdrms.heyclaude.service.ListenerStatus
 import io.github.serifdrms.heyclaude.service.WakeEvent
 import io.github.serifdrms.heyclaude.shizuku.ShizukuStatus
 import java.util.Date
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -241,8 +240,7 @@ private fun statusTexts(status: ListenerStatus, phrase: String): Pair<String, St
             ErrorReason.PERMISSION -> R.string.status_error_permission
         }
     }
-    val cause = (status as? ListenerStatus.Error)?.detail?.let { "\n$it" }.orEmpty()
-    return stringResource(title) to stringResource(detail, phrase) + cause
+    return stringResource(title) to stringResource(detail, phrase)
 }
 
 @Composable
@@ -255,7 +253,7 @@ private fun LastEvent(event: WakeEvent) {
             Spacer(Modifier.width(Space.medium))
             Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
                 Text(
-                    stringResource(R.string.event_heard, time, (event.score * 100).roundToInt()),
+                    stringResource(R.string.event_heard, time),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(resultText(event.result, event.command), style = MaterialTheme.typography.bodySmall)

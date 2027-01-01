@@ -13,7 +13,7 @@
 
     <!-- Notifications and the Quick Settings tile. -->
     <string name="notification_channel">常驻聆听通知</string>
-    <string name="notification_title">正在等待唤醒词</string>
+    <string name="notification_title">正在等待你的唤醒词</string>
     <string name="notification_title_phrase">正在等待“%1$s”</string>
     <string name="notification_text">音频仅保留在本机。</string>
     <string name="event_channel">启动与停止</string>
@@ -40,18 +40,18 @@
     <string name="status_paused_mic_busy">其他应用（例如 Claude）正在使用麦克风。</string>
     <string name="status_paused_hours">当前不在聆听时段内。</string>
     <string name="status_paused_idle">解锁手机即可继续聆听。</string>
-    <string name="status_error_models">无法加载语音模型。</string>
-    <string name="status_error_mic">无法打开麦克风。</string>
-    <string name="status_error_permission">缺少麦克风权限。</string>
+    <string name="status_error_models">我暂时无法开始聆听。请点按麦克风重试。</string>
+    <string name="status_error_mic">我无法使用麦克风。请关闭正在使用它的应用，然后点按重试。</string>
+    <string name="status_error_permission">请允许使用麦克风，这样我才能听到你。</string>
     <string name="status_listening_desc">请说“%1$s”</string>
     <string name="status_paused">已暂停</string>
     <string name="status_error">出现问题</string>
     <string name="status_stopped_desc">我现在没有在听。</string>
     <string name="heard_title">听到你了</string>
-    <string name="event_heard">%1$s 听到了你（%2$d%%）</string>
+    <string name="event_heard">%1$s 听到了你</string>
     <string name="result_opening">正在打开 Claude…</string>
-    <string name="result_voice">已发送助理键。如果 Claude 没有打开，请在“初始设置”中检查默认助理。</string>
-    <string name="result_text">未使用 Shizuku：已请求 Android 打开文字聊天。</string>
+    <string name="result_voice">正在打开 Claude…如果没有反应，请在“初始设置”中确认 Claude 是默认助理。</string>
+    <string name="result_text">正在打开文字聊天。语音模式需要 Shizuku。</string>
     <string name="result_failed">无法打开 Claude。请检查“初始设置”。</string>
     <string name="result_waiting">解锁手机后 Claude 即会打开。</string>
     <string name="result_not_unlocked">手机未及时解锁。</string>
@@ -60,27 +60,27 @@
     <!-- What the app needs. -->
     <string name="setup_title">初始设置</string>
     <string name="setup_mic">麦克风</string>
-    <string name="setup_mic_desc">用于听取唤醒词。</string>
+    <string name="setup_mic_desc">这样我才能听到你的唤醒词。</string>
     <string name="setup_notifications">通知</string>
     <string name="setup_notifications_desc">显示聆听已开启，并可将其停止。</string>
     <string name="setup_overlay">显示在其他应用上层</string>
     <string name="setup_overlay_desc">用于语音指令、屏幕边缘光效和文字聊天。</string>
-    <string name="setup_battery">关闭电池优化</string>
-    <string name="setup_battery_desc">防止手机让应用休眠。</string>
+    <string name="setup_battery">在后台保持运行</string>
+    <string name="setup_battery_desc">这样你做其他事情时，我也能继续聆听。</string>
     <string name="setup_claude">Claude 应用</string>
-    <string name="setup_claude_desc">必须已安装。</string>
+    <string name="setup_claude_desc">请从 Play 商店安装。</string>
     <string name="setup_shizuku">Shizuku</string>
     <string name="setup_assistant">默认助理</string>
     <string name="setup_assistant_desc">Claude 必须是手机的数字助理。</string>
-    <string name="setup_assistant_unknown">请自行确认 Claude 是数字助理：Android 不会告知本应用。</string>
+    <string name="setup_assistant_unknown">点按“设置”，确认 Claude 是数字助理。</string>
     <string name="setup_complete">全部就绪，无需其他操作。</string>
     <plurals name="setup_missing">
-        <item quantity="other">还差 %d 步</item>
+        <item quantity="other">还剩 %d 步</item>
     </plurals>
-    <string name="shizuku_not_installed">让应用触发助理键，使 Claude 以语音模式打开。</string>
-    <string name="shizuku_not_running">未运行。请在 Shizuku 应用中启动（每次重启后都需要）。</string>
+    <string name="shizuku_not_installed">一款免费应用，让 Claude 一打开就开始聆听。</string>
+    <string name="shizuku_not_running">Shizuku 已关闭。请打开并启动它。每次手机重启后都需要这样做。</string>
     <string name="shizuku_unsupported">此 Shizuku 版本过旧，请更新。</string>
-    <string name="shizuku_no_permission">正在运行。请允许本应用使用它。</string>
+    <string name="shizuku_no_permission">就快好了：请允许 Ehilà 使用 Shizuku。</string>
     <string name="shizuku_ready">已就绪。Claude 将以语音模式打开。</string>
     <string name="shizuku_open">打开</string>
     <string name="shizuku_grant_in_app">请在 Shizuku 应用的列表中允许 Ehilà。</string>
@@ -117,7 +117,7 @@
     <string name="tour_done">知道了</string>
 
     <!-- Voice page: phrases; sensitivity (home page). -->
-    <string name="group_phrase">唤醒词</string>
+    <string name="group_phrase">你的唤醒词</string>
     <string name="phrase_bundled_desc">内置。英语口音效果最佳。</string>
     <string name="phrase_personal_desc">已用你的声音训练</string>
     <string name="phrase_delete">删除“%1$s”</string>
@@ -149,7 +149,7 @@
     <string name="test_good_desc">当前设置效果良好。</string>
     <string name="test_close">差一点</string>
     <string name="test_close_desc">请在主页稍微调高灵敏度，或靠近手机再试。</string>
-    <string name="test_miss">未识别</string>
+    <string name="test_miss">我没听清</string>
     <string name="test_miss_desc">请再试一次。如果多次失败，请用你的声音训练。</string>
     <string name="test_busy">麦克风被占用</string>
     <string name="test_busy_desc">可能有其他应用正在使用，请稍后再试。</string>
@@ -159,14 +159,14 @@
     <string name="train_step">第 %1$d 步，共 %2$d 步</string>
     <string name="train_phrase_title">你想说什么？</string>
     <string name="train_phrase_desc">选择一个短语或自己输入。三个音节以上效果最好：单个短词更容易误触发。</string>
-    <string name="train_phrase_label">唤醒词</string>
+    <string name="train_phrase_label">你的唤醒词</string>
     <string name="train_samples_title">说五遍“%1$s”</string>
-    <string name="train_samples_desc">点一次“开始”，然后把它说五遍，每遍之间稍作停顿。我会自动判断你何时说话、何时说完。请稍微变换距离和语调。</string>
+    <string name="train_samples_desc">点一次“开始”，然后把它说五遍，每遍之间稍作停顿。请稍微变换距离和语调。</string>
     <string name="train_samples_count">已录制 %1$d/%2$d</string>
     <string name="train_say_now">现在请说“%1$s”</string>
     <string name="train_record">开始</string>
     <string name="train_ordinary_title">现在正常说话</string>
-    <string name="train_ordinary_desc">按自己的节奏大声朗读下面的文字，不要说“%1$s”。你读完后我会自动停止。这样应用就能区分唤醒词和平常说话。</string>
+    <string name="train_ordinary_desc">按自己的节奏大声朗读下面的文字，不要说“%1$s”。你读完后我会自动停止。这样我就能区分唤醒词和平常说话。</string>
     <!-- One of these is picked for each reading. They must not contain any phrase or command. -->
     <string-array name="train_ordinary_texts">
         <item>今天早上我吃了早饭，然后出门买东西。天气很好，街上到处都是人。明天我想见一个朋友，看一部电影，也许再做点好吃的当晚饭。</item>
@@ -195,15 +195,15 @@
     <string name="train_error_quiet">没有听到你的声音。请再试一次，声音大一点或离手机近一点。</string>
     <string name="train_error_short">太短了。请说出完整短语。</string>
     <string name="train_error_long">太长了。请只说唤醒词，不要停顿。</string>
-    <string name="train_privacy">录音仅存在于内存中并会被丢弃。应用只在本机保留该短语的数字声纹。</string>
+    <string name="train_privacy">你的录音绝不会被保存。Ehilà 只在本机保留该短语的声纹。</string>
 
     <!-- Voice commands. -->
     <string name="command_voice">你的声音</string>
     <string name="command_redo">重录</string>
     <string name="command_voice_desc">录制一次命令，我就能识别它。</string>
     <string name="command_overlay_desc">允许在你使用其他应用或熄屏时打开应用。</string>
-    <string name="command_no_app">所需应用未安装或已停用。</string>
-    <string name="command_not_allowed">我听到了，但 Android 不允许打开应用。请在主页的“初始设置”中允许“显示在其他应用上层”。</string>
+    <string name="command_no_app">请安装此命令所需的应用，或重新启用它。</string>
+    <string name="command_not_allowed">我听到了，但需要你的许可才能打开应用。请在主页的“初始设置”中允许“显示在其他应用上层”。</string>
     <string name="command_customise">自定义</string>
     <string name="todo_address">添加你的地址</string>
     <string name="todo_voice">录制你的声音</string>
@@ -303,11 +303,11 @@
     <string name="glow_listening">Claude 聆听时</string>
     <string name="glow_overlay_desc">Android 需要此权限，才允许我在其他应用上方显示光效。</string>
     <string name="cooldown_label">打开 Claude 后暂停：%1$d 秒</string>
-    <string name="cooldown_desc">至少暂停聆听这么久，并会等到没有其他应用使用麦克风。</string>
+    <string name="cooldown_desc">过了这段时间且麦克风空闲后，我会重新开始聆听。</string>
 
     <!-- Settings: notification and tile. -->
     <string name="notification_toggle">常驻通知</string>
-    <string name="notification_toggle_desc">Android 要求显示它，只有你能将其隐藏。点按即可打开它的设置，在那里只关闭这一项。聆听功能不受影响。</string>
+    <string name="notification_toggle_desc">我聆听时，Android 会显示它。如需隐藏，请点按此处并只关闭这一项通知。我会继续聆听。</string>
     <string name="tile_title">快捷设置磁贴</string>
     <string name="tile_desc">在面板中显示磁贴，下滑即可开关聆听。</string>
     <string name="tile_look_on">亮起：正在聆听</string>
@@ -378,16 +378,16 @@
     <string name="feedback_problem">报告问题</string>
     <string name="feedback_problem_desc">某些功能无法使用，或与预期不符。</string>
     <string name="feedback_idea">提出想法</string>
-    <string name="feedback_idea_desc">应用可以新增或改进的地方。</string>
+    <string name="feedback_idea_desc">Ehilà 可以新增或改进的地方。</string>
     <string name="feedback_public">将在浏览器中打开 GitHub</string>
-    <string name="feedback_public_desc">需要免费的 GitHub 账号，您在那里写的内容是公开的。应用不会自动附加任何信息。</string>
+    <string name="feedback_public_desc">需要免费的 GitHub 账号，你在那里写的内容是公开的。Ehilà 不会自动附加任何信息。</string>
 
     <!-- Settings: about. -->
     <string name="about_version">版本 %1$s</string>
     <string name="about_privacy">你的声音留在本机</string>
     <string name="about_unofficial">独立项目</string>
     <string name="about_source">开源</string>
-    <string name="footer_privacy">本应用没有联网权限。音频以 80 毫秒为单位在手机上处理，绝不保存。</string>
+    <string name="footer_privacy">Ehilà 无法访问互联网。你的声音在本机处理，音频绝不会被保存。</string>
     <string name="footer_unofficial">非官方项目，与 Anthropic 无关，也未获其认可。</string>
     <string name="footer_credit">基于 serifdrms 的开源项目 hey-claude-android。</string>
     <string name="footer_author">作者：%1$s</string>
