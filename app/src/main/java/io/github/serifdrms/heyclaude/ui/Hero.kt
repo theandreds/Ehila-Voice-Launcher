@@ -148,7 +148,9 @@ internal fun Orb(
             .fillMaxWidth()
             .aspectRatio(1f)
             .onVisibilityChanged { visible = it }
-            .handover { handover, bounds -> handover.orb = bounds },
+            .handover { handover, bounds -> handover.orb = bounds }
+            // Inside, so that the light behind it stays where it is.
+            .enter(Entrance.POP, returning = true),
     ) {
         Canvas(
             Modifier
