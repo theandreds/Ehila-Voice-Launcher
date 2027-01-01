@@ -204,7 +204,7 @@ internal fun Chevron(open: Boolean) {
     Icon(
         painterResource(R.drawable.ic_expand),
         contentDescription = stringResource(if (open) R.string.collapse else R.string.expand),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        tint = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.graphicsLayer { rotationZ = turn.value },
     )
 }
