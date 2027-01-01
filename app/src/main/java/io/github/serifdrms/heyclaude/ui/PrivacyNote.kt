@@ -1,8 +1,6 @@
 package io.github.serifdrms.heyclaude.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,20 +28,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 
-/** Says on the first screen that nothing heard leaves the phone; tapping it explains how. */
+/**
+ * Says on the first screen that nothing heard leaves the phone; tapping it explains how. Plain quiet
+ * text and not a card, so that it doesn't compete with what can be switched on the home page.
+ */
 @Composable
 internal fun PrivacyNote(modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(24.dp)
+    val quiet = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f)
     var open by rememberSaveable { mutableStateOf(false) }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .lifted(shape, 4.dp)
-            .clip(shape)
-            .background(cardColor())
-            .sheen()
-            .border(litEdge(), shape)
+            .clip(RoundedCornerShape(24.dp))
             .clickable(
                 onClickLabel = stringResource(if (open) R.string.collapse else R.string.expand),
                 role = Role.Button,
@@ -52,7 +48,7 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
                 .heightIn(min = 48.dp)
                 .padding(vertical = 8.dp),
@@ -60,20 +56,21 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
             Icon(
                 painterResource(R.drawable.ic_lock),
                 contentDescription = null,
-                tint = scheme.primary,
-                modifier = Modifier.size(18.dp),
+                tint = quiet,
+                modifier = Modifier.size(14.dp),
             )
             Text(
                 stringResource(R.string.privacy_short),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
+                color = quiet,
                 modifier = Modifier.weight(1f, fill = false),
             )
         }
         AnimatedVisibility(open) {
             Text(
                 stringResource(R.string.privacy_long),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                color = quiet,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()

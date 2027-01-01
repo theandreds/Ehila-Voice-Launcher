@@ -27,7 +27,7 @@
 
     <!-- Navigation. -->
     <string name="tab_home">Start</string>
-    <string name="tab_voice">Satz und Befehle</string>
+    <string name="tab_voice">Stimme</string>
     <string name="tab_settings">Einstellungen</string>
 
     <!-- Home page: what the app is doing. -->
@@ -103,7 +103,7 @@
     <string name="guide_opening">Wie soll Claude öffnen?</string>
     <string name="guide_opening_text">Der Sprachmodus hört sofort zu, braucht aber Shizuku, eine kostenlose App. Der Textchat geht auch ohne.</string>
     <string name="guide_phrase">Bring mir deine Stimme bei</string>
-    <string name="guide_phrase_text">Fünf kurze Aufnahmen und ein kurzer Text genügen, um deine Aussprache zu lernen. Das geht auch später unter Satz und Befehle.</string>
+    <string name="guide_phrase_text">Fünf kurze Aufnahmen und ein kurzer Text genügen, um deine Aussprache zu lernen. Das geht auch später unter Stimme.</string>
     <string name="guide_look">Mach sie zu deiner</string>
     <string name="guide_look_text">Wähle deine Lieblingsfarben. Du kannst sie jederzeit ändern.</string>
     <string name="guide_ready">Alles bereit</string>

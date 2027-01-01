@@ -257,7 +257,7 @@ half4 main(float2 p) {
     float room = mix(calm, full, smoothstep(0.3, 1.0, clear));
     // The home page has its text in the middle. Further down there is room for more light, though
     // never more than the microphone gives.
-    room = mix(room, mix(calm, full, smoothstep(1.3, 2.0, at.y) * (0.2 + 0.4 * power)), home);
+    room = mix(room, mix(calm, full, smoothstep(1.75, 2.3, at.y) * (0.2 + 0.4 * power)), home);
     // Nearly white only low on the page, away from the title.
     white *= smoothstep(0.5, 1.5, at.y);
     float3 color = mix(float3(ground.rgb), float3(first.rgb), lit * sqrt(room));
