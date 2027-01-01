@@ -321,6 +321,10 @@
     <string name="auto_start_desc">Reprend l\'écoute toute seule dès que Shizuku est actif. D\'ici là, une notification permet de le faire d\'un geste.</string>
     <string name="vibrate_title">Vibrer quand il m\'entend</string>
     <string name="vibrate_desc">Une brève vibration dès que la phrase est reconnue.</string>
+    <string name="sound_title">Émettre un son quand il m\'entend</string>
+    <string name="sound_desc">Un son bref, même par-dessus la musique. Si le téléphone est en silencieux, seulement en mode voiture.</string>
+    <string name="sound_car">En voiture</string>
+    <string name="sound_always">Toujours</string>
     <string name="glow_title">Illuminer le bord de l\'écran</string>
     <string name="glow_desc">Quand je t\'entends, le bord s\'allume à tes couleurs, par-dessus toutes les applis. Pas sur l\'écran verrouillé.</string>
     <string name="glow_heard">Entendu</string>

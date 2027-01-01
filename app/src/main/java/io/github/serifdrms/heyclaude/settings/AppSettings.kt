@@ -25,6 +25,15 @@ enum class GlowMode {
     LISTENING,
 }
 
+/** When a short sound tells that the phrase was heard. */
+enum class SoundMode {
+    OFF,
+
+    /** Only in car mode, where nobody looks at the screen. */
+    CAR,
+    ALWAYS,
+}
+
 /**
  * Everything the user can choose. Cheap to create, so make one wherever it is needed; all of them
  * share the same values. To add a setting, add a key and a property, and list the key under
@@ -45,6 +54,12 @@ class AppSettings(context: Context) {
 
     /** Vibrate when the phrase is recognised. */
     var vibrate by flag(KEY_VIBRATE, true)
+
+    /** Play a short sound when the phrase is recognised. */
+    var soundMode: SoundMode
+        get() = prefs.getString(KEY_SOUND, null)?.let { name -> SoundMode.entries.firstOrNull { it.name == name } }
+            ?: SoundMode.CAR
+        set(value) = prefs.edit { putString(KEY_SOUND, value.name) }
 
     /** Light around the edge of the screen. */
     var glowMode: GlowMode
@@ -273,6 +288,7 @@ class AppSettings(context: Context) {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_CUSTOM_COLORS = "custom_colors"
         private const val KEY_VIBRATE = "vibrate"
+        private const val KEY_SOUND = "heard_sound"
         private const val KEY_GLOW = "edge_glow"
         private const val KEY_LAUNCH_METHOD = "launch_method"
         private const val KEY_LISTEN_LOCKED = "listen_when_locked"
@@ -289,7 +305,7 @@ class AppSettings(context: Context) {
         private val SENSITIVITY_KEYS = PORTABLE_THRESHOLDS + KEY_CAR_MODE + KEY_CAR_AUTO
         private val PAUSE_KEYS = setOf(KEY_HOURS, KEY_HOURS_FROM, KEY_HOURS_UNTIL, KEY_IDLE, KEY_IDLE_MINUTES)
         private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS + PAUSE_KEYS +
-            setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_GLOW)
+            setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_SOUND, KEY_GLOW)
 
         // The model's author found that real voices need a low threshold.
         private const val BUNDLED_THRESHOLD = 0.25f

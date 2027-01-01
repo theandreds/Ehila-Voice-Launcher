@@ -319,6 +319,10 @@
     <string name="auto_start_desc">Shizuku 运行后自动恢复聆听。在此之前，可通过通知一键恢复。</string>
     <string name="vibrate_title">听到我时振动</string>
     <string name="vibrate_desc">识别到唤醒词时短促振动。</string>
+    <string name="sound_title">听到我时播放提示音</string>
+    <string name="sound_desc">短促的提示音，播放音乐时也能听到。手机静音时，仅在车载模式下响起。</string>
+    <string name="sound_car">仅车载模式</string>
+    <string name="sound_always">始终</string>
     <string name="glow_title">点亮屏幕边缘</string>
     <string name="glow_desc">听到你时，屏幕边缘会以你的主题色亮起，显示在任何应用之上。锁屏时不显示。</string>
     <string name="glow_heard">听到时</string>

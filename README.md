@@ -15,6 +15,7 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - 🌙 **Screen off too.** Hears you while the phone is locked and opens Claude once you unlock it. Can be switched off.
 - 🗣️ **Your own phrase.** Teach it any phrase in your voice and language in about a minute.
 - ✨ **You see that it heard you.** The edge of the screen lights up, above any app, and can stay lit while you speak to Claude.
+- 🔔 **You hear it too.** A short sound in car mode, when you can't look at the screen. Always or never, if you prefer.
 - 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app.
 - 🚗 **Car mode.** Hears you over loud music. One tap on the home page, or by itself while Google Maps navigates by car.
 - 🕙 **Listens when you want.** Only at certain hours, or only while the phone is in use.

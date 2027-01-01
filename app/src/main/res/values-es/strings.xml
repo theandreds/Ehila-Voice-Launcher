@@ -321,6 +321,10 @@
     <string name="auto_start_desc">Vuelve a escuchar por sí sola cuando Shizuku está activo. Hasta entonces, una notificación permite hacerlo con un toque.</string>
     <string name="vibrate_title">Vibrar cuando me oye</string>
     <string name="vibrate_desc">Una breve vibración al reconocer la frase.</string>
+    <string name="sound_title">Sonar cuando me oye</string>
+    <string name="sound_desc">Un sonido breve, también sobre la música. Con el teléfono en silencio, solo suena en el modo coche.</string>
+    <string name="sound_car">Solo en coche</string>
+    <string name="sound_always">Siempre</string>
     <string name="glow_title">Iluminar el borde de la pantalla</string>
     <string name="glow_desc">Cuando te oigo, el borde se enciende con tus colores, sobre cualquier app. No en la pantalla de bloqueo.</string>
     <string name="glow_heard">Al oírte</string>

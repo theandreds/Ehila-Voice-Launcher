@@ -62,6 +62,7 @@ class SettingsBackupTest {
         settings.autoStart = false
         settings.vibrate = false
         settings.glowMode = GlowMode.HEARD
+        settings.soundMode = SoundMode.ALWAYS
         settings.listenWhenLocked = false
         settings.hoursOn = true
         settings.hoursFrom = 22 * 60
@@ -80,6 +81,7 @@ class SettingsBackupTest {
         assertFalse(settings.autoStart)
         assertFalse(settings.vibrate)
         assertEquals(GlowMode.HEARD, settings.glowMode)
+        assertEquals(SoundMode.ALWAYS, settings.soundMode)
         assertFalse(settings.listenWhenLocked)
         assertTrue(settings.hoursOn)
         assertEquals(22 * 60, settings.hoursFrom)
@@ -98,6 +100,7 @@ class SettingsBackupTest {
         assertTrue(settings.autoStart)
         assertTrue(settings.vibrate)
         assertEquals(GlowMode.LISTENING, settings.glowMode)
+        assertEquals(SoundMode.CAR, settings.soundMode)
         assertTrue(settings.listenWhenLocked)
         assertNull(settings.listeningHours)
         assertEquals(7 * 60, settings.hoursFrom)

@@ -326,6 +326,10 @@
     <string name="auto_start_desc">Starts listening again by itself once Shizuku is running. Until then, a notification lets you do it with one tap.</string>
     <string name="vibrate_title">Vibrate when it hears me</string>
     <string name="vibrate_desc">A short buzz as soon as the phrase is recognised.</string>
+    <string name="sound_title">Play a sound when it hears me</string>
+    <string name="sound_desc">A short sound, also over music. With the phone on silent, it only plays in car mode.</string>
+    <string name="sound_car">Only in the car</string>
+    <string name="sound_always">Always</string>
     <string name="glow_title">Light the edge of the screen</string>
     <string name="glow_desc">When I hear you, the edge lights up in your colours, above any app. Not on the lock screen.</string>
     <string name="glow_heard">When heard</string>
@@ -454,6 +458,7 @@
     <string name="words_idle" translatable="false">idle pause unused inactive minutes wait battery save pausa inattivo inutilizzato minuti attesa ultimo utilizzo batteria consumo risparmio inactivo minutos batería inactif minutes batterie inaktiv minuten akku sparen inativo bateria 闲置 暂停 分钟 省电 consuma consumare troppo scarica consumes drains uses too much power consumption gasta mucha consume trop verbraucht viel verbrauch muito 耗电</string>
     <string name="words_auto_start" translatable="false">boot restart reboot startup start automatically riavvio riavviare accensione avvio automatico partenza reiniciar redémarrage neustart reinicializar 重启</string>
     <string name="words_vibrate" translatable="false">vibration haptic buzz vibrazione vibra feedback vibrar vibrer vibrieren 振动</string>
+    <string name="words_sound" translatable="false">sound beep chime tone ding noise suono bip segnale acustico avviso sonido pitido son bip sonore ton piepton signal som aviso 声音 提示音</string>
     <string name="words_glow" translatable="false">glow edge light border screen flash overlay luce bordo illumina schermo lampeggio luminoso borde luz bord lumière rand licht leuchten borda 边缘 光 亮</string>
     <string name="words_cooldown" translatable="false">pause wait seconds delay time pausa attesa secondi ritardo tempo segundos secondes sekunden 暂停</string>
     <string name="words_notification" translatable="false">notification hide permanent background icon notifica nascondi fissa avviso icona notificación notification benachrichtigung notificação 通知 notifications notifiche notificaciones benachrichtigungen notificações togliere rimuovere disattiva spegnere remove disable turn off quitar desactivar enlever désactiver entfernen ausschalten remover desativar 关闭 隐藏</string>

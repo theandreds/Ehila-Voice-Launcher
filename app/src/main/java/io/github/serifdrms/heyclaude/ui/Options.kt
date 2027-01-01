@@ -66,6 +66,7 @@ internal enum class Option(
     IDLE(SETTINGS, R.drawable.ic_battery, R.string.idle_title, R.string.words_idle, Section.BEHAVIOUR),
     AUTO_START(SETTINGS, R.drawable.ic_power, R.string.auto_start_title, R.string.words_auto_start, Section.BEHAVIOUR),
     VIBRATE(SETTINGS, R.drawable.ic_vibration, R.string.vibrate_title, R.string.words_vibrate, Section.BEHAVIOUR),
+    SOUND(SETTINGS, R.drawable.ic_sound, R.string.sound_title, R.string.words_sound, Section.BEHAVIOUR),
     GLOW(SETTINGS, R.drawable.ic_glow, R.string.glow_title, R.string.words_glow, Section.BEHAVIOUR),
     COOLDOWN(SETTINGS, R.drawable.ic_timer, R.string.search_cooldown, R.string.words_cooldown, Section.BEHAVIOUR),
     NOTIFICATION(SETTINGS, R.drawable.ic_bell, R.string.notification_toggle, R.string.words_notification, Section.SHADE),

@@ -32,10 +32,12 @@ import io.github.serifdrms.heyclaude.launch.ClaudeLauncher
 import io.github.serifdrms.heyclaude.launch.LaunchMethod
 import io.github.serifdrms.heyclaude.launch.LaunchResult
 import io.github.serifdrms.heyclaude.open
+import io.github.serifdrms.heyclaude.service.Chime
 import io.github.serifdrms.heyclaude.service.EdgeGlow
 import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.settings.AppSettings
 import io.github.serifdrms.heyclaude.settings.GlowMode
+import io.github.serifdrms.heyclaude.settings.SoundMode
 import io.github.serifdrms.heyclaude.shizuku.ShizukuStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -228,12 +230,39 @@ private fun BehaviourPanel(settings: AppSettings) {
                 }
             }
         }
+        Entry { Box(Modifier.findable(Option.SOUND)) { SoundChoice(settings) } }
         Entry { Box(Modifier.findable(Option.GLOW)) { GlowChoice(settings) } }
         Entry {
             Box(Modifier.findable(Option.COOLDOWN)) {
                 Label(stringResource(R.string.cooldown_label, cooldown), stringResource(R.string.cooldown_desc), Modifier.enter(Entrance.SLIDE), icon = R.drawable.ic_timer)
             }
             NumberSlider(AppSettings.COOLDOWN_STOPS, cooldown, onChange = { cooldown = it }, onFinished = { settings.cooldownSeconds = cooldown })
+        }
+    }
+}
+
+/** Off, only in car mode, or always. Each choice but off plays the sound. */
+@Composable
+private fun SoundChoice(settings: AppSettings) {
+    val scope = rememberCoroutineScope()
+    var mode by remember { mutableStateOf(settings.soundMode) }
+
+    fun choose(value: SoundMode) {
+        mode = value
+        settings.soundMode = value
+        if (value != SoundMode.OFF) scope.launch(Dispatchers.IO) { Chime.play() }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
+        ToggleRow(
+            stringResource(R.string.sound_title), stringResource(R.string.sound_desc), mode != SoundMode.OFF, R.drawable.ic_sound,
+        ) { choose(if (it) SoundMode.CAR else SoundMode.OFF) }
+        AnimatedVisibility(mode != SoundMode.OFF, enter = unfold, exit = fold) {
+            Segmented(
+                options = listOf(stringResource(R.string.sound_car), stringResource(R.string.sound_always)),
+                selected = if (mode == SoundMode.ALWAYS) 1 else 0,
+                onSelect = { choose(if (it == 1) SoundMode.ALWAYS else SoundMode.CAR) },
+            )
         }
     }
 }

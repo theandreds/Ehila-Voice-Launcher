@@ -320,6 +320,10 @@
     <string name="auto_start_desc">Hört von selbst wieder zu, sobald Shizuku läuft. Bis dahin geht es per Tipp auf eine Benachrichtigung.</string>
     <string name="vibrate_title">Vibrieren, wenn ich gehört werde</string>
     <string name="vibrate_desc">Ein kurzes Vibrieren, sobald der Satz erkannt wird.</string>
+    <string name="sound_title">Ton, wenn ich gehört werde</string>
+    <string name="sound_desc">Ein kurzer Ton, auch über Musik. Ist das Handy lautlos, ertönt er nur im Automodus.</string>
+    <string name="sound_car">Nur im Auto</string>
+    <string name="sound_always">Immer</string>
     <string name="glow_title">Bildschirmrand leuchten lassen</string>
     <string name="glow_desc">Wenn ich dich höre, leuchtet der Rand in deinen Farben, über jeder App. Nicht auf dem Sperrbildschirm.</string>
     <string name="glow_heard">Gehört</string>
