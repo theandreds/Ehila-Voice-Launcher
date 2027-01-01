@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by andreds; see CHANGELOG.md. -->
 <resources>
-    <string name="app_name">Ehilà</string>
+    <!-- Only here, never in a translation: the debug variant replaces it with its own name. -->
+    <string name="app_name" translatable="false">Ehilà</string>
 
     <!-- Buttons used in several places. -->
     <string name="action_stop">Stop</string>

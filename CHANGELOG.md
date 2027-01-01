@@ -2,6 +2,10 @@
 
 Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3.1 is the original by serifdrms.
 
+## Unreleased
+
+- The `debug` variant is now a separate app, Ehilà Test, with its own name and icon. It installs next to the real one.
+
 ## 0.7.0
 
 - New name: Ehilà. "Claude" is a trademark of Anthropic, so it only describes what the app opens and no longer names it. "Hey Claude" is still the phrase to begin with.

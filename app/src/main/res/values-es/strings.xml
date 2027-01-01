@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ehilà</string>
-
     <!-- Buttons used in several places. -->
     <string name="action_stop">Detener</string>
     <string name="grant">Permitir</string>

@@ -4,7 +4,7 @@ Thanks for taking a look. Bug reports, translations, tests on other phones and c
 
 ## Getting started
 
-1. Open the project in Android Studio and run the `app` configuration on a real phone. The emulator can't open Claude's voice mode.
+1. Open the project in Android Studio and run the `app` configuration on a real phone. The emulator can't open Claude's voice mode. It installs as **Ehilà Test**, next to the real app; stop listening in one of the two.
 2. Run the unit tests with `./gradlew testDebugUnitTest`.
 3. Shizuku is only needed for voice mode and for resuming after a reboot. Everything else works without it.
 
