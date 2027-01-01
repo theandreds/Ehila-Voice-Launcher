@@ -10,6 +10,8 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Home page: car mode is a large switch right below the microphone. What is chosen once has moved away from there: the voice commands to the Voice page, now called "Phrase and commands", and the automatic car mode to the settings.
 - The setup shows on the home page only while something is missing, and only what is missing. The whole list is in the settings.
 - The `debug` variant is now a separate app, Ehilà Test, with its own name and icon. It installs next to the real one.
+- Restoring a backup also brings back the options that were at their default when it was saved. Before, an option changed since then stayed changed.
+- Removed what was left of an unfinished Turkish translation. Phones set to Turkish showed a mix of Turkish and English; now the app is in English there.
 
 ## 0.7.0
 

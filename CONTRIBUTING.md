@@ -66,10 +66,12 @@ The service and the screens don't know each other. They meet in `ListenerState`,
 
 **A change to the Shizuku helper.** Raise `versionCode` in `app/build.gradle.kts` whenever `IAssistKeyService.aidl` changes. Otherwise an old helper that is still running gets the new calls.
 
+**A release.** Only the maintainer publishes one, from Android Studio with **Build → Generate Signed App Bundle or APK**. The signing key is neither in the repository nor on GitHub, and it has to stay the same: Android only updates an app that is signed with the key it was installed with. What GitHub builds is signed with a throwaway key and only shows that the code compiles. For each release, raise `versionCode` and `versionName`, give the changes under "Unreleased" in `CHANGELOG.md` their version, and keep the `mapping.txt` of the build, which the next one overwrites.
+
 ## Style
 
 - Texts always go into `strings.xml`, in every language and under the same heading. A text that exists only in a translation stops the build.
 - Comments say *why*, not *what*. One line above a function is usually enough.
 - Animated values are read while drawing (`graphicsLayer`, `drawBehind`, `Canvas`), not while composing, so that an animation doesn't rebuild the page on every frame.
-- Classes that don't need Android, such as `HomePlace` or `PersonalModel`, stay free of it, so that they can be tested without a phone.
+- Classes that don't need Android, such as `HomePlace` or `PersonalModel`, stay free of it, so that they can be tested without a phone. Tests of what is saved use Robolectric, which brings Android along.
 - `.editorconfig` holds the formatting; Android Studio picks it up by itself.

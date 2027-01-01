@@ -37,7 +37,8 @@ android {
         }
         release {
             // The fastest variant and the one to use every day. It borrows the debug key so that
-            // anyone can build and install it. Sign with your own key to publish.
+            // anyone can build and install it, GitHub included. The published app is signed by hand
+            // in Android Studio with a key that is not in this repository; see CONTRIBUTING.md.
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -82,4 +83,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    // Android itself, for tests of what is saved on the phone.
+    testImplementation(libs.robolectric)
 }

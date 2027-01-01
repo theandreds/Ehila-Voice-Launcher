@@ -18,5 +18,6 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+      # Only checks that everything builds. The published app is signed by hand; see CONTRIBUTING.md.
       - name: Test and build
         run: ./gradlew testDebugUnitTest assembleDebug assembleRelease
