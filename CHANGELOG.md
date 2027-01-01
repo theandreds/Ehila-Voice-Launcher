@@ -36,7 +36,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
   - Car mode also starts listening when it was off.
   - A permission refused twice, which Android no longer asks for, leads to the right page of the phone's settings and says what to switch on there.
   - Setting up Shizuku is explained in the app, one step at a time with a button for each, and next to it is a way to use the text chat for now.
-  - A quick swipe over the sensitivity ruler turns the page. The ruler moves after pressing it for a moment, and a dot marks the recommended level.
+  - A dot on the sensitivity ruler marks the recommended level.
   - With large text, buttons go below the text they belong to instead of squeezing it.
   - Deleting a trained phrase asks first. So does going back in the voice training once something is recorded, and back leads to the step before instead of out of it. Resetting says that the home address goes too.
   - The notification and the Quick Settings tile say when listening is paused; the notification also says why.
