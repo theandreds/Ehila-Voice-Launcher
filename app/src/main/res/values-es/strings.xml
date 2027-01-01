@@ -207,9 +207,8 @@
     <string name="command_no_app">La app necesaria falta o está desactivada.</string>
     <string name="command_not_allowed">Te oí, pero Android no me dejó abrir la app. Permite «Mostrar sobre otras apps» en Inicio, en Configuración inicial.</string>
     <string name="command_customise">Personalizar</string>
-    <string name="missing_voice">tu voz</string>
-    <string name="missing_address">tu dirección</string>
-    <string name="command_missing">Aún falta: %1$s</string>
+    <string name="todo_address">Añade tu dirección</string>
+    <string name="todo_voice">Graba tu voz</string>
     <string name="command_less">Mostrar menos</string>
     <string name="home_title">Llévame a casa</string>
     <string name="home_phrase">Llévame a casa</string>

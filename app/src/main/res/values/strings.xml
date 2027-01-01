@@ -210,9 +210,8 @@
     <string name="command_no_app">The app for this is missing or switched off.</string>
     <string name="command_not_allowed">I heard you, but Android didn\'t let me open the app. Allow “Display over other apps” under Setup, on the Home page.</string>
     <string name="command_customise">Customise</string>
-    <string name="missing_voice">your voice</string>
-    <string name="missing_address">your address</string>
-    <string name="command_missing">Still missing: %1$s</string>
+    <string name="todo_address">Add your address</string>
+    <string name="todo_voice">Record your voice</string>
     <string name="command_less">Show less</string>
     <string name="home_title">Take me home</string>
     <string name="home_phrase">Take me home</string>

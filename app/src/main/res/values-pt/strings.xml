@@ -207,9 +207,8 @@
     <string name="command_no_app">O app necessário não está instalado ou está desativado.</string>
     <string name="command_not_allowed">Ouvi você, mas o Android não me deixou abrir o app. Permita “Sobrepor a outros apps” no Início, em Configuração inicial.</string>
     <string name="command_customise">Personalizar</string>
-    <string name="missing_voice">sua voz</string>
-    <string name="missing_address">seu endereço</string>
-    <string name="command_missing">Ainda falta: %1$s</string>
+    <string name="todo_address">Adicione seu endereço</string>
+    <string name="todo_voice">Grave sua voz</string>
     <string name="command_less">Mostrar menos</string>
     <string name="home_title">Me leve para casa</string>
     <string name="home_phrase">Me leve para casa</string>

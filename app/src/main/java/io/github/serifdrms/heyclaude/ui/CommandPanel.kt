@@ -101,10 +101,13 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     var details by rememberSaveable { mutableStateOf(false) }
     val sought = LocalOptionFinder.current.highlighted == texts.option
     LaunchedEffect(sought) { if (sought) details = true }
-    val missing = listOfNotNull(
-        R.string.missing_address.takeIf { command == VoiceCommand.HOME && states.address.isBlank() },
-        R.string.missing_voice.takeIf { phrase == null },
-    )
+    // What to do next, one thing at a time.
+    val next = when {
+        command == VoiceCommand.HOME && states.address.isBlank() -> R.string.todo_address
+        phrase == null -> R.string.todo_voice
+        !installed -> R.string.command_no_app
+        else -> null
+    }
     LifecycleResumeEffect(Unit) {
         installed = VoiceCommands.isAppInstalled(context, command)
         onPauseOrDispose { }
@@ -144,12 +147,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                 Column(Modifier.weight(1f)) {
                     Text("“${phrase ?: stringResource(texts.phrase)}”", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        when {
-                            missing.isNotEmpty() ->
-                                stringResource(R.string.command_missing, missing.map { stringResource(it) }.joinToString(", "))
-                            !installed -> stringResource(R.string.command_no_app)
-                            else -> stringResource(texts.brief)
-                        },
+                        stringResource(next ?: texts.brief),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (on && !ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
                     )

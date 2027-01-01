@@ -207,9 +207,8 @@
     <string name="command_no_app">L\'appli nécessaire est absente ou désactivée.</string>
     <string name="command_not_allowed">Je vous ai entendu, mais Android m\'a empêché d\'ouvrir l\'appli. Autorisez « Superposition aux autres applis » dans Accueil, sous Configuration.</string>
     <string name="command_customise">Personnaliser</string>
-    <string name="missing_voice">votre voix</string>
-    <string name="missing_address">votre adresse</string>
-    <string name="command_missing">Il manque encore : %1$s</string>
+    <string name="todo_address">Ajoutez votre adresse</string>
+    <string name="todo_voice">Enregistrez votre voix</string>
     <string name="command_less">Afficher moins</string>
     <string name="home_title">Ramène-moi</string>
     <string name="home_phrase">Ramène-moi à la maison</string>

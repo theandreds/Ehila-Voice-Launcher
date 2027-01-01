@@ -206,9 +206,8 @@
     <string name="command_no_app">Die nötige App fehlt oder ist deaktiviert.</string>
     <string name="command_not_allowed">Ich habe dich gehört, aber Android hat die App nicht öffnen lassen. Erlaube „Über anderen Apps einblenden“ auf der Startseite unter Einrichtung.</string>
     <string name="command_customise">Anpassen</string>
-    <string name="missing_voice">deine Stimme</string>
-    <string name="missing_address">deine Adresse</string>
-    <string name="command_missing">Es fehlt noch: %1$s</string>
+    <string name="todo_address">Füge deine Adresse hinzu</string>
+    <string name="todo_voice">Nimm deine Stimme auf</string>
     <string name="command_less">Weniger anzeigen</string>
     <string name="home_title">Bring mich nach Hause</string>
     <string name="home_phrase">Bring mich nach Hause</string>
