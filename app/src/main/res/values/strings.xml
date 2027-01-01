@@ -218,6 +218,9 @@
     <string name="train_back">Go back</string>
     <string name="train_back_question">Go back one step?</string>
     <string name="train_back_text">What you have just recorded will have to be recorded again.</string>
+    <string name="train_leave">Leave</string>
+    <string name="train_leave_question">Leave without saving?</string>
+    <string name="train_leave_text">What you have entered so far will be lost.</string>
     <string name="train_error_mic">The microphone couldn\'t be used. Try again.</string>
     <string name="train_error_quiet">I didn\'t hear you. Try again, a little louder or closer to the phone.</string>
     <string name="train_error_short">Too short. Say the whole phrase.</string>

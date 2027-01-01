@@ -215,6 +215,9 @@
     <string name="train_back">Revenir</string>
     <string name="train_back_question">Revenir à l\'étape précédente ?</string>
     <string name="train_back_text">Il faudra réenregistrer ce que vous venez d\'enregistrer.</string>
+    <string name="train_leave">Quitter</string>
+    <string name="train_leave_question">Quitter sans enregistrer ?</string>
+    <string name="train_leave_text">Ce que vous avez saisi jusqu\'ici sera perdu.</string>
     <string name="train_error_mic">Impossible d\'utiliser le micro. Réessayez.</string>
     <string name="train_error_quiet">Je ne vous ai pas entendu. Réessayez, un peu plus fort ou plus près du téléphone.</string>
     <string name="train_error_short">Trop court. Dites toute la phrase.</string>

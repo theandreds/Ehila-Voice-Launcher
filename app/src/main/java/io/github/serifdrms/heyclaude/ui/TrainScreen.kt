@@ -224,9 +224,11 @@ internal fun TrainScreen(
     }
 
     var leaving by remember { mutableStateOf(false) }
+    // The first step leads out of here, the others to the step before.
+    val leadsOut = step == Step.PHRASE
     val onBack = {
-        // Anything recorded would be lost.
-        if (samples.isEmpty()) {
+        // Asks whenever something would be lost. A new command is not saved anywhere yet.
+        if (if (leadsOut) newApp == null && phrase == proposal else samples.isEmpty()) {
             goBack()
         } else {
             listening?.cancel()
@@ -237,9 +239,9 @@ internal fun TrainScreen(
     if (leaving) {
         ConfirmDialog(
             icon = R.drawable.ic_back,
-            question = stringResource(R.string.train_back_question),
-            text = stringResource(R.string.train_back_text),
-            confirm = stringResource(R.string.train_back),
+            question = stringResource(if (leadsOut) R.string.train_leave_question else R.string.train_back_question),
+            text = stringResource(if (leadsOut) R.string.train_leave_text else R.string.train_back_text),
+            confirm = stringResource(if (leadsOut) R.string.train_leave else R.string.train_back),
             dismiss = stringResource(R.string.skip_stay),
             onConfirm = {
                 leaving = false
