@@ -47,17 +47,19 @@ internal fun CarCard(on: Boolean, description: String, modifier: Modifier = Modi
         if (on) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow), label = "car light",
     )
     Surface(
-        color = scheme.surfaceContainer.copy(alpha = 0.8f),
+        color = cardColor(),
         contentColor = scheme.onSurface,
         shape = RoundedCornerShape(28.dp),
-        border = BorderStroke(1.dp, if (on) look.accentStart.copy(alpha = 0.45f) else look.hairline),
+        border = if (on) BorderStroke(1.dp, look.accentStart.copy(alpha = 0.45f)) else litEdge(),
         modifier = modifier
             .enter(Entrance.RISE)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .lifted(RoundedCornerShape(28.dp)),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
+                .sheen()
                 .drawBehind {
                     drawRect(
                         Brush.horizontalGradient(
@@ -88,7 +90,9 @@ internal fun CarCard(on: Boolean, description: String, modifier: Modifier = Modi
                             scaleX = 0.7f + 0.3f * glow.value
                             scaleY = scaleX
                         }
-                        .background(accentBrush(), CircleShape),
+                        .lifted(CircleShape, 4.dp, look.accentStart.copy(alpha = 0.5f))
+                        .background(accentBrush(), CircleShape)
+                        .gloss(CircleShape),
                 )
                 Icon(
                     painterResource(R.drawable.ic_car),

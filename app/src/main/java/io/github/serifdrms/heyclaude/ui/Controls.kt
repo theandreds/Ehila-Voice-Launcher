@@ -198,7 +198,9 @@ internal fun GradientSwitch(checked: Boolean) {
         val knob = size.height * (0.3f + 0.08f * slide.value)
         val inset = size.height / 2
         val center = Offset(inset + (size.width - inset * 2) * slide.value, inset)
+        drawRoundRect(glossBrush(size.height, 0f), cornerRadius = radius, alpha = 0.7f)
         drawCircle(look.accentStart.copy(alpha = 0.35f * fill.value), knob + 1.5.dp.toPx(), center + Offset(0f, 1.dp.toPx()))
+        softLight(Color.Black, 0.5f, center + Offset(0f, 1.5.dp.toPx()), knob * 1.45f)
         drawCircle(scheme.onSurfaceVariant, knob, center, alpha = 1f - fill.value)
         drawCircle(Color.White, knob, center, alpha = fill.value)
     }
@@ -243,6 +245,7 @@ internal fun Segmented(
             .fillMaxWidth()
             .clip(CircleShape)
             .background(scheme.surfaceContainerHighest)
+            .inset(CircleShape)
             .padding(4.dp)
             .drawBehind {
                 val cell = size.width / options.size
@@ -252,6 +255,9 @@ internal fun Segmented(
                         listOf(look.accentStart, look.accentEnd), Offset(x, 0f), Offset(x + cell, size.height),
                     ),
                     Offset(x, 0f), Size(cell, size.height), CornerRadius(size.height / 2),
+                )
+                drawRoundRect(
+                    glossBrush(0f, size.height), Offset(x, 0f), Size(cell, size.height), CornerRadius(size.height / 2),
                 )
             },
     ) {

@@ -165,17 +165,21 @@ internal fun MainPages(
         val handover = LocalHandover.current
         // 1 on the home page, 0 on the others, and in between while swiping.
         val homeShare = { (1f - abs(pager.currentPage + pager.currentPageOffsetFraction)).coerceIn(0f, 1f) }
-        MicrophoneLight(
-            strength = when {
-                status == ListenerStatus.Listening -> 1f
-                status.isActive -> 0.5f
-                else -> 0.14f
-            },
+        LavaLight(
             loudness = { loudness.value },
-            share = { homeShare() * handover.progress },
-            source = { handover.orb?.center },
+            microphone = Lamp(
+                strength = when {
+                    status == ListenerStatus.Listening -> 1f
+                    status.isActive -> 0.5f
+                    else -> 0.14f
+                },
+                source = { handover.orb?.center },
+            ),
+            home = homeShare,
+            stirred = { pager.currentPage + pager.currentPageOffsetFraction },
+            // Only the opening, which leads to the home page, keeps it back.
+            shown = { 1f - homeShare() * (1f - handover.progress) },
         )
-        LavaLight(loudness = { loudness.value }, share = { 1f - homeShare() })
         CompositionLocalProvider(LocalOptionFinder provides finder, LocalEntrances provides true, LocalTourMarks provides marks) {
             HorizontalPager(state = pager, beyondViewportPageCount = neighbours, modifier = Modifier.fillMaxSize()) { page ->
                 Page {
@@ -307,16 +311,24 @@ private fun NavigationPill(
 
     Row(
         modifier = modifier
+            .lifted(CircleShape, 9.dp)
             .drawBehind { shine(inset.toPx(), 0.5f) }
             .clip(CircleShape)
-            .background(scheme.surfaceContainerHigh.copy(alpha = 0.96f))
-            .border(1.dp, look.hairline, CircleShape)
+            .background(scheme.surfaceContainerHigh)
+            .sheen()
+            .border(litEdge(), CircleShape)
             .padding(inset)
             .drawBehind {
                 shine(0f, 0.42f)
                 val x = (pager.currentPage + pager.currentPageOffsetFraction) * cell.toPx()
                 drawRoundRect(
                     Brush.horizontalGradient(listOf(look.accentStart, look.accentEnd), x, x + cell.toPx()),
+                    topLeft = Offset(x, 0f),
+                    size = Size(cell.toPx(), size.height),
+                    cornerRadius = CornerRadius(size.height / 2),
+                )
+                drawRoundRect(
+                    glossBrush(0f, size.height),
                     topLeft = Offset(x, 0f),
                     size = Size(cell.toPx(), size.height),
                     cornerRadius = CornerRadius(size.height / 2),

@@ -27,7 +27,7 @@
 
     <!-- Navigation. -->
     <string name="tab_home">Início</string>
-    <string name="tab_voice">Frase e comandos</string>
+    <string name="tab_voice">Voz</string>
     <string name="tab_settings">Ajustes</string>
 
     <!-- Home page: what the app is doing. -->
@@ -104,7 +104,7 @@
     <string name="guide_opening">Como o Claude deve abrir?</string>
     <string name="guide_opening_text">O modo de voz ouve você na hora, mas precisa do Shizuku, um app gratuito. O chat de texto funciona sem ele.</string>
     <string name="guide_phrase">Ensine a sua voz</string>
-    <string name="guide_phrase_text">Bastam cinco gravações curtas e uma breve leitura para aprender o seu sotaque. Também dá para fazer isso depois, em Frase e comandos.</string>
+    <string name="guide_phrase_text">Bastam cinco gravações curtas e uma breve leitura para aprender o seu sotaque. Também dá para fazer isso depois, em Voz.</string>
     <string name="guide_look">Deixe do seu jeito</string>
     <string name="guide_look_text">Escolha as cores de que gosta. Você pode mudá-las quando quiser.</string>
     <string name="guide_ready">Tudo pronto</string>

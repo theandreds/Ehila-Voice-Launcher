@@ -7,11 +7,15 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Car mode, on the home page: hears the phrase and the voice commands over loud music by accepting a less exact match. Switched on and off by hand, or by itself while Google Maps navigates by car (needs Shizuku; not on foot or by bicycle). A notification pops up to say so and can switch it off for that trip.
 - Listening hours: outside them the microphone stays off. They can run past midnight.
 - Pause when not in use: with the screen off, listening stops some minutes after the phone was last used, 15 unless changed, and comes back when it is unlocked. Both are off by default and don't apply in car mode.
-- Home page: car mode is a large switch right below the microphone. What is chosen once has moved away from there: the voice commands to the Voice page, now called "Phrase and commands", and the automatic car mode to the settings.
+- Home page: car mode is a large switch right below the microphone. What is chosen once has moved away from there: the voice commands to the Voice page, and the automatic car mode to the settings. The note that everything stays on the phone is a quiet line of text below.
 - The setup shows on the home page only while something is missing, and only what is missing. The whole list is in the settings.
 - The `debug` variant is now a separate app, Ehilà Test, with its own name and icon. It installs next to the real one.
 - Restoring a backup also brings back the options that were at their default when it was saved. Before, an option changed since then stayed changed.
 - Removed what was left of an unfinished Turkish translation. Phones set to Turkish showed a mix of Turkish and English; now the app is in English there.
+- More depth in the same look: cards, buttons and the navigation bar lie above the page with a soft shadow and a lit upper edge, while the search field and the tracks of switches are set into it.
+- The app starts with the amber theme again. A theme chosen before stays; where none was ever chosen, the colours change from violet to amber.
+- Languages are listed without flags, each set apart by a thin line.
+- The moving background is now made of wide zones, from nearly black to nearly white in the shades of the theme, that flow into each other under a fine film grain. It stays darker where there is text, and headings on it are easier to read. It is on the home page too, where the zones gather around the microphone and light up while it listens. Swiping between pages stirs it in the direction of the swipe.
 
 ## 0.7.0
 

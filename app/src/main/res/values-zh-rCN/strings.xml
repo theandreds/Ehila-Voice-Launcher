@@ -27,7 +27,7 @@
 
     <!-- Navigation. -->
     <string name="tab_home">主页</string>
-    <string name="tab_voice">唤醒词与命令</string>
+    <string name="tab_voice">语音</string>
     <string name="tab_settings">设置</string>
 
     <!-- Home page: what the app is doing. -->
@@ -102,7 +102,7 @@
     <string name="guide_opening">如何打开 Claude？</string>
     <string name="guide_opening_text">语音模式会立即开始聆听，但需要免费应用 Shizuku。文字聊天则不需要。</string>
     <string name="guide_phrase">教我认识你的声音</string>
-    <string name="guide_phrase_text">只需五段短录音和一小段朗读，即可学会你的口音。也可以稍后在“唤醒词与命令”中进行。</string>
+    <string name="guide_phrase_text">只需五段短录音和一小段朗读，即可学会你的口音。也可以稍后在“语音”中进行。</string>
     <string name="guide_look">打造你的风格</string>
     <string name="guide_look_text">选择你喜欢的颜色，随时可以更改。</string>
     <string name="guide_ready">一切就绪</string>

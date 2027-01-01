@@ -6,7 +6,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -96,15 +95,19 @@ internal fun PageTitle(text: String) {
 internal fun Heading(title: String, text: String, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = MaterialTheme.typography.headlineLarge)
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }
+
+/** Lets a little of the moving light through, but not so much that grey text on the card suffers. */
+@Composable
+internal fun cardColor(): Color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.87f)
 
 /** A card. Inside an open settings section it is a part of that card instead; see [LocalInSection]. */
 @Composable
 internal fun Panel(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.8f),
+    color: Color = cardColor(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalInSection.current) {
@@ -125,13 +128,15 @@ internal fun Panel(
         color = color,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(28.dp),
-        border = BorderStroke(1.dp, LocalLook.current.hairline),
+        border = litEdge(),
         modifier = modifier
             .enter(Entrance.RISE)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .lifted(RoundedCornerShape(28.dp)),
     ) {
         Column(
             Modifier
+                .sheen()
                 .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -182,8 +187,10 @@ internal fun PillButton(
         modifier = modifier
             .pressable(source)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
+            .then(if (enabled) Modifier.lifted(CircleShape, 4.dp) else Modifier)
             .clip(CircleShape)
             .background(if (main) look.action else MaterialTheme.colorScheme.surfaceContainerHighest)
+            .then(if (main) Modifier else Modifier.sheen())
             .clickable(source, ripple(), enabled = enabled, role = Role.Button) {
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()
@@ -331,16 +338,19 @@ internal fun SettingIcon(@DrawableRes icon: Int) {
 /** Round accent badge with an icon. */
 @Composable
 internal fun Badge(@DrawableRes icon: Int, size: Int = 32) {
+    val look = LocalLook.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(size.dp)
-            .background(accentBrush(), CircleShape),
+            .lifted(CircleShape, 3.dp, look.accentStart.copy(alpha = 0.45f))
+            .background(accentBrush(), CircleShape)
+            .gloss(CircleShape),
     ) {
         Icon(
             painterResource(icon),
             contentDescription = null,
-            tint = LocalLook.current.onAccent,
+            tint = look.onAccent,
             modifier = Modifier.size((size * 0.56f).dp),
         )
     }

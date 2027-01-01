@@ -82,7 +82,6 @@ internal fun GroupTitle(@StringRes title: Int) {
     Text(
         stringResource(title),
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .enter(Entrance.RISE)
             .padding(start = 20.dp, top = 12.dp, bottom = 5.dp)
@@ -112,17 +111,20 @@ internal fun SettingsSection(
     val gap by animateDpAsState(if (open) 7.dp else 0.dp, tween(260), label = "gap")
     val tint = animateFloatAsState(if (open) 1f else 0f, tween(260), label = "tint")
 
+    val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+
     Surface(
-        color = scheme.surfaceContainer.copy(alpha = if (open) 0.92f else 0.8f),
+        color = if (open) scheme.surfaceContainer.copy(alpha = 0.92f) else cardColor(),
         contentColor = scheme.onSurface,
-        shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
-        border = BorderStroke(1.dp, if (open) look.accentStart.copy(alpha = 0.45f) else look.hairline),
+        shape = shape,
+        border = if (open) BorderStroke(1.dp, look.accentStart.copy(alpha = 0.45f)) else litEdge(),
         modifier = Modifier
             .enter(Entrance.RISE)
             .padding(vertical = gap)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .lifted(shape, if (open) 7.dp else 4.dp),
     ) {
-        Column {
+        Column(Modifier.sheen()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier

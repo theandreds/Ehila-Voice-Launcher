@@ -31,7 +31,7 @@
 
     <!-- Navigation. -->
     <string name="tab_home">Home</string>
-    <string name="tab_voice">Phrase and commands</string>
+    <string name="tab_voice">Voice</string>
     <string name="tab_settings">Settings</string>
 
     <!-- Home page: what the app is doing. -->
@@ -107,7 +107,7 @@
     <string name="guide_opening">How should Claude open?</string>
     <string name="guide_opening_text">Voice mode starts listening right away and needs Shizuku, a free app. Text chat works without it.</string>
     <string name="guide_phrase">Teach me your voice</string>
-    <string name="guide_phrase_text">Five short recordings and a short reading are enough to learn your accent. You can also do this later, under Phrase and commands.</string>
+    <string name="guide_phrase_text">Five short recordings and a short reading are enough to learn your accent. You can also do this later, under Voice.</string>
     <string name="guide_look">Make it yours</string>
     <string name="guide_look_text">Choose the colours you like. You can change them at any time.</string>
     <string name="guide_ready">You\'re all set</string>

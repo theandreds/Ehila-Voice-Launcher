@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -110,6 +111,8 @@ internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
             }
         }
         .graphicsLayer {
+            // The default would cut off the shadow around the element while it fades in.
+            compositingStrategy = CompositingStrategy.ModulateAlpha
             val value = if (inside && scroll.hurried) 1f else shown.value
             val left = 1f - value
             alpha = value.coerceIn(0f, 1f)
