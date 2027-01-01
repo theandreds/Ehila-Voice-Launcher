@@ -168,7 +168,7 @@ internal fun SetupSteps(steps: List<SetupStep>, setup: SetupState, shizuku: Shiz
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { onChanged() }
-    Column(verticalArrangement = Arrangement.spacedBy(if (LocalInSection.current) EntryGap else 14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (LocalInSection.current) 0.dp else 14.dp)) {
         // Older Android versions show notifications without asking.
         val asked = steps.filter { it != SetupStep.NOTIFICATIONS || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
         asked.forEach { step ->

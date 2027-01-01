@@ -111,8 +111,8 @@ internal fun Panel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalInSection.current) {
-        // Part of an open section: its entries stand on their own, see [Entry].
-        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(EntryGap), content = content)
+        // Part of an open section: lines set its entries apart, see [Entry].
+        Column(modifier.fillMaxWidth(), content = content)
         return
     }
     Surface(
@@ -136,15 +136,10 @@ internal fun Panel(
     }
 }
 
-/** Between the entries of an open section. */
-internal val EntryGap = 6.dp
-
-private val EntryShape = RoundedCornerShape(20.dp)
-
 /**
  * One option with everything that belongs to it, such as the hours below their switch. In an open
- * settings section it is set into the card, apart from its neighbours; elsewhere it adds nothing.
- * Tappable rows bring some height of their own; [tall] makes up for it where there are none.
+ * settings section a line above sets it apart; elsewhere it adds nothing. Tappable rows bring some
+ * height of their own; [tall] makes up for it where there are none.
  */
 @Composable
 internal fun Entry(modifier: Modifier = Modifier, tall: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
@@ -153,23 +148,26 @@ internal fun Entry(modifier: Modifier = Modifier, tall: Boolean = false, content
         Column(modifier, verticalArrangement = arrangement, content = content)
         return
     }
-    Column(
-        verticalArrangement = arrangement,
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(EntryShape)
-            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.5f))
-            .inset(EntryShape)
-            .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
-            .padding(horizontal = 14.dp, vertical = if (tall) 14.dp else 7.dp),
-        content = content,
-    )
+    Column(modifier.fillMaxWidth()) {
+        // Stronger than a usual hairline, which is hard to see on the dark ground of a section.
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f),
+            modifier = Modifier.padding(horizontal = 14.dp),
+        )
+        Column(
+            verticalArrangement = arrangement,
+            modifier = Modifier
+                .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
+                .padding(horizontal = 14.dp, vertical = if (tall) 16.dp else 9.dp),
+            content = content,
+        )
+    }
 }
 
 /** What a panel is about, above its entries. In an open section it lines up with their text. */
 @Composable
 internal fun Explanation(title: String, text: String) {
-    val inset = if (LocalInSection.current) Modifier.padding(horizontal = 14.dp, vertical = 8.dp) else Modifier
+    val inset = if (LocalInSection.current) Modifier.padding(horizontal = 14.dp, vertical = 14.dp) else Modifier
     Label(title, text, inset)
 }
 
