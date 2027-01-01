@@ -14,7 +14,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -75,9 +74,6 @@ internal enum class Section(@DrawableRes val icon: Int, @StringRes val title: In
 
 private val GroupShape = RoundedCornerShape(28.dp)
 private val WellShape = RoundedCornerShape(20.dp)
-
-/** The buttons of [Shortcuts]. */
-private val GlassShape = RoundedCornerShape(26.dp)
 
 /** True inside an open section, where a [Panel] is a part of the section and not a card of its own. */
 internal val LocalInSection = staticCompositionLocalOf { false }
@@ -191,35 +187,19 @@ private fun Unfolded(open: Boolean, content: @Composable () -> Unit) {
 }
 
 /**
- * Sections within reach without opening a group: buttons of tinted glass side by side, so that they
- * don't pass for settings. What belongs to them unfolds in a card below, one at a time.
+ * Sections within reach without opening a group: buttons side by side in one card. What belongs to
+ * them unfolds below, one at a time.
  */
 @Composable
 internal fun Shortcuts(sections: List<Section>, content: @Composable (Section) -> Unit) {
     val finder = LocalOptionFinder.current
-    Column(Modifier.enter(Entrance.RISE).centredOnOpening(sections.firstOrNull { it in finder.open })) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    SettingsCard(Modifier.centredOnOpening(sections.firstOrNull { it in finder.open })) {
+        Row {
             sections.forEach { section ->
-                val open = section in finder.open
-                ShortcutButton(section, open, Modifier.weight(1f).glass(GlassShape, lit = open)) { finder.toggle(section) }
+                ShortcutButton(section, open = section in finder.open, Modifier.weight(1f)) { finder.toggle(section) }
             }
         }
-        sections.forEach { section ->
-            AnimatedVisibility(
-                visible = section in finder.open,
-                enter = expandVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(260)),
-                exit = shrinkVertically(spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) + fadeOut(tween(160)),
-            ) {
-                CompositionLocalProvider(LocalInSection provides true) {
-                    Box(Modifier.padding(top = 8.dp)) {
-                        SettingsCard {
-                            // Pushes the line above the first entry out of sight.
-                            Box(Modifier.offset(y = (-1).dp)) { content(section) }
-                        }
-                    }
-                }
-            }
-        }
+        sections.forEach { section -> Unfolded(section in finder.open) { content(section) } }
     }
 }
 
