@@ -57,7 +57,8 @@ internal fun PhraseTester(phrase: String, enabled: Boolean) {
             val wasRunning = ListenerState.status.value.isActive
             ListenerState.test = test
             try {
-                if (!wasRunning) ListenerService.startForTest(context)
+                // A trial also works outside the chosen hours.
+                if (wasRunning) ListenerService.recheck(context) else ListenerService.startForTest(context)
                 val ready = withTimeoutOrNull(READY_WAIT_MS) {
                     ListenerState.status.first { it == ListenerStatus.Listening }
                 } != null
@@ -74,7 +75,7 @@ internal fun PhraseTester(phrase: String, enabled: Boolean) {
                 }
             } finally {
                 ListenerState.endTest()
-                if (!wasRunning) ListenerService.stopAfterTest(context)
+                if (wasRunning) ListenerService.recheck(context) else ListenerService.stopAfterTest(context)
             }
         }
     }

@@ -42,6 +42,8 @@
     <string name="status_paused_locked">The screen is locked.</string>
     <string name="status_paused_cooldown">Claude was just opened.</string>
     <string name="status_paused_mic_busy">Another app (e.g. Claude) is using the microphone.</string>
+    <string name="status_paused_hours">Outside your listening hours.</string>
+    <string name="status_paused_idle">Unlock the phone to listen again.</string>
     <string name="status_error_models">Wake word models could not be loaded.</string>
     <string name="status_error_mic">The microphone could not be opened.</string>
     <string name="status_error_permission">Microphone permission is missing.</string>
@@ -297,6 +299,13 @@
     <!-- Settings: while listening. -->
     <string name="locked_title">Listen with the screen off</string>
     <string name="locked_desc">Also hears you while the phone is locked, then opens Claude as soon as you unlock it. Uses more battery.</string>
+    <string name="hours_title">Listen only at certain hours</string>
+    <string name="hours_desc">Outside them the microphone stays off, even with the screen on. Uses less battery.</string>
+    <string name="hours_from">From %1$s</string>
+    <string name="hours_until">Until %1$s</string>
+    <string name="idle_title">Pause when not in use</string>
+    <string name="idle_desc">With the screen off, listening stops after a while and comes back when you unlock the phone. Uses less battery.</string>
+    <string name="idle_label">After %1$d min without use</string>
     <string name="auto_start_title">Resume after a reboot</string>
     <string name="auto_start_desc">Starts listening again by itself once Shizuku is running. Until then, a notification lets you do it with one tap.</string>
     <string name="vibrate_title">Vibrate when it hears me</string>
@@ -411,6 +420,8 @@
     <string name="words_opening" translatable="false">voice mode text chat shizuku side key assistant apertura modalità vocale chat testo assistente aprire voz asistente vocal sprachmodus assistente 语音 助理</string>
     <string name="words_opening_test" translatable="false">test check open works prova verifica controlla aprire probar tester testen testar 测试</string>
     <string name="words_locked" translatable="false">screen off locked lock battery background schermo spento bloccato blocco batteria pantalla apagada écran éteint bildschirm gesperrt tela desligada batería batterie akku bateria 锁屏 熄屏 电池</string>
+    <string name="words_hours" translatable="false">hours time schedule night day sleep battery from until orari orario ore notte giorno dormire fascia batteria consumo horario horas noche batería heures horaire nuit batterie uhrzeit zeiten nacht akku horário noite bateria 时间 时段 夜间 电池</string>
+    <string name="words_idle" translatable="false">idle pause unused inactive minutes wait battery save pausa inattivo inutilizzato minuti attesa ultimo utilizzo batteria consumo risparmio inactivo minutos batería inactif minutes batterie inaktiv minuten akku sparen inativo bateria 闲置 暂停 分钟 省电</string>
     <string name="words_auto_start" translatable="false">boot restart reboot startup start automatically riavvio riavviare accensione avvio automatico partenza reiniciar redémarrage neustart reinicializar 重启</string>
     <string name="words_vibrate" translatable="false">vibration haptic buzz vibrazione vibra feedback vibrar vibrer vibrieren 振动</string>
     <string name="words_glow" translatable="false">glow edge light border screen flash overlay luce bordo illumina schermo lampeggio luminoso borde luz bord lumière rand licht leuchten borda 边缘 光 亮</string>

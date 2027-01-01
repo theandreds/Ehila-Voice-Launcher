@@ -198,6 +198,8 @@ private fun BehaviourPanel(settings: AppSettings) {
                 ListenerService.recheck(context)
             }
         }
+        Box(Modifier.findable(Option.HOURS)) { HoursChoice(settings) }
+        Box(Modifier.findable(Option.IDLE)) { IdleChoice(settings) }
         Box(Modifier.findable(Option.AUTO_START)) {
             ToggleRow(
                 stringResource(R.string.auto_start_title), stringResource(R.string.auto_start_desc),
@@ -218,7 +220,7 @@ private fun BehaviourPanel(settings: AppSettings) {
         Box(Modifier.findable(Option.COOLDOWN)) {
             Label(stringResource(R.string.cooldown_label, cooldown), stringResource(R.string.cooldown_desc), icon = R.drawable.ic_timer)
         }
-        CooldownSlider(cooldown, onChange = { cooldown = it }, onFinished = { settings.cooldownSeconds = cooldown })
+        NumberSlider(AppSettings.COOLDOWN_STOPS, cooldown, onChange = { cooldown = it }, onFinished = { settings.cooldownSeconds = cooldown })
     }
 }
 
@@ -260,13 +262,13 @@ private fun GlowChoice(settings: AppSettings) {
     }
 }
 
+/** A slider with a few numbers to choose from, written below it. */
 @Composable
-private fun CooldownSlider(seconds: Int, onChange: (Int) -> Unit, onFinished: () -> Unit) {
-    val stops = AppSettings.COOLDOWN_STOPS
+internal fun NumberSlider(stops: List<Int>, value: Int, onChange: (Int) -> Unit, onFinished: () -> Unit) {
     Column {
         StopSlider(
             count = stops.size,
-            index = stops.indexOf(seconds).coerceAtLeast(0),
+            index = stops.indexOf(value).coerceAtLeast(0),
             onChange = { onChange(stops[it]) },
             onFinished = onFinished,
             modifier = Modifier.padding(horizontal = 8.dp),
@@ -276,7 +278,7 @@ private fun CooldownSlider(seconds: Int, onChange: (Int) -> Unit, onFinished: ()
                 Text(
                     stop.toString(),
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (stop == seconds) FontWeight.SemiBold else FontWeight.Normal,
+                    fontWeight = if (stop == value) FontWeight.SemiBold else FontWeight.Normal,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.width(28.dp),
                 )

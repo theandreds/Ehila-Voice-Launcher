@@ -38,6 +38,8 @@
     <string name="status_paused_locked">Lo schermo è bloccato.</string>
     <string name="status_paused_cooldown">Claude è appena stato aperto.</string>
     <string name="status_paused_mic_busy">Un\'altra app (es. Claude) usa il microfono.</string>
+    <string name="status_paused_hours">Fuori dagli orari di ascolto.</string>
+    <string name="status_paused_idle">Sblocca il telefono per riprendere l\'ascolto.</string>
     <string name="status_error_models">Impossibile caricare i modelli vocali.</string>
     <string name="status_error_mic">Impossibile aprire il microfono.</string>
     <string name="status_error_permission">Manca il permesso del microfono.</string>
@@ -292,6 +294,13 @@
     <!-- Settings: while listening. -->
     <string name="locked_title">Ascolta a schermo spento</string>
     <string name="locked_desc">Ti sente anche a telefono bloccato e apre Claude appena lo sblocchi. Consuma più batteria.</string>
+    <string name="hours_title">Ascolta solo in certi orari</string>
+    <string name="hours_desc">Fuori da questi orari il microfono resta spento, anche a schermo acceso. Consuma meno batteria.</string>
+    <string name="hours_from">Dalle %1$s</string>
+    <string name="hours_until">Alle %1$s</string>
+    <string name="idle_title">Pausa quando non lo usi</string>
+    <string name="idle_desc">A schermo spento l\'ascolto si ferma dopo un po\' e riprende quando sblocchi il telefono. Consuma meno batteria.</string>
+    <string name="idle_label">Dopo %1$d min senza uso</string>
     <string name="auto_start_title">Riparti dopo il riavvio</string>
     <string name="auto_start_desc">Riprende l\'ascolto da sola quando Shizuku è attivo. Fino ad allora, una notifica ti permette di farlo con un tocco.</string>
     <string name="vibrate_title">Vibra quando mi sente</string>

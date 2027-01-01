@@ -2,7 +2,9 @@
 package io.github.serifdrms.heyclaude.service
 
 import android.annotation.SuppressLint
+import android.app.AlarmManager
 import android.app.KeyguardManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -37,6 +39,9 @@ import io.github.serifdrms.heyclaude.settings.GlowMode
 import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
 import io.github.serifdrms.heyclaude.wakeword.WakeWordDetector
 import io.github.serifdrms.heyclaude.wakeword.WakeWordEngine
+import java.time.Duration
+import java.time.LocalTime
+import java.time.ZonedDateTime
 import java.util.concurrent.Executors
 
 /**
@@ -44,7 +49,9 @@ import java.util.concurrent.Executors
  *
  * Android only lets a microphone foreground service start while the app is on screen, so it
  * is started from the Start button and then keeps running. The microphone itself is opened
- * and closed as the screen is unlocked and locked, unless listening while locked is on.
+ * and closed as the screen is unlocked and locked, unless listening while locked is on. It is
+ * also closed outside the chosen hours and once the phone hasn't been used for a while, because
+ * Android keeps the processor awake for as long as it is open; see [whyPaused].
  */
 class ListenerService : Service() {
 
@@ -87,12 +94,20 @@ class ListenerService : Service() {
         resumeIfAllowed()
     }
 
+    // Whether the phone has been unlocked since the screen was last switched off, and when it was
+    // last used. Lighting up the locked screen, as a notification does, doesn't count.
+    private var inUse = false
+    private var lastUse = SystemClock.elapsedRealtime()
+
+    // While listening the processor is awake, so this runs on time. The end of a pause needs an alarm.
+    private val pauseWhenDue = Runnable { resumeIfAllowed() }
+
     // USER_PRESENT can arrive a moment before the keyguard reports itself unlocked, so a
     // single check right after the broadcast isn't enough. Poll briefly while the screen is on.
     private var unlockChecks = 0
     private val unlockWatch = object : Runnable {
         override fun run() {
-            if (mayListen()) {
+            if (isUnlocked() || whyPaused() == null) {
                 resumeIfAllowed()
                 return
             }
@@ -109,9 +124,17 @@ class ListenerService : Service() {
                 Intent.ACTION_SCREEN_OFF -> {
                     main.removeCallbacks(unlockWatch)
                     glow.remove()
+                    if (inUse) lastUse = SystemClock.elapsedRealtime()
+                    inUse = false
                     if (settings.listenWhenLocked) resumeIfAllowed() else pause(ListenerStatus.PausedLocked)
                 }
-                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> watchForUnlock()
+                Intent.ACTION_SCREEN_ON -> watchForUnlock()
+                Intent.ACTION_USER_PRESENT -> {
+                    inUse = true
+                    watchForUnlock()
+                }
+                // The clock was changed or the phone is in another time zone.
+                else -> resumeIfAllowed()
             }
         }
     }
@@ -122,6 +145,7 @@ class ListenerService : Service() {
         super.onCreate()
         settings = AppSettings(this)
         settings.onSensitivityChanged { engine?.detector?.let(::applySensitivity) }
+        settings.onPausesChanged { main.post(pauseWhenDue) }
         audio = getSystemService(AudioManager::class.java)
         audio.registerAudioRecordingCallback(recordingWatch, main)
         Notifications.createChannels(this)
@@ -135,6 +159,7 @@ class ListenerService : Service() {
             }
             // The UI is on screen, so the phone is certainly unlocked.
             ACTION_RECHECK -> if (started) watchForUnlock() else stopSelf()
+            ACTION_HOURS_BEGIN -> if (started) resumeIfAllowed() else stopSelf()
             else -> start()
         }
         return START_NOT_STICKY
@@ -193,12 +218,14 @@ class ListenerService : Service() {
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_SCREEN_ON)
                 addAction(Intent.ACTION_USER_PRESENT)
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
             }
             ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
             receiverRegistered = true
         }
 
-        if (mayListen()) resumeIfAllowed() else pause(ListenerStatus.PausedLocked)
+        resumeIfAllowed()
     }
 
     private fun applySensitivity(detector: WakeWordDetector) {
@@ -218,6 +245,8 @@ class ListenerService : Service() {
         destroyed = true
         main.removeCallbacksAndMessages(null)
         settings.onSensitivityChanged(null)
+        settings.onPausesChanged(null)
+        alarms.cancel(hoursBegin)
         audio.unregisterAudioRecordingCallback(recordingWatch)
         if (receiverRegistered) unregisterReceiver(screenReceiver)
         mic?.shutdown()
@@ -276,6 +305,7 @@ class ListenerService : Service() {
     private fun onWakeWord(score: Float, command: VoiceCommand?) {
         if (inCooldown || ListenerState.ignoresMatches) return
         Log.i(TAG, "Wake word detected")
+        lastUse = SystemClock.elapsedRealtime()
         // Release the mic first so Claude can open it right away.
         startCooldown()
         if (settings.vibrate) vibrate()
@@ -391,8 +421,18 @@ class ListenerService : Service() {
     }
 
     private fun resumeIfAllowed() {
-        if (inCooldown || !mayListen()) return
+        if (isUnlocked()) inUse = true
+        if (inCooldown) return
         val capture = mic ?: return
+        main.removeCallbacks(pauseWhenDue)
+        alarms.cancel(hoursBegin)
+        val reason = whyPaused()
+        if (reason != null) {
+            if (ListenerState.status.value != reason) pause(reason)
+            if (reason == ListenerStatus.PausedHours) wakeWhenHoursBegin()
+            return
+        }
+        untilNextPause()?.let { main.postDelayed(pauseWhenDue, it.coerceAtLeast(MIN_RECHECK_MS)) }
         if (capture.isRunning) {
             updateWakeLock()
             return
@@ -418,7 +458,39 @@ class ListenerService : Service() {
         if (settings.listenWhenLocked) wakeLock.acquire() else wakeLock.release()
     }
 
-    private fun mayListen(): Boolean = settings.listenWhenLocked || isUnlocked()
+    /** Why the microphone has to stay closed now, or null if the app may listen. */
+    private fun whyPaused(): ListenerStatus? = when {
+        !settings.listenWhenLocked && !isUnlocked() -> ListenerStatus.PausedLocked
+        // Nobody touches the phone while driving, and a trial is asked for.
+        settings.carMode || ListenerState.test != null -> null
+        settings.listeningHours?.contains(LocalTime.now()) == false -> ListenerStatus.PausedHours
+        untilIdle() == 0L -> ListenerStatus.PausedIdle
+        else -> null
+    }
+
+    /** Milliseconds until the phone counts as unused, or null if it is in use or that doesn't matter. */
+    private fun untilIdle(): Long? {
+        if (!settings.idlePause || inUse) return null
+        return (lastUse + settings.idleMinutes * 60_000L - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+    }
+
+    /** Milliseconds until [whyPaused] has to be asked again, or null if nothing is planned. */
+    private fun untilNextPause(): Long? {
+        val now = ZonedDateTime.now()
+        val hoursEnd = settings.listeningHours?.nextEnd(now)?.let { Duration.between(now, it).toMillis() }
+        return listOfNotNull(untilIdle(), hoursEnd).minOrNull()
+    }
+
+    private val alarms by lazy { getSystemService(AlarmManager::class.java) }
+    private val hoursBegin by lazy {
+        PendingIntent.getService(this, 4, intent(this, ACTION_HOURS_BEGIN), Notifications.PENDING_FLAGS)
+    }
+
+    /** The processor may sleep until then. Android can be some minutes late, which does no harm. */
+    private fun wakeWhenHoursBegin() {
+        val start = settings.listeningHours?.nextStart(ZonedDateTime.now()) ?: return
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, start.toInstant().toEpochMilli(), hoursBegin)
+    }
 
     private fun isUnlocked(): Boolean {
         val power = getSystemService(PowerManager::class.java)
@@ -434,6 +506,8 @@ class ListenerService : Service() {
 
         private const val ACTION_STOP = "io.github.serifdrms.heyclaude.action.STOP"
         private const val ACTION_RECHECK = "io.github.serifdrms.heyclaude.action.RECHECK"
+        private const val ACTION_HOURS_BEGIN = "io.github.serifdrms.heyclaude.action.HOURS_BEGIN"
+        private const val MIN_RECHECK_MS = 1_000L
         private const val UNLOCK_CHECK_INTERVAL_MS = 500L
         private const val UNLOCK_CHECK_LIMIT = 120 // one minute of polling at most
         private const val UNLOCK_WAIT_MS = 20_000L

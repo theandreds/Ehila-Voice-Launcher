@@ -38,6 +38,8 @@
     <string name="status_paused_locked">A tela está bloqueada.</string>
     <string name="status_paused_cooldown">O Claude acabou de abrir.</string>
     <string name="status_paused_mic_busy">Outro app (ex.: Claude) está usando o microfone.</string>
+    <string name="status_paused_hours">Fora do horário de escuta.</string>
+    <string name="status_paused_idle">Desbloqueie o celular para voltar a ouvir.</string>
     <string name="status_error_models">Não foi possível carregar os modelos de voz.</string>
     <string name="status_error_mic">Não foi possível abrir o microfone.</string>
     <string name="status_error_permission">Falta a permissão do microfone.</string>
@@ -292,6 +294,13 @@
     <!-- Settings: while listening. -->
     <string name="locked_title">Ouvir com a tela desligada</string>
     <string name="locked_desc">Também ouve você com o celular bloqueado e abre o Claude assim que você desbloqueia. Gasta mais bateria.</string>
+    <string name="hours_title">Ouvir só em certos horários</string>
+    <string name="hours_desc">Fora deles o microfone fica desligado, mesmo com a tela ligada. Gasta menos bateria.</string>
+    <string name="hours_from">Das %1$s</string>
+    <string name="hours_until">Às %1$s</string>
+    <string name="idle_title">Pausar quando não estiver em uso</string>
+    <string name="idle_desc">Com a tela desligada, a escuta para depois de um tempo e volta quando você desbloqueia o celular. Gasta menos bateria.</string>
+    <string name="idle_label">Após %1$d min sem uso</string>
     <string name="auto_start_title">Retomar após reiniciar</string>
     <string name="auto_start_desc">Volta a ouvir sozinho quando o Shizuku está ativo. Até lá, uma notificação permite fazer isso com um toque.</string>
     <string name="vibrate_title">Vibrar quando me ouvir</string>

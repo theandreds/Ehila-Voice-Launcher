@@ -61,6 +61,8 @@ internal enum class Option(
     MUSIC(SETTINGS, R.drawable.ic_music, R.string.music_title, R.string.words_music, Section.COMMANDS),
     PHONE(SETTINGS, R.drawable.ic_call, R.string.phone_title, R.string.words_phone, Section.COMMANDS),
     LOCKED(SETTINGS, R.drawable.ic_lock, R.string.locked_title, R.string.words_locked, Section.BEHAVIOUR),
+    HOURS(SETTINGS, R.drawable.ic_moon, R.string.hours_title, R.string.words_hours, Section.BEHAVIOUR),
+    IDLE(SETTINGS, R.drawable.ic_battery, R.string.idle_title, R.string.words_idle, Section.BEHAVIOUR),
     AUTO_START(SETTINGS, R.drawable.ic_power, R.string.auto_start_title, R.string.words_auto_start, Section.BEHAVIOUR),
     VIBRATE(SETTINGS, R.drawable.ic_vibration, R.string.vibrate_title, R.string.words_vibrate, Section.BEHAVIOUR),
     GLOW(SETTINGS, R.drawable.ic_glow, R.string.glow_title, R.string.words_glow, Section.BEHAVIOUR),

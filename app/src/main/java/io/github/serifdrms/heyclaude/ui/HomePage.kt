@@ -190,6 +190,8 @@ private fun statusTexts(status: ListenerStatus, phrase: String): Pair<String, St
         ListenerStatus.PausedLocked -> R.string.status_paused to R.string.status_paused_locked
         ListenerStatus.PausedCooldown -> R.string.status_paused to R.string.status_paused_cooldown
         ListenerStatus.PausedMicBusy -> R.string.status_paused to R.string.status_paused_mic_busy
+        ListenerStatus.PausedHours -> R.string.status_paused to R.string.status_paused_hours
+        ListenerStatus.PausedIdle -> R.string.status_paused to R.string.status_paused_idle
         is ListenerStatus.Error -> R.string.status_error to when (status.reason) {
             ErrorReason.MODELS -> R.string.status_error_models
             ErrorReason.MICROPHONE -> R.string.status_error_mic
