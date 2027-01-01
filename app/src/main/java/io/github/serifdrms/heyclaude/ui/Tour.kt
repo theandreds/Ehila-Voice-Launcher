@@ -134,8 +134,8 @@ internal fun Tour(marks: TourMarks, stops: List<TourStop>, onStop: suspend (Tour
                 .layout { measurable, constraints ->
                     val card = measurable.measure(constraints.copy(minHeight = 0))
                     val gap = 24.dp.toPx()
-                    val first = top.getTop(this) + 12.dp.toPx()
-                    val last = constraints.maxHeight - bottom.getBottom(this) - 12.dp.toPx() - card.height
+                    val first = top.getTop(this) + Space.large.toPx()
+                    val last = constraints.maxHeight - bottom.getBottom(this) - Space.large.toPx() - card.height
                     layout(constraints.maxWidth, constraints.maxHeight) {
                         // Below the element if that is in the upper half, otherwise above it.
                         val area = hole.value
@@ -143,7 +143,7 @@ internal fun Tour(marks: TourMarks, stops: List<TourStop>, onStop: suspend (Tour
                         card.place(0, y.coerceIn(first, maxOf(first, last)).roundToInt())
                     }
                 }
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = Space.large),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             AnimatedContent(

@@ -166,12 +166,11 @@ internal fun Modifier.findable(option: Option): Modifier {
         .onSizeChanged { place.size = it }
         .drawBehind {
             if (light.value > 0f) {
-                val spread = 12.dp.toPx()
-                val rise = 6.dp.toPx()
+                val spread = Space.medium.toPx()
                 drawRoundRect(
                     color.copy(alpha = 0.24f * light.value),
-                    Offset(-spread, -rise),
-                    Size(size.width + spread * 2, size.height + rise * 2),
+                    Offset(-spread, -spread),
+                    Size(size.width + spread * 2, size.height + spread * 2),
                     CornerRadius(20.dp.toPx()),
                 )
             }

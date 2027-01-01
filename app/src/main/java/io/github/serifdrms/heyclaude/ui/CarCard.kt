@@ -6,6 +6,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,7 +75,7 @@ internal fun CarCard(on: Boolean, description: String, modifier: Modifier = Modi
                     haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                     onChange(it)
                 }
-                .padding(20.dp),
+                .padding(Space.card),
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(56.dp)) {
                 Box(
@@ -101,12 +102,12 @@ internal fun CarCard(on: Boolean, description: String, modifier: Modifier = Modi
                     modifier = Modifier.size(28.dp),
                 )
             }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
+            Spacer(Modifier.width(Space.medium))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
                 Text(stringResource(R.string.car_title), style = MaterialTheme.typography.titleLarge)
                 Text(description, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
             }
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(Space.medium))
             GradientSwitch(on)
         }
     }

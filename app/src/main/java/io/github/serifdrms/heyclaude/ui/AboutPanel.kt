@@ -2,6 +2,7 @@ package io.github.serifdrms.heyclaude.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,7 +25,11 @@ private const val AUTHOR = "andreds"
 @Composable
 internal fun AboutPanel() {
     Panel {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Space.tiny),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Space.large),
+        ) {
             Icon(
                 painterResource(R.drawable.ic_logo),
                 contentDescription = null,
@@ -36,7 +41,7 @@ internal fun AboutPanel() {
             Text(
                 stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = Space.tiny),
             )
             Text(
                 stringResource(R.string.footer_author, AUTHOR),
@@ -57,5 +62,5 @@ internal fun AboutPanel() {
 
 @Composable
 private fun Fact(@DrawableRes icon: Int, @StringRes title: Int, @StringRes text: Int) {
-    Entry(tall = true) { Label(stringResource(title), stringResource(text), Modifier.enter(Entrance.SLIDE), icon) }
+    Entry { Label(stringResource(title), stringResource(text), Modifier.enter(Entrance.SLIDE), icon) }
 }

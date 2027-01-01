@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -174,11 +173,11 @@ private fun OpeningPanel(method: LaunchMethod, shizuku: ShizukuStatus, onChoose:
                 onChoose,
             )
         }
-        Entry(tall = true) {
+        Entry {
             Box(Modifier.findable(Option.OPENING_TEST)) {
                 Label(stringResource(R.string.launch_test_title), stringResource(R.string.launch_test_desc), icon = R.drawable.ic_flask)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                 PillButton(stringResource(R.string.launch_test_now), { test(0) })
                 PillButton(stringResource(R.string.launch_test_delayed), { test(5_000) })
             }
@@ -251,7 +250,7 @@ private fun BehaviourPanel(settings: AppSettings) {
             }
         }
         Entry { Box(Modifier.findable(Option.GLOW)) { GlowChoice(settings) } }
-        Entry(tall = true) {
+        Entry {
             Box(Modifier.findable(Option.COOLDOWN)) {
                 Label(stringResource(R.string.cooldown_label, cooldown), stringResource(R.string.cooldown_desc), icon = R.drawable.ic_timer)
             }
@@ -277,11 +276,11 @@ private fun GlowChoice(settings: AppSettings) {
         if (value != GlowMode.OFF) EdgeGlow.preview(context)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
         ToggleRow(
             stringResource(R.string.glow_title), stringResource(R.string.glow_desc), mode != GlowMode.OFF, R.drawable.ic_glow,
         ) { choose(if (it) GlowMode.LISTENING else GlowMode.OFF) }
-        AnimatedVisibility(mode != GlowMode.OFF, Modifier.padding(bottom = 7.dp)) {
+        AnimatedVisibility(mode != GlowMode.OFF) {
             if (allowed) {
                 Segmented(
                     options = listOf(stringResource(R.string.glow_heard), stringResource(R.string.glow_listening)),
@@ -301,13 +300,12 @@ private fun GlowChoice(settings: AppSettings) {
 /** A slider with a few numbers to choose from, written below it. */
 @Composable
 internal fun NumberSlider(stops: List<Int>, value: Int, onChange: (Int) -> Unit, onFinished: () -> Unit) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
         StopSlider(
             count = stops.size,
             index = stops.indexOf(value).coerceAtLeast(0),
             onChange = { onChange(stops[it]) },
             onFinished = onFinished,
-            modifier = Modifier.padding(horizontal = 8.dp),
         )
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             stops.forEach { stop ->

@@ -95,9 +95,9 @@ internal fun Guide(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 8.dp),
+                .padding(start = Space.large, end = Space.large, top = Space.small, bottom = Space.large),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = Space.small)) {
                 Text(
                     stringResource(R.string.app_name),
                     style = appNameStyle(),
@@ -115,7 +115,7 @@ internal fun Guide(
             MeterBar(
                 step.ordinal / GuideStep.entries.lastIndex.toFloat(),
                 Modifier
-                    .padding(vertical = 8.dp)
+                    .padding(top = Space.small)
                     .appear(0),
             )
             AnimatedContent(
@@ -127,12 +127,12 @@ internal fun Guide(
                 Column(
                     // The last page is short, so it sits in the middle.
                     verticalArrangement = Arrangement.spacedBy(
-                        16.dp, if (shown == GuideStep.READY) Alignment.CenterVertically else Alignment.Top,
+                        Space.large, if (shown == GuideStep.READY) Alignment.CenterVertically else Alignment.Top,
                     ),
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = Space.large),
                 ) {
                     when (shown) {
                         GuideStep.WELCOME -> Welcome(loudness, onNext = { move(1) })
@@ -170,10 +170,10 @@ internal fun Guide(
                 }
             }
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.small),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .padding(top = 8.dp)
+                    .padding(top = Space.small)
                     .appear(3),
             ) {
                 if (step != GuideStep.WELCOME) PillButton(stringResource(R.string.back), { move(-1) })
@@ -209,7 +209,7 @@ private fun Welcome(loudness: State<Float>, onNext: () -> Unit) {
                 stringResource(R.string.guide_welcome_text),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 8.dp, bottom = 18.dp),
+                modifier = Modifier.padding(top = Space.small, bottom = Space.large),
             )
         }
         PrivacyNote(Modifier.appear(2))
@@ -271,7 +271,7 @@ private fun Ready(
                 if (microphone) stringResource(R.string.guide_ready_text, phrase) else stringResource(R.string.guide_ready_no_mic),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp),
+                modifier = Modifier.padding(start = Space.small, end = Space.small, top = Space.small),
             )
         }
     }

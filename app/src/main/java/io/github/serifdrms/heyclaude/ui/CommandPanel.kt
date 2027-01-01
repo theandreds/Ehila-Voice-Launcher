@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +28,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.LaunchResult
@@ -59,6 +57,9 @@ internal fun CommandPermission() {
         ) { context.open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}") }
     }
 }
+
+/** Where the text of a row with an icon begins. */
+private val BesideIcon = SettingIconSize + Space.medium
 
 /** One command: a switch, and below it everything the command needs. */
 @Composable
@@ -97,37 +98,38 @@ internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain:
                 stringResource(R.string.command_missing, missing.map { stringResource(it) }.joinToString(", ")),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 54.dp),
+                modifier = Modifier.padding(start = BesideIcon),
             )
         }
-        AnimatedVisibility(on || details) {
+        AnimatedVisibility(on || details, Modifier.outset(top = TouchReach, bottom = TouchReach)) {
             // Without an icon and lined up with the text above: it belongs to the command, it isn't one.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .padding(start = 42.dp)
+                    .padding(start = BesideIcon - Space.medium)
                     .clip(CircleShape)
                     .clickable(role = Role.Button) { details = !details }
-                    .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = Space.medium, end = Space.small, top = TouchReach, bottom = TouchReach),
             ) {
                 Text(
                     stringResource(if (details) R.string.command_less else R.string.command_customise),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Space.tiny))
                 Chevron(details)
             }
         }
-        AnimatedVisibility(details) {
+        // As far from the edges of the card as the open part of a settings section.
+        AnimatedVisibility(details, Modifier.outset(horizontal = Space.medium, bottom = Space.medium)) {
             // Set into the card, so it is clear which command these belong to.
             Column(
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.large),
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(WellShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f))
-                    .inset(RoundedCornerShape(20.dp))
-                    .padding(14.dp),
+                    .inset(WellShape)
+                    .padding(horizontal = Space.medium, vertical = Space.large),
             ) {
                 if (command == VoiceCommand.HOME) {
                     HomeAddress(states.address) {
@@ -148,7 +150,7 @@ internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain:
                         Modifier.weight(1f),
                         R.drawable.ic_mic,
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(Space.medium))
                     PillButton(
                         stringResource(if (phrase != null) R.string.command_redo else R.string.train_record),
                         onTrain,

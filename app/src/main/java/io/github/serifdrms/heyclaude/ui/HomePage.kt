@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.LaunchMethod
@@ -100,7 +100,7 @@ internal fun HomePage(
             style = appNameStyle(),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 6.dp)
+                .padding(start = Space.small)
                 .handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds },
         )
         Box(contentAlignment = Alignment.Center, modifier = Modifier.mark(LocalTourMarks.current, TourStop.MICROPHONE)) {
@@ -132,7 +132,7 @@ internal fun HomePage(
         ) { (shownTitle, shownDetail) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(shownTitle, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Space.small))
                 Text(
                     shownDetail,
                     style = MaterialTheme.typography.bodyLarge,
@@ -140,13 +140,12 @@ internal fun HomePage(
                 )
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Space.medium))
         Text(
             hint,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.appear(3),
         )
-        Spacer(Modifier.height(4.dp))
     }
     val driving by ListenerState.driving.collectAsStateWithLifecycle()
     CarCard(
@@ -212,8 +211,8 @@ private fun LastEvent(event: WakeEvent) {
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Badge(R.drawable.ic_check, size = 36)
-            Spacer(Modifier.width(12.dp))
-            Column {
+            Spacer(Modifier.width(Space.medium))
+            Column(verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
                 Text(
                     stringResource(R.string.event_heard, time, (event.score * 100).roundToInt()),
                     style = MaterialTheme.typography.titleSmall,

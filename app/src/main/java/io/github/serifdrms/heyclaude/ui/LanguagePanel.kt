@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import java.util.Locale
 
@@ -65,7 +64,7 @@ internal fun LanguagePanel() {
 
     Panel {
         Entry {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
                 ChoiceRow(
                     stringResource(R.string.language_auto),
                     stringResource(R.string.language_auto_desc, systemLanguage().name),

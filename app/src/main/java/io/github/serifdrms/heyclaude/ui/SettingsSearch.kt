@@ -10,6 +10,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -121,10 +122,10 @@ internal fun SettingsSearch(onOpen: (Option) -> Unit) {
                 .background(scheme.surfaceContainer.copy(alpha = 0.9f))
                 .inset(CircleShape)
                 .border(1.dp, if (focused) scheme.primary else LocalLook.current.hairline, CircleShape)
-                .padding(start = 18.dp, end = 6.dp),
+                .padding(start = Space.card, end = Space.tiny),
         ) {
             Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = scheme.onSurfaceVariant)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.medium))
             BasicTextField(
                 value = field,
                 onValueChange = { field = it },
@@ -187,7 +188,7 @@ internal fun SettingsSearch(onOpen: (Option) -> Unit) {
             enter = fadeIn(tween(200)) + expandVertically(),
             exit = fadeOut(tween(120)) + shrinkVertically(),
         ) {
-            Panel(Modifier.padding(top = 10.dp)) {
+            Panel(Modifier.padding(top = Space.small)) {
                 if (query.isBlank()) {
                     Text(
                         stringResource(R.string.search_suggestions),
@@ -197,7 +198,7 @@ internal fun SettingsSearch(onOpen: (Option) -> Unit) {
                 } else if (shown.isEmpty()) {
                     Label(stringResource(R.string.search_nothing), stringResource(R.string.search_nothing_desc))
                 }
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
                     shown.forEach { entry ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
