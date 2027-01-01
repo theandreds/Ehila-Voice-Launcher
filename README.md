@@ -91,7 +91,7 @@ How this app uses it:
 
 - **Where:** [`shizuku/AssistKeyService.kt`](app/src/main/java/io/github/serifdrms/heyclaude/shizuku/AssistKeyService.kt) runs in a separate process that Shizuku starts. [`shizuku/ShizukuBridge.kt`](app/src/main/java/io/github/serifdrms/heyclaude/shizuku/ShizukuBridge.kt) tracks Shizuku's state, asks for permission and talks to that process.
 - **What:** a short list of fixed actions, all in [`IAssistKeyService.aidl`](app/src/main/aidl/io/github/serifdrms/heyclaude/shizuku/IAssistKeyService.aidl): press the assistant key, turn the screen on, show the unlock prompt, start the app's own listening service, add or remove its own Quick Settings tile, tell whether Google Maps is navigating, and whether by car. For the last one it searches Maps' own status report, only while Maps navigates. That report also describes Maps' screen and position; the helper passes on nothing but the answer. None of them takes a command or any text, so the helper can't be used to run anything else.
-- **When:** at the moment a phrase is recognised, every half minute while listening with the screen on or during a trip if the car mode is automatic, when you use the test button or the tile, and once after a reboot.
+- **When:** at the moment a phrase is recognised, every ten seconds while listening with the screen on, or every half minute during a trip, if the car mode is automatic, when you use the test button or the tile, and once after a reboot.
 
 Integration follows the official [Shizuku-API](https://github.com/RikkaApps/Shizuku-API) guide, using a `UserService` rather than the deprecated `newProcess`.
 
