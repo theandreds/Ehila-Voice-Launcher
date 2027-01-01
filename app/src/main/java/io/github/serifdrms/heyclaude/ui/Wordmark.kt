@@ -32,8 +32,8 @@ private const val PEN = 8.5f
 private const val HEIGHT_DP = 27f
 
 /**
- * Round letters drawn with one even pen, like the waves of the logo. The bar of the e is tilted the
- * way those waves open. Drawn for this app, not taken from a font.
+ * Round letters drawn with one even pen. The tilted e is also the head of the microphone in the app's
+ * icon and on its large button. Drawn for this app, not taken from a font.
  */
 private val Letters: Path by lazy {
     PathParser().parsePathString(

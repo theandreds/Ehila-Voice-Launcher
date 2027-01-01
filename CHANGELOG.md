@@ -20,8 +20,9 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Share, Support and the new Feedback stand at the end of the settings, outside the categories: plain names with a small icon, and what opens below them is written the same way. Feedback opens the forms for problems and ideas on GitHub, in the browser; the app adds nothing to them.
 - Whatever is opened on a page moves to the middle of the screen, or with its title to the top if it is taller than that.
 - Even spacing everywhere: the same kinds of elements are equally far apart on every page, in every open menu, in the guide and in the voice training. Headings, text and icons line up from one card to the next.
-- The home page, the opening and the guide show the name as a logo of its own, in round letters drawn with the same even line as the waves of the icon. Its dot and accent take the colour of the theme. On the home page it stands in the middle.
+- The home page, the opening and the guide show the name as a logo of its own, in round letters drawn with one even line. Its dot and accent take the colour of the theme. On the home page it stands in the middle.
 - The large button on the home page shows a microphone with the e of the name as its head. Switched off, it is crossed out as before. The opening writes the same symbol, which then moves into the button.
+- New app icon: the same microphone, in amber on a dark ground; Ehilà Test has it in teal. The themed icon, the notification, the Quick Settings tile and the About section show it too.
 - In English, the voice command for the phone app is now called "Open phone". A phrase trained before keeps working.
 
 ## 0.7.0
