@@ -14,9 +14,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,8 +34,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,10 +55,11 @@ import io.github.serifdrms.heyclaude.launch.LaunchMethod
 import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.open
 import io.github.serifdrms.heyclaude.openStore
-import io.github.serifdrms.heyclaude.service.ListenerStatus
 import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
 import io.github.serifdrms.heyclaude.shizuku.ShizukuStatus
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+
+private const val SETTLE_MS = 1_500L
 
 internal data class SetupState(
     val microphone: Boolean,
@@ -83,61 +88,73 @@ internal fun readSetup(context: Context): SetupState {
     )
 }
 
-/** Folds out to show what the app needs, and says at a glance whether anything is missing. */
+/** What still keeps the app from working as chosen. Claude's role doesn't count when Android won't tell. */
+internal fun missingSteps(setup: SetupState, shizuku: ShizukuStatus, method: LaunchMethod): List<SetupStep> {
+    val voice = method == LaunchMethod.ASSIST_KEY
+    return SetupStep.entries.filterNot { step ->
+        when (step) {
+            SetupStep.MICROPHONE -> setup.microphone
+            SetupStep.NOTIFICATIONS -> setup.notifications
+            SetupStep.BATTERY -> setup.battery
+            SetupStep.OVERLAY -> setup.overlay
+            SetupStep.CLAUDE -> setup.claudeInstalled
+            SetupStep.ASSISTANT -> !voice || setup.claudeIsAssistant != false
+            SetupStep.SHIZUKU -> !voice || shizuku == ShizukuStatus.READY
+        }
+    }
+}
+
+/** How much is missing, in words. */
 @Composable
-internal fun SetupPanel(
+internal fun setupSummary(missing: Int): String =
+    if (missing > 0) pluralStringResource(R.plurals.setup_missing, missing, missing) else stringResource(R.string.setup_complete)
+
+/** On the home page only while something is missing, for example Shizuku after a reboot. */
+@Composable
+internal fun SetupCard(
+    missing: List<SetupStep>,
     setup: SetupState,
     shizuku: ShizukuStatus,
-    method: LaunchMethod,
-    status: ListenerStatus,
     modifier: Modifier,
     onChanged: () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
-    val voice = method == LaunchMethod.ASSIST_KEY
-    val missing = listOf(
-        setup.microphone,
-        setup.notifications,
-        setup.battery,
-        setup.claudeInstalled,
-        setup.overlay,
-        !voice || shizuku == ShizukuStatus.READY,
-        !voice || setup.claudeIsAssistant != false,
-    ).count { !it }
-    var expanded by rememberSaveable { mutableStateOf(missing > 0) }
-
-    Panel(modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .rowShape()
-                .clickable { expanded = !expanded }
-                .rowPadding(),
-        ) {
-            StatusBadge(missing)
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.setup_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    when {
-                        missing > 0 -> pluralStringResource(R.plurals.setup_missing, missing, missing)
-                        status is ListenerStatus.Error -> stringResource(R.string.setup_trouble)
-                        status.isActive -> stringResource(R.string.setup_running)
-                        else -> stringResource(R.string.setup_complete)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (missing > 0) scheme.primary else scheme.onSurfaceVariant,
-                )
+    val complete = missing.isEmpty()
+    var shown by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(true) }
+    LaunchedEffect(complete) {
+        // Shizuku answers a moment after the app opens. And at the end the check stays to be seen.
+        if (shown == complete) delay(SETTLE_MS)
+        shown = !complete
+    }
+    AnimatedVisibility(
+        visible = shown,
+        enter = fadeIn(tween(350)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
+        exit = fadeOut(tween(250)) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow)),
+    ) {
+        Panel(modifier) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .rowShape()
+                    .clickable { expanded = !expanded }
+                    .rowPadding(),
+            ) {
+                StatusBadge(missing.size)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        setupSummary(missing.size),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.run { if (complete) onSurfaceVariant else primary },
+                    )
+                }
+                Chevron(expanded)
             }
-            Chevron(expanded)
-        }
-
-        AnimatedVisibility(expanded) {
-            SetupSteps(SetupStep.entries, setup, shizuku, onChanged)
+            AnimatedVisibility(expanded && !complete) {
+                SetupSteps(missing, setup, shizuku, onChanged)
+            }
         }
     }
 }

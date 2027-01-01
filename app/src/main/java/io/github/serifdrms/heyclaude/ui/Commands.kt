@@ -57,7 +57,7 @@ internal val VoiceCommand.texts: CommandTexts
         )
     }
 
-/** The commands' settings as the home page and the settings page both show them. */
+/** The commands' settings, kept while the pages are open. */
 internal class CommandStates(private val context: Context) {
     private val settings = AppSettings(context)
     private val phrases = VoiceCommand.entries.associateWith { VoiceCommands.phrase(context, it) }

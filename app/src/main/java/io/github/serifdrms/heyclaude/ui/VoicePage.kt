@@ -22,9 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
+import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.wakeword.SavedPhrase
 import kotlin.math.abs
 
+/** What the app listens for: the phrase that opens Claude, and the voice commands. */
 @Composable
 internal fun VoicePage(
     phrase: String,
@@ -40,8 +42,11 @@ internal fun VoicePage(
     onDelete: (String) -> Unit,
     onTrain: () -> Unit,
     onThreshold: (Float) -> Unit,
+    commands: CommandStates,
+    onTrainCommand: (VoiceCommand) -> Unit,
 ) {
-    PageTitle(stringResource(R.string.group_phrase))
+    PageTitle(stringResource(R.string.tab_voice))
+    GroupTitle(R.string.group_phrase)
     Panel(Modifier.findable(Option.PHRASE)) {
         ChoiceRow(
             title = bundled,
@@ -89,6 +94,13 @@ internal fun VoicePage(
         Hairline()
         Box(Modifier.findable(Option.SENSITIVITY)) {
             SensitivitySlider(threshold, stops, carMode, onThreshold)
+        }
+    }
+    GroupTitle(R.string.group_commands)
+    CommandPermission()
+    VoiceCommand.entries.forEach { command ->
+        Box(Modifier.findable(command.texts.option)) {
+            CommandPanel(commands, command) { onTrainCommand(command) }
         }
     }
 }

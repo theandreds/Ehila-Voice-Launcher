@@ -27,7 +27,7 @@
 
     <!-- Navigation. -->
     <string name="tab_home">Start</string>
-    <string name="tab_voice">Stimme</string>
+    <string name="tab_voice">Satz und Befehle</string>
     <string name="tab_settings">Einstellungen</string>
 
     <!-- Home page: what the app is doing. -->
@@ -77,8 +77,6 @@
     <string name="setup_assistant_desc">Claude muss der digitale Assistent des Smartphones sein.</string>
     <string name="setup_assistant_unknown">Prüfe selbst, ob Claude der digitale Assistent ist: Android verrät es der App nicht.</string>
     <string name="setup_complete">Alles bereit. Hier ist nichts mehr zu tun.</string>
-    <string name="setup_running">Alles läuft rund</string>
-    <string name="setup_trouble">Eingerichtet, aber beim Zuhören gab es ein Problem</string>
     <plurals name="setup_missing">
         <item quantity="one">%d Schritt fehlt</item>
         <item quantity="other">%d Schritte fehlen</item>
@@ -105,7 +103,7 @@
     <string name="guide_opening">Wie soll Claude öffnen?</string>
     <string name="guide_opening_text">Der Sprachmodus hört sofort zu, braucht aber Shizuku, eine kostenlose App. Der Textchat geht auch ohne.</string>
     <string name="guide_phrase">Bring mir deine Stimme bei</string>
-    <string name="guide_phrase_text">Fünf kurze Aufnahmen und ein kurzer Text genügen, um deine Aussprache zu lernen. Das geht auch später unter Stimme.</string>
+    <string name="guide_phrase_text">Fünf kurze Aufnahmen und ein kurzer Text genügen, um deine Aussprache zu lernen. Das geht auch später unter Satz und Befehle.</string>
     <string name="guide_look">Mach sie zu deiner</string>
     <string name="guide_look_text">Wähle deine Lieblingsfarben. Du kannst sie jederzeit ändern.</string>
     <string name="guide_ready">Alles bereit</string>
@@ -116,8 +114,9 @@
 
     <!-- Quick tour. -->
     <string name="tour_mic">Tippe darauf, um das Zuhören zu starten oder zu stoppen. Das Licht wächst mit deiner Stimme.</string>
-    <string name="tour_setup">Etwas klappt nicht? Hier siehst du, was fehlt und wie du es behebst.</string>
-    <string name="tour_voice">Hier wählst oder trainierst du deinen Satz, testest ihn und stellst die Empfindlichkeit ein.</string>
+    <string name="tour_car">Bei lauter Musik, zum Beispiel im Auto, höre ich dich besser. Hier schaltest du ihn mit einem Tipp ein und aus.</string>
+    <string name="tour_setup">Hier siehst du, was fehlt und wie du es behebst. Wenn alles bereit ist, verschwindet diese Karte.</string>
+    <string name="tour_voice">Hier wählst oder trainierst du deinen Satz, testest ihn und richtest die Sprachbefehle ein.</string>
     <string name="tour_settings">Farben, Benachrichtigungen, Sicherung und alles Weitere. Tippe hier, um eine Option sofort zu finden.</string>
     <string name="tour_done">Verstanden</string>
 
@@ -133,7 +132,8 @@
     <string name="sensitivity_high">Reagiert leichter</string>
     <string name="sensitivity_car">Der Automodus ist an: Ich reagiere so leicht wie möglich, egal was du hier wählst.</string>
     <string name="car_title">Automodus</string>
-    <string name="car_desc">Hört dich auch bei lauter Musik. Claude kann öfter von selbst aufgehen: Schalte ihn beim Aussteigen aus.</string>
+    <string name="car_desc">Ein Tipp, und ich höre dich auch bei lauter Musik.</string>
+    <string name="car_on_desc">Ich höre dich auch bei lauter Musik. Claude kann öfter von selbst aufgehen: Schalte ihn beim Aussteigen aus.</string>
     <string name="car_auto_title">Automatisch mit Google Maps</string>
     <string name="car_auto_desc">Geht an, wenn Maps mit dem Auto navigiert, nicht zu Fuß oder mit dem Rad, und am Ende wieder aus.</string>
     <string name="car_auto_needs_shizuku">Braucht Shizuku, um zu sehen, wann Maps navigiert.</string>
@@ -207,16 +207,12 @@
     <string name="command_voice_desc">Nimm den Befehl einmal auf, damit ich ihn erkenne.</string>
     <string name="command_overlay_desc">Damit ich die App öffnen kann, während du etwas anderes nutzt oder der Bildschirm aus ist.</string>
     <string name="command_no_app">Die nötige App fehlt oder ist deaktiviert.</string>
-    <string name="command_not_allowed">Ich habe dich gehört, aber Android hat die App nicht öffnen lassen. Erlaube „Über anderen Apps einblenden“ unter Einstellungen, Sprachbefehle.</string>
-    <string name="command_prepare">Einrichten</string>
-    <string name="command_on">An</string>
+    <string name="command_not_allowed">Ich habe dich gehört, aber Android hat die App nicht öffnen lassen. Erlaube „Über anderen Apps einblenden“ auf der Startseite unter Einrichtung.</string>
     <string name="command_customise">Anpassen</string>
     <string name="missing_voice">deine Stimme</string>
     <string name="missing_address">deine Adresse</string>
     <string name="command_missing">Es fehlt noch: %1$s</string>
     <string name="command_less">Weniger anzeigen</string>
-    <string name="commands_hint">Zum Ein- und Ausschalten tippen.</string>
-    <string name="commands_settings">Befehlseinstellungen</string>
     <string name="home_title">Bring mich nach Hause</string>
     <string name="home_phrase">Bring mich nach Hause</string>
     <string name="home_desc">Sag „%1$s“ und Google Maps startet die Navigation nach Hause. „Hey Claude“ ist davor nicht nötig.</string>
@@ -262,7 +258,7 @@
     <string name="phone_waiting">Entsperre, dann öffnet die Telefon-App.</string>
 
     <!-- Settings: headings, and what each section contains. -->
-    <string name="category_listening">Zuhören und Befehle</string>
+    <string name="category_listening">Zuhören</string>
     <string name="category_look">Aussehen und Smartphone</string>
     <string name="category_more">Daten und Hilfe</string>
     <string name="group_opening">Claude öffnen</string>
@@ -275,7 +271,6 @@
     <string name="group_about">Über die App</string>
     <string name="group_help">Hilfe</string>
     <string name="summary_opening">Sprachmodus oder Textchat</string>
-    <string name="summary_commands">Zuhause, Musik, Telefon</string>
     <string name="summary_behaviour">Sperrbildschirm, Neustart, Vibration, Pause</string>
     <string name="summary_shade">Kachel und dauerhafte Benachrichtigung</string>
     <string name="summary_look">Farben, hell oder dunkel</string>

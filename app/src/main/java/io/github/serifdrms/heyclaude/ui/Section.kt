@@ -49,12 +49,13 @@ import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 /** The parts of the settings page. Each is one line until it is opened. */
 internal enum class Section(@DrawableRes val icon: Int, @StringRes val title: Int, @StringRes val summary: Int) {
     OPENING(R.drawable.ic_spark, R.string.group_opening, R.string.summary_opening),
-    COMMANDS(R.drawable.ic_mic, R.string.group_commands, R.string.summary_commands),
+    CAR(R.drawable.ic_car, R.string.car_title, R.string.car_auto_title),
     BEHAVIOUR(R.drawable.ic_tune, R.string.group_behaviour, R.string.summary_behaviour),
     SHADE(R.drawable.ic_bell, R.string.group_shade, R.string.summary_shade),
     LOOK(R.drawable.ic_palette, R.string.group_look, R.string.summary_look),
     LANGUAGE(R.drawable.ic_language, R.string.group_language, R.string.language_auto),
     BACKUP(R.drawable.ic_cloud, R.string.group_backup, R.string.summary_backup),
+    SETUP(R.drawable.ic_list, R.string.setup_title, R.string.setup_complete),
     HELP(R.drawable.ic_compass, R.string.group_help, R.string.summary_help),
     SUPPORT(R.drawable.ic_heart, R.string.group_support, R.string.summary_support),
     ABOUT(R.drawable.ic_info, R.string.group_about, R.string.summary_about),
@@ -70,17 +71,23 @@ internal val LocalInSection = staticCompositionLocalOf { false }
 @Composable
 internal fun SettingsGroup(@StringRes title: Int, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(
-            stringResource(title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .enter(Entrance.RISE)
-                .padding(start = 20.dp, top = 12.dp, bottom = 5.dp)
-                .semantics { heading() },
-        )
+        GroupTitle(title)
         content()
     }
+}
+
+/** The small heading above cards that belong together. */
+@Composable
+internal fun GroupTitle(@StringRes title: Int) {
+    Text(
+        stringResource(title),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .enter(Entrance.RISE)
+            .padding(start = 20.dp, top = 12.dp, bottom = 5.dp)
+            .semantics { heading() },
+    )
 }
 
 /**

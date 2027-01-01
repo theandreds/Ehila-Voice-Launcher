@@ -130,7 +130,7 @@ Prefer to build it yourself? See [Building from source](#building-from-source). 
 
 Then open the app: a short guide asks for what it needs, lets you choose how Claude opens and offers to learn your voice. Then say **"Hey Claude"**.
 
-You can repeat the guide from **Settings → Help**. What is still missing is always listed under **Setup** on the home page.
+You can repeat the guide from **Settings → Help**. As long as something is missing, for example Shizuku after a reboot, the home page shows it and how to fix it. The whole list is under **Settings → Setup**.
 
 ### After a reboot
 
@@ -146,7 +146,7 @@ The app falls back to this automatically if Shizuku stops (for example after a r
 
 ## Voice commands
 
-Each command is switched on from the home page and set up under **Settings → Voice commands**, where you also teach it a phrase in your own voice.
+Each command is switched on and set up on the **Phrase and commands** page, where you also teach it a phrase in your own voice.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -158,9 +158,9 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 
 ## Tuning
 
-- **Sensitivity** (Voice page). Move it towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try your phrase** shows whether you were understood, without opening Claude.
-- **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. With Shizuku it comes on by itself while Google Maps navigates by car, not on foot or by bicycle, and goes off when the navigation ends. Switched on by hand, it stays on until you switch it off.
-- **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
+- **Sensitivity** (Phrase and commands). Move it towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try your phrase** shows whether you were understood, without opening Claude.
+- **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. With Shizuku it comes on by itself while Google Maps navigates by car, not on foot or by bicycle, and goes off when the navigation ends; **Settings → Car mode** turns that off. Switched on by hand, it stays on until you switch it off.
+- **Training** (Phrase and commands). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
 - **Pause after opening Claude** (Settings). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
 
 ## Privacy and security
@@ -169,7 +169,7 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 - **Nothing is recorded.** At most the last second of audio is kept in memory. It is never written to disk or logged. Training keeps only the embeddings of your phrase, not the recordings.
 - **Never unlocks the phone.** Heard while locked, it shows Android's own unlock prompt and waits for you.
 - **Steps aside for other apps.** The app doesn't reopen the microphone while any other app is recording. Android only reports that some recording is active; the app never learns which app it is or what it hears.
-- **No screen access.** No accessibility service. The edge light only draws above other apps; touches go through it. The app can't see what's on screen. The one exception is the automatic car mode: to learn whether Maps navigates by car, the Shizuku helper searches a status report that also describes Maps' screen, and keeps only that answer. Switch it off on the home page to avoid it.
+- **No screen access.** No accessibility service. The edge light only draws above other apps; touches go through it. The app can't see what's on screen. The one exception is the automatic car mode: to learn whether Maps navigates by car, the Shizuku helper searches a status report that also describes Maps' screen, and keeps only that answer. Switch it off under **Settings → Car mode** to avoid it.
 - **Narrow privileged code.** The only code running with Shizuku's rights is the list of fixed actions described above.
 - **Pinned models.** Every bundled model is checked against a SHA-256 hash before it's loaded.
 - **Minimal surface.** Apart from the launcher screen, everything exported is behind a permission that only the system or `adb` holds: the listening service (`DUMP`), the tile and Shizuku's provider. Android's automatic backups are disabled; the backup in the settings is a file you save yourself.
