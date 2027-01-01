@@ -29,6 +29,9 @@ enum class VoiceCommand(val id: String, /** The app it can't do without. */ val 
 
 object VoiceCommands {
 
+    /** The variant of [VoiceCommand.MUSIC] that also presses play. */
+    const val MUSIC_PLAY = 0
+
     private const val TAG = "VoiceCommands"
     private const val PLAYER_START_MS = 2_500L
     private const val PLAYER_ANSWER_MS = 2_000L
@@ -71,14 +74,18 @@ object VoiceCommands {
     fun mayOpenFromBackground(context: Context): Boolean = Settings.canDrawOverlays(context)
 
     /**
-     * Does what the command says. [visible] when the app itself is on screen and needs no
+     * Does what the command says, in the variant chosen for it unless [mode] is another. [visible] when the app itself is on screen and needs no
      * permission. Can take a few seconds, so call it off the main thread. Never logs the address.
      */
-    fun launch(context: Context, command: VoiceCommand, visible: Boolean = false): LaunchResult {
+    fun launch(
+        context: Context,
+        command: VoiceCommand,
+        visible: Boolean = false,
+        mode: Int = AppSettings(context).commandMode(command),
+    ): LaunchResult {
         if (!isAppInstalled(context, command)) return LaunchResult.COMMAND_NO_APP
         if (!visible && !mayOpenFromBackground(context)) return LaunchResult.COMMAND_NOT_ALLOWED
         val settings = AppSettings(context)
-        val mode = settings.commandMode(command)
         // Asking Maps again would make it ask whether to leave the current navigation.
         val underway = command == VoiceCommand.HOME && isGoingHome(settings)
         val intent = when (command) {
@@ -102,7 +109,7 @@ object VoiceCommands {
         }
         if (underway) return LaunchResult.COMMAND_ALREADY
         if (command == VoiceCommand.HOME) settings.homeStarted = System.currentTimeMillis()
-        if (command == VoiceCommand.MUSIC && mode == 0) play(context, command.app)
+        if (command == VoiceCommand.MUSIC && mode == MUSIC_PLAY) play(context, command.app)
         return LaunchResult.COMMAND_DONE
     }
 

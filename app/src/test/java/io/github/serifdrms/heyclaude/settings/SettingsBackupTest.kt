@@ -183,6 +183,20 @@ class SettingsBackupTest {
         assertEquals("Via Nuova 3, Milano", settings.homeAddress)
     }
 
+    @Test
+    fun theCarStaysOnThePhone() {
+        settings.carMusic = true
+        settings.chooseCar("00:11:22:33:AA:BB", "My secret car")
+        val backup = save()
+        assertFalse("secret" in file.readText() || "00:11" in file.readText())
+        restore(backup)
+        assertTrue(settings.carMusic)
+        assertEquals("00:11:22:33:AA:BB", settings.carAddress)
+        settings.reset()
+        assertFalse(settings.carMusic)
+        assertNull(settings.carAddress)
+    }
+
     /** Such a file has the old name inside, no commands, and only the settings that were changed. */
     @Test
     fun readsFilesFromBeforeTheNewName() {

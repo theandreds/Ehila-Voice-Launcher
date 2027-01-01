@@ -11,6 +11,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - The sensitivity is on the home page too, a ruler to slide right below the microphone instead of a part of the Voice page; the light of the microphone follows it, and seven dots show the level. While car mode is on it rests at its highest, and your own level comes back afterwards.
 - Car mode is a pill like the one of the navigation, filled with the accent while it is on, instead of a dark card with a switch.
 - Voice page: the phrase that opens Claude and its training are in the middle, trying and changing it open right below. Its sound wave is always gently moving, and your voice runs through it from the middle outward while the app listens. A line leads from there to the voice commands, each with what to say, a switch, and its options behind a tap.
+- Music in the car: when the phone connects to the Bluetooth of the car you pick, Spotify opens and the music continues where you left off. Off by default, in Settings → Car mode. Works without Shizuku and also while the app isn't listening. Needs the "Nearby devices" permission, which is only asked for when it is switched on.
 - The setup shows on the home page only while something is missing, and only what is missing. The whole list is in the settings.
 - The `debug` variant is now a separate app, Ehilà Test, with its own name and icon. It installs next to the real one.
 - Restoring a backup also brings back the options that were at their default when it was saved. Before, an option changed since then stayed changed.

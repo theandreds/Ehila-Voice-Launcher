@@ -166,6 +166,7 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 
 - **Sensitivity** (Home page). Slide the ruler below the microphone towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. A tap beside the needle moves it by one level, and a dot marks the recommended one. **Try it**, on the Voice page, shows whether you were understood, without opening Claude.
 - **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. With Shizuku it comes on by itself while Google Maps navigates by car, not on foot or by bicycle, and goes off when the navigation ends; **Settings → Car mode** turns that off. Switched on by hand, it stays on until you switch it off.
+- **Music when I connect to the car** (Settings → Car mode). Pick your car among the paired Bluetooth devices: whenever the phone connects to it, Spotify opens and presses play. Nothing starts during a call, and what is already playing isn't interrupted. It needs **Nearby devices** and **Display over other apps**, but neither Shizuku nor that the app is listening. While the phone is locked, Spotify opens behind the lock screen.
 - **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
 - **Pause after opening Claude** (Settings → Behaviour). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
 
@@ -176,9 +177,10 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 - **Never unlocks the phone.** Heard while locked, it shows Android's own unlock prompt and waits for you.
 - **Steps aside for other apps.** The app doesn't reopen the microphone while any other app is recording. Android only reports that some recording is active; the app never learns which app it is or what it hears.
 - **No screen access.** No accessibility service. The edge light only draws above other apps; touches go through it. The app can't see what's on screen. The one exception is the automatic car mode: to learn whether Maps navigates by car, the Shizuku helper searches a status report that also describes Maps' screen, and keeps only that answer. Switch it off under **Settings → Car mode** to avoid it.
+- **Bluetooth only for the car.** With **Music when I connect to the car**, the app reads the list of paired devices to let you choose, and remembers the one you picked on the phone: it isn't logged and isn't part of a backup. It never searches for devices or connects to any.
 - **Narrow privileged code.** The only code running with Shizuku's rights is the list of fixed actions described above.
 - **Pinned models.** Every bundled model is checked against a SHA-256 hash before it's loaded.
-- **Minimal surface.** Apart from the launcher screen, everything exported is behind a permission that only the system or `adb` holds: the listening service (`DUMP`), the tile and Shizuku's provider. Android's automatic backups are disabled; the backup in the settings is a file you save yourself.
+- **Minimal surface.** Apart from the launcher screen, everything exported is behind a permission that only the system or `adb` holds: the listening service (`DUMP`), the tile and Shizuku's provider. The one receiver without such a permission is for Bluetooth connections, a message only Android itself can send. Android's automatic backups are disabled; the backup in the settings is a file you save yourself.
 
 ## Battery
 
