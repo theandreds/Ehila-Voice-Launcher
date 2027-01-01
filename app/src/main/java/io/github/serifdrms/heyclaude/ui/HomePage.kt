@@ -17,6 +17,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -63,7 +64,7 @@ import kotlinx.coroutines.launch
 
 /** The microphone with its light and the sensitivity, what the app is doing, car mode, and what is missing if anything is. */
 @Composable
-internal fun HomePage(
+internal fun ColumnScope.HomePage(
     status: ListenerStatus,
     phrase: String,
     loudness: State<Float>,
@@ -192,12 +193,19 @@ internal fun HomePage(
             .appear(5),
         onSetupChanged,
     )
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) { PrivacyNote(Modifier.appear(6)) }
+    // At the very bottom, just above the navigation.
+    Spacer(Modifier.weight(1f))
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .outset(bottom = Space.medium),
+    ) { PrivacyNote(Modifier.appear(6)) }
 }
 
 /**
  * How large the microphone's square may be so that everything down to the privacy note stays clear
- * of the navigation; what the navigation covers can't be tapped. The text takes more room when it
+ * of the navigation. The text takes more room when it
  * is set larger.
  */
 @Composable
@@ -212,7 +220,7 @@ private fun roomForOrb(): Dp {
 }
 
 /** What the home page needs besides the microphone, and how much of that is text. */
-private val REST = 372.dp
+private val REST = 344.dp
 private val TEXT = 190.dp
 
 /** What to say about [status]: a title and one line below it. */

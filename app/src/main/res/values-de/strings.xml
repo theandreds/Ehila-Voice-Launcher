@@ -56,7 +56,6 @@
     <string name="result_waiting">Entsperre das Smartphone, dann öffnet Claude.</string>
     <string name="result_not_unlocked">Das Smartphone wurde nicht rechtzeitig entsperrt.</string>
     <string name="privacy_short">Alles bleibt auf dem Smartphone, ohne Internet</string>
-    <string name="privacy_long">Ehilà hat keinen Internetzugriff: Niemand kann dich darüber belauschen, auch nicht bei eingeschaltetem Mikrofon. Die App erkennt nur deinen Satz, direkt auf dem Smartphone, und speichert nie Ton. Sobald Claude geöffnet ist, verarbeitet die Claude-App, was du sagst.</string>
     <string name="advice_title">Trainiere mit deiner Stimme</string>
     <string name="advice_desc">Der enthaltene Satz erkennt vor allem englische Aussprache. In einer Minute Training lernt Ehilà deine Stimme, egal welche Sprache du sprichst.</string>
 

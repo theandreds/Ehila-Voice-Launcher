@@ -56,7 +56,6 @@
     <string name="result_waiting">解锁手机后 Claude 即会打开。</string>
     <string name="result_not_unlocked">手机未及时解锁。</string>
     <string name="privacy_short">一切都留在本机，无需联网</string>
-    <string name="privacy_long">Ehilà 没有联网权限：即使麦克风开启，也没有人能通过它监听你。它只在本机识别你的唤醒词，绝不保存音频。Claude 打开后，你说的话由 Claude 应用处理。</string>
     <string name="advice_title">用你的声音训练</string>
     <string name="advice_desc">内置唤醒词主要识别英语口音。只需训练一分钟，无论你说哪种语言，Ehilà 都能学会你的声音。</string>
 

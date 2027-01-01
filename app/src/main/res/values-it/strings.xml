@@ -56,7 +56,6 @@
     <string name="result_waiting">Sblocca il telefono e Claude si apre.</string>
     <string name="result_not_unlocked">Il telefono non è stato sbloccato in tempo.</string>
     <string name="privacy_short">Tutto resta sul telefono, senza internet</string>
-    <string name="privacy_long">Ehilà non ha accesso a internet: nessuno può ascoltarti attraverso l\'app, nemmeno quando il microfono è acceso. Riconosce soltanto la tua frase, qui sul telefono, e non salva mai l\'audio. Quando si apre Claude, quello che dici passa all\'app Claude.</string>
     <string name="advice_title">Addestrala con la tua voce</string>
     <string name="advice_desc">La frase inclusa riconosce soprattutto l\'accento inglese. Con un minuto di addestramento Ehilà impara la tua voce, qualunque lingua parli.</string>
 

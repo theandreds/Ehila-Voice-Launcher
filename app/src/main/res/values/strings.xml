@@ -60,7 +60,6 @@
     <string name="result_waiting">Unlock the phone and Claude opens.</string>
     <string name="result_not_unlocked">The phone wasn\'t unlocked in time.</string>
     <string name="privacy_short">Everything stays on this phone, no internet</string>
-    <string name="privacy_long">Ehilà has no internet access, so nobody can listen in through it, even while the microphone is on. It only recognises your phrase, right here on the phone, and never saves audio. Once Claude opens, what you say is handled by the Claude app.</string>
     <string name="advice_title">Train it with your voice</string>
     <string name="advice_desc">The included phrase mostly recognises English accents. One minute of training teaches Ehilà your voice, whatever your language.</string>
 
