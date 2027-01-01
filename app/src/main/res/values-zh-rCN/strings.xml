@@ -8,6 +8,7 @@
     <string name="back">返回</string>
     <string name="next">下一步</string>
     <string name="cancel">取消</string>
+    <string name="delete">删除</string>
     <string name="expand">展开</string>
     <string name="collapse">收起</string>
 
@@ -46,7 +47,6 @@
     <string name="status_listening_desc">请说“%1$s”</string>
     <string name="status_paused">已暂停</string>
     <string name="status_error">出现问题</string>
-    <string name="status_stopped_desc">我现在没有在听。</string>
     <string name="heard_title">听到你了</string>
     <string name="event_heard">%1$s 听到了你</string>
     <string name="result_opening">正在打开 Claude…</string>
@@ -63,6 +63,9 @@
     <string name="setup_mic_desc">这样我才能听到你的唤醒词。</string>
     <string name="setup_notifications">通知</string>
     <string name="setup_notifications_desc">显示聆听已开启，并可将其停止。</string>
+    <string name="blocked_title">Android 不再询问</string>
+    <string name="blocked_mic">点按“设置”，然后依次进入“权限”→“麦克风”并选择允许，再返回这里。</string>
+    <string name="blocked_notifications">点按“设置”，打开 Ehilà 的通知，再返回这里。</string>
     <string name="setup_overlay">显示在其他应用上层</string>
     <string name="setup_overlay_desc">用于语音指令、屏幕边缘光效和文字聊天。</string>
     <string name="setup_battery">在后台保持运行</string>
@@ -78,12 +81,23 @@
         <item quantity="other">还剩 %d 步</item>
     </plurals>
     <string name="shizuku_not_installed">一款免费应用，让 Claude 一打开就开始聆听。</string>
-    <string name="shizuku_not_running">Shizuku 已关闭。请打开并启动它。每次手机重启后都需要这样做。</string>
+    <string name="shizuku_not_running">Shizuku 已关闭。第一次使用？请按下面的步骤操作。否则请连接 Wi-Fi，打开它并点按“启动”，每次手机重启后都需要这样做。</string>
     <string name="shizuku_unsupported">此 Shizuku 版本过旧，请更新。</string>
     <string name="shizuku_no_permission">就快好了：请允许 Ehilà 使用 Shizuku。</string>
     <string name="shizuku_ready">已就绪。Claude 将以语音模式打开。</string>
     <string name="shizuku_open">打开</string>
     <string name="shizuku_grant_in_app">请在 Shizuku 应用的列表中允许 Ehilà。</string>
+    <string name="shizuku_steps">逐步操作</string>
+    <string name="shizuku_steps_hide">隐藏步骤</string>
+    <string name="shizuku_text_instead">暂时使用文字聊天</string>
+    <string name="shizuku_text_done">Claude 现在会以文字聊天打开。你可以在“%1$s”→“%2$s”中更改。</string>
+    <string name="shizuku_open_app">打开 Shizuku</string>
+    <string name="shizuku_step_install">从 Play 商店安装 Shizuku。它是免费的。然后返回这里。</string>
+    <string name="shizuku_step_developer">在手机设置的“关于手机”中，连续点按“版本号”七次。有些手机在“软件信息”中。这样即可开启开发者选项。</string>
+    <string name="shizuku_step_wireless">连接 Wi-Fi，然后打开开发者选项并开启“无线调试”。</string>
+    <string name="shizuku_step_pairing">在 Shizuku 中找到通过无线调试启动的部分，点按“配对”。Shizuku 会显示一条通知，下一步会用到。</string>
+    <string name="shizuku_step_code">在开发者选项中点按“无线调试”文字，再选择使用配对码配对设备。将看到的配对码输入 Shizuku 的通知中。</string>
+    <string name="shizuku_step_start">返回 Shizuku，点按“启动”，然后回到这里。请保持开发者选项和 USB 调试开启，否则 Shizuku 会停止。</string>
 
     <!-- First start. -->
     <string name="guide_skip">跳过</string>
@@ -95,7 +109,7 @@
     <string name="guide_welcome">欢迎</string>
     <string name="guide_welcome_text">说“Hey Claude”，Claude 就会打开并准备聆听。只需几步即可完成设置。</string>
     <string name="guide_hearing">让我听到你</string>
-    <string name="guide_hearing_text">麦克风必不可少，另外两项可让聆听更稳定。</string>
+    <string name="guide_hearing_text">麦克风必不可少，其他几项可让一切稳定运行。</string>
     <string name="guide_opening">如何打开 Claude？</string>
     <string name="guide_opening_text">语音模式会立即开始聆听，但需要免费应用 Shizuku。文字聊天则不需要。</string>
     <string name="guide_phrase">教我认识你的声音</string>
@@ -103,6 +117,7 @@
     <string name="guide_look">打造你的风格</string>
     <string name="guide_look_text">选择你喜欢的颜色，随时可以更改。</string>
     <string name="guide_ready">一切就绪</string>
+    <string name="guide_ready_almost">只差麦克风了</string>
     <string name="guide_ready_text">从现在起，说“%1$s”即可打开 Claude。接下来快速了解一下应用。</string>
     <string name="guide_ready_no_mic">没有麦克风权限，我还听不到你。你可以随时在主页允许。</string>
     <string name="guide_finish">开始聆听</string>
@@ -121,12 +136,15 @@
     <string name="phrase_bundled_desc">内置。英语口音效果最佳。</string>
     <string name="phrase_personal_desc">已用你的声音训练</string>
     <string name="phrase_delete">删除“%1$s”</string>
+    <string name="phrase_delete_question">删除“%1$s”？</string>
+    <string name="phrase_delete_text">如需恢复，你得重新训练。</string>
     <string name="train_open">用我的声音训练</string>
     <string name="train_open_again">重新训练</string>
     <string name="phrase_change">更换唤醒词</string>
     <string name="sensitivity_title">灵敏度</string>
     <string name="sensitivity_low">更严格</string>
     <string name="sensitivity_high">更易触发</string>
+    <string name="sensitivity_recommended">推荐</string>
     <string name="sensitivity_car">车载模式下为最高</string>
     <string name="car_title">车载模式</string>
     <string name="car_desc">点按一下，音乐声大时我也能听到你。</string>
@@ -190,7 +208,11 @@
     <string name="train_poor_title">难以区分</string>
     <string name="train_poor_desc">各次录音差异较大，或唤醒词与平常说话相近。请换个更安静的地方重试，或选择更长的短语。</string>
     <string name="train_save">保存并开始聆听</string>
+    <string name="train_save_only">保存</string>
     <string name="train_again">重新开始</string>
+    <string name="train_back">返回上一步</string>
+    <string name="train_back_question">返回上一步？</string>
+    <string name="train_back_text">刚才录制的内容需要重新录制。</string>
     <string name="train_error_mic">无法使用麦克风，请重试。</string>
     <string name="train_error_quiet">没有听到你的声音。请再试一次，声音大一点或离手机近一点。</string>
     <string name="train_error_short">太短了。请说出完整短语。</string>
@@ -353,7 +375,7 @@
     <string name="reset_title">重置设置</string>
     <string name="reset_desc">将一切恢复到刚安装时的状态。</string>
     <string name="reset_question">重置所有设置？</string>
-    <string name="reset_explain">主题、灵敏度、语言及所有其他选项都将恢复默认，唤醒词也会恢复为内置的“Hey Claude”。如果以后可能还需要，请先备份。</string>
+    <string name="reset_explain">主题、灵敏度、语言及所有其他选项都将恢复默认，唤醒词也会恢复为内置的“Hey Claude”。如果以后可能还需要，请先备份。你家的地址也会被删除，而且备份中不包含它。</string>
     <string name="reset_phrases">同时删除训练好的唤醒词</string>
     <string name="reset_phrases_desc">此操作无法撤销。</string>
     <string name="reset_confirm">重置</string>
@@ -364,6 +386,13 @@
     <string name="help_guide_desc">逐步设置权限、唤醒词和外观。现有设置会保留。</string>
     <string name="help_tour">快速导览</string>
     <string name="help_tour_desc">介绍各项功能的位置和用途。</string>
+    <string name="help_unheard">我听不到你？</string>
+    <string name="help_unheard_desc">可以依次尝试的方法。</string>
+    <string name="unheard_mic">主页上应显示“%1$s”。如果没有，下面一行会说明该怎么做。</string>
+    <string name="unheard_test">测试我能否听懂你，不会打开 Claude。</string>
+    <string name="unheard_sensitivity">按住标尺，然后滑向“%1$s”。</string>
+    <string name="unheard_training">最有帮助，尤其是带口音时。</string>
+    <string name="unheard_car">适合周围音乐声较大时。</string>
 
     <!-- Settings: passing the app on. -->
     <string name="support_title">喜欢 Ehilà 吗？</string>

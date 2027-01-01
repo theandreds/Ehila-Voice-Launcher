@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.provider.Settings
 
 fun Context.isGranted(permission: String): Boolean =
     checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
@@ -25,3 +26,13 @@ fun Context.open(action: String, uri: String? = null): Boolean = runCatching {
 }.isSuccess
 
 fun Context.openStore(packageName: String): Boolean = open(Intent.ACTION_VIEW, "market://details?id=$packageName")
+
+/** The app's own page in the phone's settings, where refused permissions can still be given. */
+fun Context.openAppPage(): Boolean = open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName")
+
+/** Where the phone's settings list the app's notifications. */
+fun Context.openNotificationPage(): Boolean = runCatching {
+    startActivity(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+    )
+}.isSuccess || openAppPage()

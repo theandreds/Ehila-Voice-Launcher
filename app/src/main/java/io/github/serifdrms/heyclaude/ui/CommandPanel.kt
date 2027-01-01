@@ -51,7 +51,6 @@ import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.LaunchResult
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.launch.VoiceCommands
-import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.open
 import io.github.serifdrms.heyclaude.openStore
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
@@ -86,19 +85,21 @@ internal fun branchColor(): Color = MaterialTheme.colorScheme.onBackground.copy(
 
 /**
  * One command on the line that comes from the phrase: what to say, and a switch. A tap beside the
- * switch opens everything the command needs.
+ * switch opens everything the command needs. While some of that is missing the switch stays off and
+ * opens it too; it goes on by itself once everything is there.
  */
 @Composable
-internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: Boolean, onTrain: () -> Unit) {
+internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: Boolean, canTrain: Boolean, onTrain: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val texts = command.texts
     val phrase = states.phrase(command)
-    val on = states.isOn(command)
     var installed by remember { mutableStateOf(VoiceCommands.isAppInstalled(context, command)) }
     var result by remember { mutableStateOf<LaunchResult?>(null) }
     val ready = states.isReady(command) && installed
-    // Opens by itself when it is switched on while something is missing, or when it was searched for.
+    val wanted = states.isWanted(command)
+    val on = wanted && ready
+    // Opens by itself when the switch is tapped while something is missing, or when it was searched for.
     var details by rememberSaveable { mutableStateOf(false) }
     val sought = LocalOptionFinder.current.highlighted == texts.option
     LaunchedEffect(sought) { if (sought) details = true }
@@ -118,7 +119,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     val line = branchColor()
     val scheme = MaterialTheme.colorScheme
     val ink by animateColorAsState(
-        if (on && !ready) scheme.primary else scheme.onBackground, tween(Pace.CHANGE), label = "command state",
+        if (wanted && !ready) scheme.primary else scheme.onBackground, tween(Pace.CHANGE), label = "command state",
     )
     val haptics = LocalHapticFeedback.current
     Column(
@@ -170,7 +171,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                     .toggleable(value = on, role = Role.Switch) {
                         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                         states.switch(command, it)
-                        if (it && !ready) details = true
+                        if (!ready) details = true
                     }
                     .semantics { contentDescription = title }
                     .heightIn(min = 48.dp)
@@ -197,18 +198,19 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                         onSelect = { states.choose(command, it) },
                         icons = texts.modes.map { (icon, _) -> icon },
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    LabelAndAction({
                         Label(
                             phrase ?: stringResource(R.string.command_voice),
                             stringResource(if (phrase != null) R.string.phrase_personal_desc else R.string.command_voice_desc),
-                            Modifier.weight(1f),
+                            it,
                             R.drawable.ic_mic,
                         )
-                        Spacer(Modifier.width(Space.medium))
+                    }) {
                         PillButton(
                             stringResource(if (phrase != null) R.string.command_redo else R.string.train_record),
                             onTrain,
-                            enabled = context.mayRecord,
+                            it,
+                            enabled = canTrain,
                         )
                     }
                     if (!installed) {

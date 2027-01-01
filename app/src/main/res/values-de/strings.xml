@@ -8,6 +8,7 @@
     <string name="back">Zurück</string>
     <string name="next">Weiter</string>
     <string name="cancel">Abbrechen</string>
+    <string name="delete">Löschen</string>
     <string name="expand">Anzeigen</string>
     <string name="collapse">Ausblenden</string>
 
@@ -46,7 +47,6 @@
     <string name="status_listening_desc">Sag „%1$s“</string>
     <string name="status_paused">Pausiert</string>
     <string name="status_error">Etwas ist schiefgelaufen</string>
-    <string name="status_stopped_desc">Ich höre gerade nicht zu.</string>
     <string name="heard_title">Ich habe dich gehört</string>
     <string name="event_heard">Um %1$s gehört</string>
     <string name="result_opening">Claude wird geöffnet…</string>
@@ -63,6 +63,9 @@
     <string name="setup_mic_desc">Damit ich deinen Satz hören kann.</string>
     <string name="setup_notifications">Benachrichtigungen</string>
     <string name="setup_notifications_desc">Zeigt, dass zugehört wird, und lässt dich es stoppen.</string>
+    <string name="blocked_title">Android fragt nicht mehr nach</string>
+    <string name="blocked_mic">Tippe auf Einstellungen, dann auf Berechtigungen → Mikrofon, und erlaube es. Komm danach hierher zurück.</string>
+    <string name="blocked_notifications">Tippe auf Einstellungen und schalte die Benachrichtigungen von Ehilà ein. Komm danach hierher zurück.</string>
     <string name="setup_overlay">Über anderen Apps einblenden</string>
     <string name="setup_overlay_desc">Für die Sprachbefehle, das Licht am Rand und den Textchat.</string>
     <string name="setup_battery">Im Hintergrund aktiv bleiben</string>
@@ -79,12 +82,23 @@
         <item quantity="other">Noch %d Schritte</item>
     </plurals>
     <string name="shizuku_not_installed">Eine kostenlose App, mit der Claude gleich zuhört, wenn es sich öffnet.</string>
-    <string name="shizuku_not_running">Shizuku ist aus. Öffne und starte es. Das ist nach jedem Neustart des Smartphones nötig.</string>
+    <string name="shizuku_not_running">Shizuku ist aus. Zum ersten Mal? Folge den Schritten unten. Sonst verbinde dich mit dem WLAN, öffne es und tippe auf Starten, wie nach jedem Neustart des Smartphones.</string>
     <string name="shizuku_unsupported">Diese Shizuku-Version ist zu alt. Aktualisiere sie.</string>
     <string name="shizuku_no_permission">Fast geschafft: Erlaube Ehilà, Shizuku zu nutzen.</string>
     <string name="shizuku_ready">Bereit. Claude öffnet im Sprachmodus.</string>
     <string name="shizuku_open">Öffnen</string>
     <string name="shizuku_grant_in_app">Erlaube Ehilà in der Liste der Shizuku-App.</string>
+    <string name="shizuku_steps">Schritt für Schritt</string>
+    <string name="shizuku_steps_hide">Schritte ausblenden</string>
+    <string name="shizuku_text_instead">Vorerst den Textchat nutzen</string>
+    <string name="shizuku_text_done">Claude öffnet sich jetzt im Textchat. Ändern kannst du das unter %1$s → %2$s.</string>
+    <string name="shizuku_open_app">Shizuku öffnen</string>
+    <string name="shizuku_step_install">Installiere Shizuku aus dem Play Store. Es ist kostenlos. Komm danach hierher zurück.</string>
+    <string name="shizuku_step_developer">Tippe in den Einstellungen des Smartphones unter Über das Telefon siebenmal auf Build-Nummer. Auf manchen Geräten steht sie unter Softwareinformationen. So schaltest du die Entwickleroptionen ein.</string>
+    <string name="shizuku_step_wireless">Verbinde dich mit dem WLAN. Öffne dann die Entwickleroptionen und schalte das Debugging über WLAN ein.</string>
+    <string name="shizuku_step_pairing">Suche in Shizuku den Teil zum Starten über das Debugging über WLAN und tippe auf die Schaltfläche zum Koppeln (Pairing). Shizuku zeigt eine Benachrichtigung: Du brauchst sie im nächsten Schritt.</string>
+    <string name="shizuku_step_code">Tippe in den Entwickleroptionen auf den Text Debugging über WLAN und dann auf den Eintrag, um ein Gerät mit einem Code zu koppeln. Gib den angezeigten Code in die Benachrichtigung von Shizuku ein.</string>
+    <string name="shizuku_step_start">Gehe zurück zu Shizuku, tippe auf Starten und komm dann hierher zurück. Lass die Entwickleroptionen und das USB-Debugging eingeschaltet, sonst stoppt Shizuku.</string>
 
     <!-- First start. -->
     <string name="guide_skip">Überspringen</string>
@@ -96,7 +110,7 @@
     <string name="guide_welcome">Willkommen</string>
     <string name="guide_welcome_text">Sag „Hey Claude“ und Claude öffnet, bereit zuzuhören. Die Einrichtung braucht nur wenige Schritte.</string>
     <string name="guide_hearing">Lass mich dich hören</string>
-    <string name="guide_hearing_text">Das Mikrofon ist unverzichtbar. Die anderen beiden sorgen für zuverlässiges Zuhören.</string>
+    <string name="guide_hearing_text">Das Mikrofon ist unverzichtbar. Die anderen sorgen dafür, dass alles zuverlässig funktioniert.</string>
     <string name="guide_opening">Wie soll Claude öffnen?</string>
     <string name="guide_opening_text">Der Sprachmodus hört sofort zu, braucht aber Shizuku, eine kostenlose App. Der Textchat geht auch ohne.</string>
     <string name="guide_phrase">Bring mir deine Stimme bei</string>
@@ -104,6 +118,7 @@
     <string name="guide_look">Mach sie zu deiner</string>
     <string name="guide_look_text">Wähle deine Lieblingsfarben. Du kannst sie jederzeit ändern.</string>
     <string name="guide_ready">Alles bereit</string>
+    <string name="guide_ready_almost">Nur das Mikrofon fehlt noch</string>
     <string name="guide_ready_text">Ab jetzt öffnest du Claude mit „%1$s“. Als Nächstes ein kurzer Rundgang durch die App.</string>
     <string name="guide_ready_no_mic">Ohne Mikrofon kann ich dich noch nicht hören. Du kannst es jederzeit auf der Startseite erlauben.</string>
     <string name="guide_finish">Zuhören starten</string>
@@ -122,12 +137,15 @@
     <string name="phrase_bundled_desc">Enthalten. Klappt am besten mit englischem Akzent.</string>
     <string name="phrase_personal_desc">Mit deiner Stimme trainiert</string>
     <string name="phrase_delete">„%1$s“ löschen</string>
+    <string name="phrase_delete_question">„%1$s“ löschen?</string>
+    <string name="phrase_delete_text">Um ihn zurückzubekommen, müsstest du ihn neu trainieren.</string>
     <string name="train_open">Mit meiner Stimme trainieren</string>
     <string name="train_open_again">Neu trainieren</string>
     <string name="phrase_change">Satz ändern</string>
     <string name="sensitivity_title">Empfindlichkeit</string>
     <string name="sensitivity_low">Strenger</string>
     <string name="sensitivity_high">Reagiert leichter</string>
+    <string name="sensitivity_recommended">empfohlen</string>
     <string name="sensitivity_car">Im Automodus auf dem Maximum</string>
     <string name="car_title">Automodus</string>
     <string name="car_desc">Ein Tipp, und ich höre dich auch bei lauter Musik.</string>
@@ -191,7 +209,11 @@
     <string name="train_poor_title">Schwer zu unterscheiden</string>
     <string name="train_poor_desc">Die Aufnahmen unterscheiden sich stark oder der Satz klingt wie normale Sprache. Versuch es an einem ruhigeren Ort oder nimm einen längeren Satz.</string>
     <string name="train_save">Speichern und zuhören</string>
+    <string name="train_save_only">Speichern</string>
     <string name="train_again">Neu beginnen</string>
+    <string name="train_back">Zurückgehen</string>
+    <string name="train_back_question">Zum vorherigen Schritt zurück?</string>
+    <string name="train_back_text">Was du gerade aufgenommen hast, musst du noch einmal aufnehmen.</string>
     <string name="train_error_mic">Das Mikrofon konnte nicht genutzt werden. Versuch es noch einmal.</string>
     <string name="train_error_quiet">Ich habe dich nicht gehört. Versuch es noch einmal, etwas lauter oder näher am Telefon.</string>
     <string name="train_error_short">Zu kurz. Sag den ganzen Satz.</string>
@@ -354,7 +376,7 @@
     <string name="reset_title">Einstellungen zurücksetzen</string>
     <string name="reset_desc">Stellt alles wie direkt nach der Installation ein.</string>
     <string name="reset_question">Alles zurücksetzen?</string>
-    <string name="reset_explain">Thema, Empfindlichkeit, Sprache und alle anderen Optionen werden zurückgesetzt, und als Satz gilt wieder das enthaltene „Hey Claude“. Sichere sie vorher, falls du sie noch brauchst.</string>
+    <string name="reset_explain">Thema, Empfindlichkeit, Sprache und alle anderen Optionen werden zurückgesetzt, und als Satz gilt wieder das enthaltene „Hey Claude“. Sichere sie vorher, falls du sie noch brauchst. Auch deine Adresse wird gelöscht, und die Sicherung enthält sie nicht.</string>
     <string name="reset_phrases">Auch trainierte Sätze löschen</string>
     <string name="reset_phrases_desc">Das lässt sich nicht rückgängig machen.</string>
     <string name="reset_confirm">Zurücksetzen</string>
@@ -365,6 +387,13 @@
     <string name="help_guide_desc">Berechtigungen, Satz und Aussehen, Schritt für Schritt. Deine Einstellungen bleiben erhalten.</string>
     <string name="help_tour">Kurzer Rundgang</string>
     <string name="help_tour_desc">Zeigt, wo alles ist und was es macht.</string>
+    <string name="help_unheard">Höre ich dich nicht?</string>
+    <string name="help_unheard_desc">Was du nacheinander ausprobieren kannst.</string>
+    <string name="unheard_mic">Auf der Startseite muss „%1$s“ stehen. Wenn nicht, sagt die Zeile darunter, was zu tun ist.</string>
+    <string name="unheard_test">Zeigt, ob ich dich verstehe, ohne Claude zu öffnen.</string>
+    <string name="unheard_sensitivity">Halte das Lineal gedrückt und schiebe es in Richtung „%1$s“.</string>
+    <string name="unheard_training">Hilft am meisten, vor allem wenn du einen Akzent hast.</string>
+    <string name="unheard_car">Bei lauter Musik um dich herum.</string>
 
     <!-- Settings: passing the app on. -->
     <string name="support_title">Gefällt dir Ehilà?</string>

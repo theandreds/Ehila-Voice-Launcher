@@ -94,7 +94,18 @@ class ListenTile : TileService() {
         // Set here as well as in the manifest, because phones keep an old manifest icon after an update.
         tile.icon = Icon.createWithResource(this, R.drawable.ic_logo)
         tile.label = getString(R.string.app_name)
-        tile.subtitle = getString(if (on) R.string.tile_on else R.string.tile_off)
+        val pause = status as? ListenerStatus.Paused
+        tile.subtitle = getString(
+            when {
+                pause != null -> R.string.status_paused
+                on -> R.string.tile_on
+                else -> R.string.tile_off
+            },
+        )
+        // There is no room to show the reason, but a screen reader says it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            tile.stateDescription = pause?.let { getString(R.string.status_paused) + ". " + getString(it.reason) }
+        }
         tile.updateTile()
     }
 

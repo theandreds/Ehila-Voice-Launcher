@@ -291,7 +291,7 @@ class ListenerService : Service() {
         ServiceCompat.startForeground(
             this,
             Notifications.LISTENING_ID,
-            Notifications.listening(this, phrase = engine?.phrases?.firstOrNull()),
+            Notifications.listening(this, phrase(), ListenerState.status.value),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
         )
         true
@@ -409,8 +409,16 @@ class ListenerService : Service() {
             main.removeCallbacks(resumeAfterCooldown)
             inCooldown = false
         }
-        ListenerState.setStatus(status)
+        show(status)
     }
+
+    /** Tells the app and the notification. The short pause after a phrase isn't worth a change there. */
+    private fun show(status: ListenerStatus) {
+        ListenerState.setStatus(status)
+        if (status != ListenerStatus.PausedCooldown) Notifications.updateListening(this, phrase(), status)
+    }
+
+    private fun phrase(): String? = engine?.phrases?.firstOrNull()
 
     private fun watchForUnlock() {
         unlockChecks = 0
@@ -455,7 +463,7 @@ class ListenerService : Service() {
             return
         }
         if (othersRecording()) {
-            ListenerState.setStatus(ListenerStatus.PausedMicBusy)
+            show(ListenerStatus.PausedMicBusy)
             return
         }
         engine?.detector?.apply {
@@ -466,7 +474,7 @@ class ListenerService : Service() {
         capture.start()
         if (capture.isRunning) {
             updateWakeLock()
-            ListenerState.setStatus(ListenerStatus.Listening)
+            show(ListenerStatus.Listening)
         }
     }
 

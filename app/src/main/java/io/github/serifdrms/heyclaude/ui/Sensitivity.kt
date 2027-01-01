@@ -7,10 +7,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,12 +72,11 @@ private val DOTS = 96.dp
 /** The square of the microphone is empty at the bottom; the ruler moves up into it, close to the light. */
 private val CLOSER = 28.dp
 
-/** How far a flick carries on, in seconds at the speed of the finger. */
-private const val CARRY = 0.16f
-
 /**
  * How easily the app reacts to the phrase, the reverse of the threshold: further right is more
- * easily. A ruler that slides under a fixed needle, holding a little at each level. Car mode always
+ * easily. A ruler that slides under a fixed needle, holding a little at each level. It follows the
+ * finger only after a long press, because a quick swipe turns the page; a tap moves it by one level.
+ * A dot marks the [recommended] level. Car mode always
  * listens at the last one, so as long as it is on the ruler rests there and can't be moved; the
  * user's own level comes back afterwards.
  */
@@ -87,6 +84,7 @@ private const val CARRY = 0.16f
 internal fun Sensitivity(
     threshold: Float,
     stops: List<Float>,
+    recommended: Float,
     carMode: Boolean,
     reach: Reach,
     modifier: Modifier = Modifier,
@@ -98,6 +96,7 @@ internal fun Sensitivity(
     val scope = rememberCoroutineScope()
     val level = with(LocalDensity.current) { LEVEL.toPx() }
     val last = stops.lastIndex
+    val advised = stops.indices.minBy { abs(stops[it] - recommended) }
     val change by rememberUpdatedState(onChange)
 
     val target = if (carMode) last else stops.indices.minBy { abs(stops[it] - threshold) }
@@ -137,15 +136,24 @@ internal fun Sensitivity(
         }
     }
 
-    fun choose(to: Int, speed: Float = 0f) {
-        settle(to, speed, felt = true)
+    fun choose(to: Int) {
+        settle(to, 0f, felt = true)
         change(stops[to])
+    }
+
+    fun release() {
+        if (!held) return
+        held = false
+        choose(raw.roundToInt().coerceIn(0, last))
     }
 
     fun refuse() {
         haptics.performHapticFeedback(HapticFeedbackType.Reject)
         scope.launch { shake.animateTo(0f, spring(dampingRatio = 0.25f, stiffness = Spring.StiffnessMedium), 900f) }
     }
+
+    // Google Maps can switch car mode on while the finger is on the ruler.
+    LaunchedEffect(carMode) { held = false }
 
     // Car mode went on or off, or a backup brought another level.
     LaunchedEffect(target) { if (target != aim) settle(target, 0f, felt = false) }
@@ -155,6 +163,7 @@ internal fun Sensitivity(
         carMode -> stringResource(R.string.sensitivity_car)
         step == 0 -> stringResource(R.string.sensitivity_low)
         step == last -> stringResource(R.string.sensitivity_high)
+        step == advised -> stringResource(R.string.sensitivity_recommended)
         else -> "${step + 1}/${last + 1}"
     }
     Column(
@@ -196,34 +205,30 @@ internal fun Sensitivity(
                         }
                     }
                 }
-                .draggable(
-                    rememberDraggableState {
+                .pointerInput(carMode, stops) {
+                    detectDragGesturesAfterLongPress(
+                        onDragStart = {
+                            if (carMode) {
+                                refuse()
+                            } else {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                moving[0]?.cancel()
+                                raw = shown
+                                held = true
+                            }
+                        },
+                        onDragEnd = ::release,
+                        onDragCancel = ::release,
+                    ) { change, amount ->
+                        change.consume()
                         if (held) {
-                            raw = (raw - it / level).coerceIn(-1.5f, last + 1.5f)
+                            raw = (raw - amount.x / level).coerceIn(-1.5f, last + 1.5f)
                             show(give(raw, last), felt = true)
                         }
-                    },
-                    Orientation.Horizontal,
-                    onDragStarted = {
-                        if (carMode) {
-                            refuse()
-                        } else {
-                            moving[0]?.cancel()
-                            raw = shown
-                            held = true
-                        }
-                    },
-                    onDragStopped = { velocity ->
-                        if (held) {
-                            held = false
-                            val speed = -velocity / level
-                            val to = (raw + speed * CARRY).roundToInt().coerceIn(0, last)
-                            choose(to, speed.coerceIn(-20f, 20f))
-                        }
-                    },
-                ),
+                    }
+                },
         ) {
-            ruler(shown, last, level, grip.value, start, end, ink)
+            ruler(shown, last, advised, level, grip.value, start, end, ink)
         }
         Canvas(Modifier.size(DOTS, 6.dp).graphicsLayer { alpha = strength.value }) {
             levels(shown.coerceIn(0f, last.toFloat()), last, start, end, ink)
@@ -232,7 +237,7 @@ internal fun Sensitivity(
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(top = Space.small).widthIn(max = 300.dp).fillMaxWidth()) {
             val style = MaterialTheme.typography.labelMedium
             Text(
-                if (carMode) "$title · $state" else title,
+                if (carMode || step == advised) "$title · $state" else title,
                 style = style,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.graphicsLayer { alpha = 1f - grip.value },
@@ -282,7 +287,7 @@ internal fun give(raw: Float, last: Int): Float = when {
 }
 
 /** Marks that rise towards the needle in the middle and fade out at the sides; those already passed are lit. */
-private fun DrawScope.ruler(shown: Float, last: Int, level: Float, grip: Float, start: Color, end: Color, ink: Color) {
+private fun DrawScope.ruler(shown: Float, last: Int, advised: Int, level: Float, grip: Float, start: Color, end: Color, ink: Color) {
     val middle = center
     for (i in 0..last * TICKS) {
         val at = i / TICKS.toFloat()
@@ -300,6 +305,7 @@ private fun DrawScope.ruler(shown: Float, last: Int, level: Float, grip: Float, 
             strokeWidth = ((if (main) 2.6f else 1.6f) + near * 0.5f).dp.toPx(),
             cap = StrokeCap.Round,
         )
+        if (i == advised * TICKS) drawCircle(ink.copy(alpha = fade), 2.dp.toPx(), middle + Offset(x, 26.dp.toPx()))
     }
     val needle = Offset(0f, (20f + 5f * grip).dp.toPx())
     softLight(end, 0.45f + 0.3f * grip, middle, needle.y * 1.3f)

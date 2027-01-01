@@ -1,6 +1,7 @@
 package io.github.serifdrms.heyclaude.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -32,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -64,10 +66,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.serifdrms.heyclaude.R
+import io.github.serifdrms.heyclaude.launch.LaunchMethod
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.service.ListenerState
@@ -149,6 +153,11 @@ internal fun MainPages(
     val commands = remember { CommandStates(context) }
     val margin = with(LocalDensity.current) { 120.dp.toPx() }
 
+    fun chooseMethod(value: LaunchMethod) {
+        method = value
+        settings.launchMethod = value
+    }
+
     fun find(option: Option) {
         scope.launch {
             if (option.page != pager.currentPage) pager.animateScrollToPage(option.page)
@@ -209,10 +218,12 @@ internal fun MainPages(
                             },
                             threshold = threshold,
                             stops = remember(active) { settings.sensitivityStops },
+                            recommended = remember(active) { settings.recommendedThreshold },
                             onThreshold = {
                                 threshold = it
                                 settings.threshold = it
                             },
+                            onText = { chooseMethod(LaunchMethod.ASSIST_INTENT) },
                         ) {
                             setup = readSetup(context)
                         }
@@ -233,6 +244,7 @@ internal fun MainPages(
                             onTrain = onTrain,
                             commands = commands,
                             onTrainCommand = onTrainCommand,
+                            onSetupChanged = { setup = readSetup(context) },
                         )
                         else -> SettingsPage(
                             settings, method, shizuku, onRestored,
@@ -241,10 +253,7 @@ internal fun MainPages(
                             onTour = { onTour(true) },
                             setup = setup,
                             onSetupChanged = { setup = readSetup(context) },
-                        ) {
-                            method = it
-                            settings.launchMethod = it
-                        }
+                        ) { chooseMethod(it) }
                     }
                 }
             }
@@ -343,7 +352,7 @@ private fun NavigationPill(
     val look = LocalLook.current
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
-    val cell = 76.dp
+    val cell = 88.dp // Wide enough for the longest name in any language.
     val inset = 6.dp
 
     fun DrawScope.shine(edge: Float, amount: Float) {
@@ -386,7 +395,7 @@ private fun NavigationPill(
                 if (selected) look.onAccent else scheme.onSurfaceVariant, tween(Pace.CHANGE), label = "tab",
             )
             val grow = animateFloatAsState(
-                if (selected) 1.14f else 1f,
+                if (selected) 1.06f else 1f,
                 spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow),
                 label = "tab symbol",
             )
@@ -394,22 +403,38 @@ private fun NavigationPill(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .then(if (index == 1) Modifier.mark(marks, TourStop.VOICE) else Modifier)
-                    .size(cell, 50.dp)
+                    .size(cell, 54.dp)
                     .clip(CircleShape)
                     .selectable(selected = selected, role = Role.Tab) {
                         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                         onSelect(index)
                     },
             ) {
-                Icon(
-                    painterResource(icon),
-                    contentDescription = stringResource(label),
-                    tint = tint,
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = grow.value
-                        scaleY = grow.value
-                    },
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        painterResource(icon),
+                        contentDescription = stringResource(label),
+                        tint = tint,
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = grow.value
+                            scaleY = grow.value
+                        },
+                    )
+                    // The name of the open page; the others have room for their symbol only.
+                    AnimatedVisibility(selected, enter = unfold, exit = fold) {
+                        Text(
+                            stringResource(label),
+                            color = tint,
+                            // The bar can't grow, so the name stays the same size with larger text.
+                            style = MaterialTheme.typography.labelSmall.run {
+                                with(LocalDensity.current) { copy(fontSize = 11.dp.toSp(), lineHeight = 15.dp.toSp()) }
+                            },
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.clearAndSetSemantics { }, // The symbol is called the same.
+                        )
+                    }
+                }
             }
         }
     }

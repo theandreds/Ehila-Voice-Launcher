@@ -2,6 +2,8 @@
 package io.github.serifdrms.heyclaude.service
 
 import android.os.SystemClock
+import androidx.annotation.StringRes
+import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.LaunchResult
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,15 +16,18 @@ sealed interface ListenerStatus {
     /** Asked to listen and still loading the models, which takes a moment. */
     data object Starting : ListenerStatus
     data object Listening : ListenerStatus
-    data object PausedLocked : ListenerStatus
-    data object PausedCooldown : ListenerStatus
-    data object PausedMicBusy : ListenerStatus
+
+    /** Switched on, but not listening for the moment. [reason] says why, in words. */
+    sealed class Paused(@StringRes val reason: Int) : ListenerStatus
+    data object PausedLocked : Paused(R.string.status_paused_locked)
+    data object PausedCooldown : Paused(R.string.status_paused_cooldown)
+    data object PausedMicBusy : Paused(R.string.status_paused_mic_busy)
 
     /** Outside the hours chosen for listening. */
-    data object PausedHours : ListenerStatus
+    data object PausedHours : Paused(R.string.status_paused_hours)
 
     /** The phone hasn't been used for a while. */
-    data object PausedIdle : ListenerStatus
+    data object PausedIdle : Paused(R.string.status_paused_idle)
     data class Error(val reason: ErrorReason) : ListenerStatus
 
     /** Switched on, even if it is pausing at the moment. */

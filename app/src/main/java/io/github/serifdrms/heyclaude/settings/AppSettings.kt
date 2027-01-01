@@ -124,8 +124,11 @@ class AppSettings(context: Context) {
     private val thresholdKey: String get() = if (isPersonal) KEY_THRESHOLD_PERSONAL else KEY_THRESHOLD_BUNDLED
 
     var threshold: Float
-        get() = prefs.getFloat(thresholdKey, if (isPersonal) PERSONAL_THRESHOLD else BUNDLED_THRESHOLD)
+        get() = prefs.getFloat(thresholdKey, recommendedThreshold)
         set(value) = prefs.edit { putFloat(thresholdKey, value.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)) }
+
+    /** Where the sensitivity stands until it is changed, one of the [sensitivityStops]. */
+    val recommendedThreshold: Float get() = if (isPersonal) PERSONAL_THRESHOLD else BUNDLED_THRESHOLD
 
     /** Levels the sensitivity slider stops at for the active phrase, from strictest to most sensitive. */
     val sensitivityStops: List<Float> get() = if (isPersonal) PERSONAL_STOPS else BUNDLED_STOPS

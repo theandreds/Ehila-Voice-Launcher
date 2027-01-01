@@ -101,9 +101,12 @@ private object Readings {
 private enum class Step { PHRASE, SAMPLES, ORDINARY, RESULT }
 private enum class Activity { IDLE, LISTENING, WORKING }
 
-/** Teaches the app a phrase in the user's voice: name it, say it five times, then talk normally. */
+/**
+ * Teaches the app a phrase in the user's voice: name it, say it five times, then talk normally.
+ * [startsListening] says what [onDone] does once it is saved, for the name of the button.
+ */
 @Composable
-internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean) -> Unit) {
+internal fun TrainScreen(command: VoiceCommand?, startsListening: Boolean, onDone: (saved: Boolean) -> Unit) {
     val proposal = if (command != null) stringResource(command.texts.phrase) else "Hey Claude"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -163,6 +166,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
     /** All five in one go; one that isn't usable is simply said again. */
     fun recordSamples() = listen(phraseTake()) { clip ->
         val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
+        if (step != Step.SAMPLES) return@listen false // Gone back in the meantime.
         problem = when (val check = PersonalTrainer.check(clip, features, ignoreMs = 0)) {
             is SampleCheck.Ok -> {
                 samples.add(check.sample)
@@ -181,6 +185,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
         val name = phrase.trim()
         listen(readingTake()) { clip ->
             val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
+            if (step != Step.ORDINARY) return@listen false // Gone back in the meantime.
             // The first second still contains the extractor's padding.
             result = PersonalTrainer.train(name, recorded, features.copyOfRange(12, features.size))
             step = Step.RESULT
@@ -196,7 +201,45 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
         step = Step.PHRASE
     }
 
-    BackHandler { onDone(false) }
+    /** One step back, without what was recorded in that step, and from the first one out of here. */
+    fun goBack() {
+        listening?.cancel()
+        problem = null
+        when (step) {
+            Step.PHRASE -> onDone(false)
+            Step.SAMPLES, Step.ORDINARY -> {
+                samples.clear()
+                step = if (step == Step.ORDINARY) Step.SAMPLES else Step.PHRASE
+            }
+            Step.RESULT -> step = Step.ORDINARY
+        }
+    }
+
+    var leaving by remember { mutableStateOf(false) }
+    val onBack = {
+        // Anything recorded would be lost.
+        if (samples.isEmpty()) {
+            goBack()
+        } else {
+            listening?.cancel()
+            leaving = true
+        }
+    }
+    BackHandler { onBack() }
+    if (leaving) {
+        ConfirmDialog(
+            icon = R.drawable.ic_back,
+            question = stringResource(R.string.train_back_question),
+            text = stringResource(R.string.train_back_text),
+            confirm = stringResource(R.string.train_back),
+            dismiss = stringResource(R.string.skip_stay),
+            onConfirm = {
+                leaving = false
+                goBack()
+            },
+            onDismiss = { leaving = false },
+        )
+    }
 
     Box(Modifier.fillMaxSize()) {
         LavaLight(loudness = { smoothLevel.value }, quiet = true)
@@ -211,7 +254,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
             verticalArrangement = Arrangement.spacedBy(Space.large),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onDone(false) }) {
+                IconButton(onClick = onBack) {
                     Icon(painterResource(R.drawable.ic_back), contentDescription = stringResource(R.string.back))
                 }
                 Text(stringResource(R.string.train_title), style = MaterialTheme.typography.titleLarge)
@@ -304,7 +347,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                             }
                             if (trained.quality == TrainingQuality.GOOD) Achieved()
                             Heading(stringResource(title), stringResource(text), Modifier.appear(1))
-                            BigButton(stringResource(R.string.train_save), Modifier.appear(2)) {
+                            val save = {
                                 if (command != null) {
                                     VoiceCommands.save(context, command, trained.model)
                                 } else {
@@ -312,7 +355,12 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                 }
                                 onDone(true)
                             }
-                            PillButton(stringResource(R.string.train_again), { restart() }, Modifier.appear(3).fillMaxWidth())
+                            val saving = stringResource(if (startsListening) R.string.train_save else R.string.train_save_only)
+                            val again = stringResource(R.string.train_again)
+                            // A phrase that is hard to tell apart is better recorded once more.
+                            val poor = trained.quality == TrainingQuality.POOR
+                            BigButton(if (poor) again else saving, Modifier.appear(2), onClick = if (poor) ::restart else save)
+                            PillButton(if (poor) saving else again, if (poor) save else ::restart, Modifier.appear(3).fillMaxWidth())
                         }
                     }
                 }

@@ -32,6 +32,18 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - With the phone's animations turned off, everything is there at once. The rings around the microphone rest while another page is in view.
 - Uses less battery while it is open: the background, the microphone's light and the navigation bar draw far fewer pictures a second than a fast display asks for, and the pages are no longer rebuilt with every sound. They look the same.
 - Comparing what is heard with trained phrases takes about a fifth of the work, with exactly the same result.
+- Easier to find your way, after walking through the app as eight kinds of people:
+  - Car mode also starts listening when it was off.
+  - A permission refused twice, which Android no longer asks for, leads to the right page of the phone's settings and says what to switch on there.
+  - Setting up Shizuku is explained in the app, one step at a time with a button for each, and next to it is a way to use the text chat for now.
+  - A quick swipe over the sensitivity ruler turns the page. The ruler moves after pressing it for a moment, and a dot marks the recommended level.
+  - With large text, buttons go below the text they belong to instead of squeezing it.
+  - Deleting a trained phrase asks first. So does going back in the voice training once something is recorded, and back leads to the step before instead of out of it. Resetting says that the home address goes too.
+  - The notification and the Quick Settings tile say when listening is paused; the notification also says why.
+  - After training that is hard to tell apart, the main button is to start over. Commands are just saved, without claiming that listening starts.
+  - Without the microphone, the Voice page asks for it. The switch of a voice command goes on by itself as soon as it has all it needs; until then a tap on it shows what to do.
+  - The search knows many more everyday words, and Help has a list of what to try when the phrase isn't heard.
+  - The home page says how to start while it is stopped, and the navigation shows the name of the open page.
 
 ## 0.7.0
 
