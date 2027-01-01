@@ -5,9 +5,11 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -39,6 +41,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +57,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -122,16 +126,12 @@ internal fun Orb(
     )
     // The voice only moves the orb while it's really listening.
     val voice = animateFloatAsState(if (state == OrbState.LISTENING) 1f else 0f, tween(400), label = "voice")
-    val idle = rememberInfiniteTransition(label = "orb")
-    val breath = idle.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(3_200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath",
-    )
-    val drift = idle.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(14_000, easing = LinearEasing), RepeatMode.Restart), label = "drift",
-    )
-    val ripple = idle.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(7_000, easing = LinearEasing), RepeatMode.Restart), label = "ripple",
-    )
+    // Rests while another page is in view, where it would only cost battery.
+    var visible by remember { mutableStateOf(false) }
+    val idle = if (visible) rememberInfiniteTransition(label = "orb") else null
+    val breath = idle.loop(tween(3_200, easing = FastOutSlowInEasing), RepeatMode.Reverse)
+    val drift = idle.loop(tween(14_000, easing = LinearEasing))
+    val ripple = idle.loop(tween(7_000, easing = LinearEasing))
     val pushes = rememberRingPushes()
     val wave = remember { Animatable(1f) }
     LaunchedEffect(state) {
@@ -147,7 +147,10 @@ internal fun Orb(
             .widthIn(max = 380.dp)
             .fillMaxWidth()
             .aspectRatio(1f)
-            .handover { handover, bounds -> handover.orb = bounds },
+            .onVisibilityChanged { visible = it }
+            .handover { handover, bounds -> handover.orb = bounds }
+            // Inside, so that the light behind it stays where it is.
+            .enter(Entrance.POP, returning = true),
     ) {
         Canvas(
             Modifier
@@ -244,6 +247,11 @@ internal fun Orb(
         }
     }
 }
+
+/** From 0 to 1 over and over, or still at 0 without a transition. */
+@Composable
+private fun InfiniteTransition?.loop(pace: TweenSpec<Float>, repeat: RepeatMode = RepeatMode.Restart): State<Float> =
+    this?.animateFloat(0f, 1f, infiniteRepeatable(pace, repeat), label = "loop") ?: remember { mutableFloatStateOf(0f) }
 
 /** An icon with an optional soft shadow, which keeps white readable on the light. */
 @Composable

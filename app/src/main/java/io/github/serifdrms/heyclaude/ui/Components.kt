@@ -6,6 +6,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -121,7 +122,7 @@ internal fun Panel(
         Column(
             Modifier
                 .sheen()
-                .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
+                .animateContentSize(settle())
                 .padding(Space.card),
             verticalArrangement = Arrangement.spacedBy(Space.large),
             content = content,
@@ -149,7 +150,7 @@ internal fun Entry(modifier: Modifier = Modifier, content: @Composable ColumnSco
         Column(
             verticalArrangement = arrangement,
             modifier = Modifier
-                .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
+                .animateContentSize(settle())
                 .padding(horizontal = Space.medium, vertical = Space.large),
             content = content,
         )
@@ -160,7 +161,7 @@ internal fun Entry(modifier: Modifier = Modifier, content: @Composable ColumnSco
 @Composable
 internal fun Explanation(title: String, text: String) {
     val inset = if (LocalInSection.current) Modifier.padding(horizontal = Space.medium, vertical = Space.large) else Modifier
-    Label(title, text, inset)
+    Label(title, text, Modifier.enter(Entrance.SLIDE).then(inset))
 }
 
 /** Asks before something is skipped, and says where to find it again. */
@@ -198,13 +199,14 @@ internal fun PillButton(
     val look = LocalLook.current
     val haptics = LocalHapticFeedback.current
     val source = remember { MutableInteractionSource() }
+    val strength = animateFloatAsState(if (enabled) 1f else 0.4f, tween(Pace.CHANGE), label = "enabled")
     val content = if (main) look.onAction else MaterialTheme.colorScheme.onSurface
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
         modifier = modifier
             .pressable(source)
-            .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
+            .graphicsLayer { alpha = strength.value }
             .then(if (enabled) Modifier.lifted(CircleShape, 4.dp) else Modifier)
             .clip(CircleShape)
             .background(if (main) look.action else MaterialTheme.colorScheme.surfaceContainerHighest)
@@ -220,12 +222,14 @@ internal fun PillButton(
             Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(Space.small))
         }
-        Text(
-            text,
-            color = content,
-            style = if (main) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
-            textAlign = TextAlign.Center,
-        )
+        Swap(text, alignment = Alignment.Center) {
+            Text(
+                it,
+                color = content,
+                style = if (main) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

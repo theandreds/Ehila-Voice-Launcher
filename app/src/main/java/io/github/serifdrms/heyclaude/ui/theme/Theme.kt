@@ -246,8 +246,8 @@ fun EhilaTheme(content: @Composable () -> Unit) {
     }
     val preset = LookChoice.preset(context)
     val accent = if (preset == ThemePreset.CUSTOM) LookChoice.custom(context) else preset.accent
-    val (colors, look) = remember(preset, accent, dark, context) {
-        when {
+    val chosen = remember(preset, accent, dark, context) {
+        val (colors, look) = when {
             preset == ThemePreset.PHONE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
                 scheme to phoneLook(scheme, dark)
@@ -256,33 +256,36 @@ fun EhilaTheme(content: @Composable () -> Unit) {
                 (if (dark) AmberDark else AmberLight) to amberLook(dark)
             else -> accentScheme(accent, dark).let { it to accentLook(accent, it, dark) }
         }
+        Dress(colors, look, dark)
     }
 
-    // The clock and icons of the status bar have to follow the app's own choice, not the phone's.
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val activity = view.context as? Activity ?: return@SideEffect
-            val window = activity.window
-            window.setBackgroundDrawable(ColorDrawable(look.background.toArgb()))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                // Android remembers this for the next start, so that opens on the right ground too.
-                activity.splashScreen.setSplashScreenTheme(
-                    when (mode) {
-                        ThemeMode.SYSTEM -> R.style.Theme_Ehila
-                        ThemeMode.LIGHT -> R.style.Theme_Ehila_Light
-                        ThemeMode.DARK -> R.style.Theme_Ehila_Dark
-                    },
-                )
-            }
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !dark
-                isAppearanceLightNavigationBars = !dark
+    Redress(chosen) { worn ->
+        // The clock and icons of the status bar have to follow the app's own choice, not the phone's.
+        val view = LocalView.current
+        if (!view.isInEditMode) {
+            SideEffect {
+                val activity = view.context as? Activity ?: return@SideEffect
+                val window = activity.window
+                window.setBackgroundDrawable(ColorDrawable(worn.look.background.toArgb()))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    // Android remembers this for the next start, so that opens on the right ground too.
+                    activity.splashScreen.setSplashScreenTheme(
+                        when (mode) {
+                            ThemeMode.SYSTEM -> R.style.Theme_Ehila
+                            ThemeMode.LIGHT -> R.style.Theme_Ehila_Light
+                            ThemeMode.DARK -> R.style.Theme_Ehila_Dark
+                        },
+                    )
+                }
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !worn.dark
+                    isAppearanceLightNavigationBars = !worn.dark
+                }
             }
         }
-    }
 
-    CompositionLocalProvider(LocalLook provides look) {
-        MaterialTheme(colorScheme = colors, typography = Type, content = content)
+        CompositionLocalProvider(LocalLook provides worn.look) {
+            MaterialTheme(colorScheme = worn.colors, typography = Type, content = content)
+        }
     }
 }

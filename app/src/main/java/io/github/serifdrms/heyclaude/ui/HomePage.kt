@@ -6,10 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -107,7 +104,11 @@ internal fun ColumnScope.HomePage(
     val reach = remember { Reach() }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Wordmark(Modifier.handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds })
+        Wordmark(
+            Modifier
+                .handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds }
+                .enter(Entrance.RISE, returning = true),
+        )
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -136,18 +137,18 @@ internal fun ColumnScope.HomePage(
             threshold, stops, carMode = carMode || driving, reach,
             Modifier
                 .findable(Option.SENSITIVITY)
-                .appear(1),
+                .enter(Entrance.RISE, 1),
             onThreshold,
         )
         Spacer(Modifier.height(Space.large))
         AnimatedContent(
             targetState = title to detail,
             transitionSpec = {
-                (fadeIn(tween(350, 80)) + slideInVertically(tween(350, 80)) { it / 5 }) togetherWith fadeOut(tween(140))
+                (fadeIn(tween(Pace.CHANGE, 80)) + slideInVertically(tween(Pace.CHANGE, 80)) { it / 5 }) togetherWith fadeOut(tween(Pace.LEAVE))
             },
             contentAlignment = Alignment.Center,
             label = "status",
-            modifier = Modifier.appear(2),
+            modifier = Modifier.enter(Entrance.RISE, 2),
         ) { (shownTitle, shownDetail) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(shownTitle, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
@@ -172,8 +173,7 @@ internal fun ColumnScope.HomePage(
         ),
         modifier = Modifier
             .mark(LocalTourMarks.current, TourStop.CAR)
-            .findable(Option.CAR)
-            .appear(4),
+            .findable(Option.CAR),
     ) {
         if (!it && driving) context.startService(ListenerService.skipCarIntent(context))
         onCarMode(it)
@@ -181,7 +181,8 @@ internal fun ColumnScope.HomePage(
     // Only worth a card when Claude didn't open the way it should.
     AnimatedVisibility(
         visible = !heard && event?.result in Problems,
-        enter = fadeIn(tween(350)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
+        enter = unfold,
+        exit = fold,
     ) {
         event?.let { LastEvent(it) }
     }
@@ -199,7 +200,7 @@ internal fun ColumnScope.HomePage(
         modifier = Modifier
             .fillMaxWidth()
             .outset(bottom = Space.medium),
-    ) { PrivacyNote(Modifier.appear(6)) }
+    ) { PrivacyNote(Modifier.enter(Entrance.RISE, 5)) }
 }
 
 /**

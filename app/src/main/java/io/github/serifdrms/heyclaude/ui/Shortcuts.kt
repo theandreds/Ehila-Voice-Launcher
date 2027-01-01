@@ -94,8 +94,8 @@ private fun fitsInOneLine(names: List<String>, width: Int): Boolean {
 private fun ShortcutLink(section: Section, open: Boolean, stacked: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
-    val name by animateColorAsState(if (open) scheme.primary else scheme.onSurface, tween(260), label = "name")
-    val mark = animateFloatAsState(if (open) 1f else 0f, tween(260), label = "mark")
+    val name by animateColorAsState(if (open) scheme.primary else scheme.onSurface, tween(Pace.CHANGE), label = "name")
+    val mark = animateFloatAsState(if (open) 1f else 0f, tween(Pace.CHANGE), label = "mark")
     val accent = scheme.primary
     val modifier = Modifier
         .drawBehind {
@@ -161,7 +161,7 @@ internal fun LinkRow(
     trailing: @Composable () -> Unit = {},
 ) {
     val haptics = LocalHapticFeedback.current
-    Column {
+    Column(Modifier.enter(Entrance.SLIDE)) {
         if (!first) HorizontalDivider(color = lineColor())
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -184,7 +184,7 @@ internal fun LinkRow(
 /** Something to know about the things below an open name. */
 @Composable
 internal fun LinkNote(title: String, text: String, first: Boolean = false) {
-    Column {
+    Column(Modifier.enter(Entrance.SLIDE)) {
         if (!first) HorizontalDivider(color = lineColor())
         LinkText(title, text, Modifier.padding(horizontal = Space.small, vertical = Space.medium))
     }

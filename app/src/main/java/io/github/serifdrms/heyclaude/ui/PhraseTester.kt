@@ -1,6 +1,7 @@
 package io.github.serifdrms.heyclaude.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,8 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -87,7 +86,7 @@ internal fun PhraseTester(phrase: String, enabled: Boolean, start: Boolean = fal
     AnimatedContent(
         targetState = step,
         transitionSpec = {
-            (fadeIn(tween(300, 60)) + slideInVertically(tween(300, 60)) { it / 6 }) togetherWith fadeOut(tween(120))
+            (fadeIn(tween(Pace.CHANGE, 60)) + slideInVertically(tween(Pace.CHANGE, 60)) { it / 6 }) togetherWith fadeOut(tween(Pace.LEAVE))
         },
         label = "test",
     ) { shown ->
@@ -115,7 +114,7 @@ internal fun PhraseTester(phrase: String, enabled: Boolean, start: Boolean = fal
             )
         }
     }
-    if (step == TestStep.SPEAK) Meter(R.string.train_level, loudness)
+    AnimatedVisibility(step == TestStep.SPEAK, enter = unfold, exit = fold) { Meter(R.string.train_level, loudness) }
     PillButton(
         stringResource(if (step == TestStep.IDLE || busy) R.string.test_start else R.string.test_again),
         { run() },

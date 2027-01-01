@@ -4,9 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -35,13 +32,13 @@ import io.github.serifdrms.heyclaude.R
 internal fun TilePreview(active: Boolean, inPanel: Boolean) {
     val scheme = MaterialTheme.colorScheme
     val circle by animateColorAsState(
-        if (active) scheme.onSurface else scheme.surfaceContainerHighest, tween(350), label = "tile",
+        if (active) scheme.onSurface else scheme.surfaceContainerHighest, tween(Pace.CHANGE), label = "tile",
     )
     val icon by animateColorAsState(
-        if (active) scheme.surface else scheme.onSurfaceVariant, tween(350), label = "tile icon",
+        if (active) scheme.surface else scheme.onSurfaceVariant, tween(Pace.CHANGE), label = "tile icon",
     )
     // Faded out as a whole while the tile isn't in the panel, so it reads as switched off.
-    val presence = animateFloatAsState(if (inPanel) 1f else 0.3f, tween(350), label = "tile presence")
+    val presence = animateFloatAsState(if (inPanel) 1f else 0.3f, tween(Pace.CHANGE), label = "tile presence")
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -64,7 +61,7 @@ internal fun TilePreview(active: Boolean, inPanel: Boolean) {
         Spacer(Modifier.width(Space.medium))
         AnimatedContent(
             active,
-            transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
+            transitionSpec = { fade() },
             label = "tile state",
             modifier = Modifier.weight(1f),
         ) { on ->

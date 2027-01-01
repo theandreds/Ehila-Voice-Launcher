@@ -4,15 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +46,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -65,6 +65,7 @@ import io.github.serifdrms.heyclaude.audio.loudness
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 import io.github.serifdrms.heyclaude.wakeword.PersonalStore
 import io.github.serifdrms.heyclaude.wakeword.PersonalTrainer
 import io.github.serifdrms.heyclaude.wakeword.PhraseSample
@@ -228,7 +229,10 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                 Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
                     when (shown) {
                         Step.PHRASE -> {
-                            Heading(stringResource(R.string.train_phrase_title), stringResource(R.string.train_phrase_desc))
+                            Heading(
+                                stringResource(R.string.train_phrase_title), stringResource(R.string.train_phrase_desc),
+                                Modifier.appear(0),
+                            )
                             OutlinedTextField(
                                 value = phrase,
                                 onValueChange = { phrase = it.take(40) },
@@ -238,11 +242,15 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                                 ),
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .appear(1)
+                                    .fillMaxWidth(),
                             )
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(Space.small),
-                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                modifier = Modifier
+                                    .appear(2)
+                                    .horizontalScroll(rememberScrollState()),
                             ) {
                                 val suggestions = if (command != null) {
                                     (listOf(proposal) + command.texts.examples).distinct()
@@ -260,29 +268,31 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                     )
                                 }
                             }
-                            BigButton(stringResource(R.string.next), enabled = phrase.isNotBlank()) { step = Step.SAMPLES }
+                            BigButton(stringResource(R.string.next), Modifier.appear(3), enabled = phrase.isNotBlank()) { step = Step.SAMPLES }
                         }
 
                         Step.SAMPLES -> {
                             Heading(
                                 stringResource(R.string.train_samples_title, phrase.trim()),
                                 stringResource(R.string.train_samples_desc),
+                                Modifier.appear(0),
                             )
-                            RecorderPanel(activity, level, stringResource(R.string.train_say_now, phrase.trim()))
-                            SampleDots(samples.size)
-                            RecordButton(R.string.train_record, activity, { listening?.cancel() }) { recordSamples() }
+                            RecorderPanel(activity, level, stringResource(R.string.train_say_now, phrase.trim()), Modifier.appear(1))
+                            SampleDots(samples.size, Modifier.appear(2))
+                            RecordButton(R.string.train_record, activity, Modifier.appear(3), { listening?.cancel() }) { recordSamples() }
                         }
 
                         Step.ORDINARY -> {
                             Heading(
                                 stringResource(R.string.train_ordinary_title),
                                 stringResource(R.string.train_ordinary_desc, phrase.trim()),
+                                Modifier.appear(0),
                             )
-                            Panel(color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Panel(Modifier.appear(1), color = MaterialTheme.colorScheme.secondaryContainer) {
                                 Text(texts[reading], style = MaterialTheme.typography.titleMedium)
                             }
-                            RecorderPanel(activity, level, stringResource(R.string.train_read_now), progress)
-                            RecordButton(R.string.train_record_ordinary, activity, { listening?.cancel() }) { recordReading() }
+                            RecorderPanel(activity, level, stringResource(R.string.train_read_now), Modifier.appear(2), progress)
+                            RecordButton(R.string.train_record_ordinary, activity, Modifier.appear(3), { listening?.cancel() }) { recordReading() }
                         }
 
                         Step.RESULT -> result?.let { trained ->
@@ -291,8 +301,9 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                 TrainingQuality.FAIR -> R.string.train_fair_title to R.string.train_fair_desc
                                 TrainingQuality.POOR -> R.string.train_poor_title to R.string.train_poor_desc
                             }
-                            Heading(stringResource(title), stringResource(text))
-                            BigButton(stringResource(R.string.train_save)) {
+                            if (trained.quality == TrainingQuality.GOOD) Achieved()
+                            Heading(stringResource(title), stringResource(text), Modifier.appear(1))
+                            BigButton(stringResource(R.string.train_save), Modifier.appear(2)) {
                                 if (command != null) {
                                     VoiceCommands.save(context, command, trained.model)
                                 } else {
@@ -300,60 +311,95 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                 }
                                 onDone(true)
                             }
-                            PillButton(stringResource(R.string.train_again), { restart() }, Modifier.fillMaxWidth())
+                            PillButton(stringResource(R.string.train_again), { restart() }, Modifier.appear(3).fillMaxWidth())
                         }
                     }
                 }
             }
-            AnimatedVisibility(
-                visible = problem != null,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                // Keeps its text while fading out.
-                var text by remember { mutableIntStateOf(R.string.train_error_mic) }
-                problem?.let { text = it }
-                Panel(color = MaterialTheme.colorScheme.errorContainer) {
-                    Text(
-                        stringResource(text),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
+            Column {
+                AnimatedVisibility(problem != null, enter = unfold, exit = fold) {
+                    // Keeps its text while fading out.
+                    var text by remember { mutableIntStateOf(R.string.train_error_mic) }
+                    problem?.let { text = it }
+                    // The distance belongs to what unfolds, so that it grows along with it.
+                    Box(Modifier.padding(bottom = Space.large)) {
+                        Panel(color = MaterialTheme.colorScheme.errorContainer) {
+                            Swap(stringResource(text)) {
+                                Text(
+                                    it,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            }
+                        }
+                    }
                 }
+                Text(
+                    stringResource(R.string.train_privacy),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = Space.small),
+                )
             }
-            Text(
-                stringResource(R.string.train_privacy),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = Space.small),
-            )
         }
     }
 }
 
 @Composable
-private fun BigButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    PillButton(text, onClick, Modifier.fillMaxWidth(), main = true, enabled = enabled)
+private fun BigButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    PillButton(text, onClick, modifier.fillMaxWidth(), main = true, enabled = enabled)
 }
 
 /** Starts listening, and meanwhile offers to stop. */
 @Composable
-private fun RecordButton(@StringRes text: Int, activity: Activity, onStop: () -> Unit, onStart: () -> Unit) {
-    if (activity == Activity.IDLE) {
-        BigButton(stringResource(text), onClick = onStart)
-    } else {
-        PillButton(stringResource(R.string.action_stop), onStop, Modifier.fillMaxWidth())
+private fun RecordButton(
+    @StringRes text: Int, activity: Activity, modifier: Modifier, onStop: () -> Unit, onStart: () -> Unit,
+) {
+    Swap(activity == Activity.IDLE, modifier, Alignment.Center) { idle ->
+        if (idle) {
+            BigButton(stringResource(text), onClick = onStart)
+        } else {
+            PillButton(stringResource(R.string.action_stop), onStop, Modifier.fillMaxWidth())
+        }
     }
+}
+
+/** The training went well: a check that springs up, with a ring of light running out from it. */
+@Composable
+private fun Achieved() {
+    val look = LocalLook.current
+    val grown = remember { Animatable(0f) }
+    val ring = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        launch { ring.animateTo(1f, tween(900, 160, LinearOutSlowInEasing)) }
+        grown.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow))
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = Space.large)
+            .drawBehind {
+                val left = 1f - ring.value
+                if (ring.value > 0f && left > 0f) {
+                    drawCircle(look.glow.copy(alpha = 0.6f * left), (28 + 36 * ring.value).dp.toPx(), style = Stroke(2.dp.toPx()))
+                }
+            }
+            .graphicsLayer {
+                scaleX = grown.value
+                scaleY = grown.value
+            },
+    ) { Badge(R.drawable.ic_check, size = 56) }
 }
 
 /** One dot per recording; each fills with a small bounce. */
 @Composable
-private fun SampleDots(done: Int) {
+private fun SampleDots(done: Int, modifier: Modifier) {
     val brush = accentBrush()
     val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     val description = stringResource(R.string.train_samples_count, done, SAMPLES)
     Row(
         horizontalArrangement = Arrangement.spacedBy(Space.medium, Alignment.CenterHorizontally),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clearAndSetSemantics { contentDescription = description },
     ) {
@@ -372,13 +418,11 @@ private fun SampleDots(done: Int) {
 }
 
 @Composable
-private fun RecorderPanel(activity: Activity, level: Float, prompt: String, progress: Float? = null) {
-    Panel {
-        AnimatedContent(
-            targetState = activity,
-            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) },
-            label = "recorder",
-        ) { shown ->
+private fun RecorderPanel(
+    activity: Activity, level: Float, prompt: String, modifier: Modifier, progress: Float? = null,
+) {
+    Panel(modifier) {
+        Swap(activity) { shown ->
             Text(
                 when (shown) {
                     Activity.IDLE -> stringResource(R.string.train_idle)

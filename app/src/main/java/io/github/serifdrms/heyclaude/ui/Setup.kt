@@ -9,17 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -128,8 +118,8 @@ internal fun SetupCard(
     }
     AnimatedVisibility(
         visible = shown,
-        enter = fadeIn(tween(350)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
-        exit = fadeOut(tween(250)) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow)),
+        enter = unfold,
+        exit = fold,
     ) {
         Panel(modifier.centredOnOpening(expanded.takeIf { it })) {
             Row(
@@ -152,7 +142,7 @@ internal fun SetupCard(
                 }
                 Chevron(expanded)
             }
-            AnimatedVisibility(expanded && !complete) {
+            AnimatedVisibility(expanded && !complete, enter = unfold, exit = fold) {
                 SetupSteps(missing, setup, shizuku, onChanged)
             }
         }
@@ -220,14 +210,7 @@ internal fun SetupSteps(steps: List<SetupStep>, setup: SetupState, shizuku: Shiz
 @Composable
 private fun StatusBadge(missing: Int) {
     val scheme = MaterialTheme.colorScheme
-    AnimatedContent(
-        targetState = missing,
-        transitionSpec = {
-            (fadeIn(tween(250)) + scaleIn(spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow), 0.5f))
-                .togetherWith(fadeOut(tween(120)))
-        },
-        label = "setup badge",
-    ) { left ->
+    Swap(missing, alignment = Alignment.Center, change = ::pop) { left ->
         if (left == 0) {
             Badge(R.drawable.ic_check, size = 36)
         } else {
@@ -252,13 +235,11 @@ internal fun SetupRow(
     action: Int,
     onAction: () -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.enter(Entrance.SLIDE)) {
         Label(stringResource(title), description, Modifier.weight(1f), icon)
         Spacer(Modifier.width(Space.medium))
-        if (done) {
-            Badge(R.drawable.ic_check)
-        } else {
-            PillButton(stringResource(action), onAction)
+        Swap(done, alignment = Alignment.CenterEnd, change = ::pop) {
+            if (it) Badge(R.drawable.ic_check) else PillButton(stringResource(action), onAction)
         }
     }
 }

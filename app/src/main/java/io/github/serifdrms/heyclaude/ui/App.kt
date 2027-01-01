@@ -10,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,13 +81,17 @@ private fun Screens() {
 
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         AnimatedContent(
-            targetState = place,
-            transitionSpec = { slide(forward = targetState > initialState) },
+            targetState = place to generation,
+            transitionSpec = {
+                if (targetState.first == initialState.first) fade() else slide(forward = targetState.first > initialState.first)
+            },
+            // A new generation throws away everything the pages remember, so they read it afresh.
+            contentKey = { (place, generation) -> generation * Place.entries.size + place.ordinal },
             label = "screen",
             modifier = Modifier
                 .fillMaxSize()
                 .background(LocalLook.current.background),
-        ) { shown ->
+        ) { (shown) ->
             when (shown) {
                 Place.GUIDE -> Guide(
                     step = guideStep,
@@ -107,27 +110,24 @@ private fun Screens() {
                         if (resumeAfterTraining || (saved && !guided && trainingCommand == null)) ListenerService.start(context)
                     },
                 )
-                // A new key throws away everything the pages remember, so they read it afresh.
-                Place.PAGES -> key(generation) {
-                    MainPages(
-                        touring = touring,
-                        onTour = { touring = it },
-                        onGuide = {
-                            guideStep = GuideStep.WELCOME
-                            touring = false
-                            place = Place.GUIDE
-                        },
-                        onTrain = { train() },
-                        onTrainCommand = { train(it) },
-                        opening = returnTo,
-                        onOpened = { returnTo = null },
-                        onRestored = { message ->
-                            ListenerService.restart(context)
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                            generation++
-                        },
-                    )
-                }
+                Place.PAGES -> MainPages(
+                    touring = touring,
+                    onTour = { touring = it },
+                    onGuide = {
+                        guideStep = GuideStep.WELCOME
+                        touring = false
+                        place = Place.GUIDE
+                    },
+                    onTrain = { train() },
+                    onTrainCommand = { train(it) },
+                    opening = returnTo,
+                    onOpened = { returnTo = null },
+                    onRestored = { message ->
+                        ListenerService.restart(context)
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                        generation++
+                    },
+                )
             }
         }
     }

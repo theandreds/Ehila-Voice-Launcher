@@ -52,7 +52,7 @@ internal fun VoicePage(
 @Composable
 private fun BranchStart() {
     val color = branchColor()
-    Canvas(Modifier.fillMaxWidth().height(28.dp)) {
+    Canvas(Modifier.enter(Entrance.DRAW).fillMaxWidth().height(28.dp)) {
         val x = BranchX.toPx()
         val turn = 14.dp.toPx()
         val middle = size.height / 2

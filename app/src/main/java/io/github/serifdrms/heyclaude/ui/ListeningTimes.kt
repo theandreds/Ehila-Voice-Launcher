@@ -42,7 +42,7 @@ internal fun HoursChoice(settings: AppSettings) {
             on = it
             settings.hoursOn = it
         }
-        AnimatedVisibility(on) {
+        AnimatedVisibility(on, enter = unfold, exit = fold) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.small), modifier = Modifier.fillMaxWidth()) {
                 PillButton(stringResource(R.string.hours_from, clock(from)), { choosingFrom = true })
                 PillButton(stringResource(R.string.hours_until, clock(until)), { choosingUntil = true })
@@ -74,7 +74,7 @@ internal fun IdleChoice(settings: AppSettings) {
             on = it
             settings.idlePause = it
         }
-        AnimatedVisibility(on) {
+        AnimatedVisibility(on, enter = unfold, exit = fold) {
             Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
                 Text(stringResource(R.string.idle_label, minutes), style = MaterialTheme.typography.titleSmall)
                 NumberSlider(

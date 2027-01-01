@@ -8,8 +8,6 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,13 +106,9 @@ internal fun BackupPanel(onRestored: () -> Unit) {
                 onClick = { open.launch(arrayOf("*/*")) },
             )
         }
-        message?.let {
-            Text(
-                stringResource(it),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = Space.medium, end = Space.medium, bottom = Space.large),
-            )
-        }
+        Outcome(
+            message?.let { stringResource(it) },
+            Modifier.padding(start = Space.medium, end = Space.medium, bottom = Space.large),
+        )
     }
 }

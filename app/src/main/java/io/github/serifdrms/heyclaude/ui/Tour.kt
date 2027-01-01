@@ -9,9 +9,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateRectAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -82,26 +79,41 @@ internal fun Tour(marks: TourMarks, stops: List<TourStop>, onStop: suspend (Tour
     val look = LocalLook.current
     var stop by rememberSaveable { mutableStateOf(TourStop.MICROPHONE) }
     var leaving by rememberSaveable { mutableStateOf(false) }
+    var ending by remember { mutableStateOf(false) }
     val shown = remember { Animatable(0f) }
     val top = WindowInsets.statusBars
     val bottom = WindowInsets.navigationBars
 
     LaunchedEffect(Unit) {
         delay(450) // The page is still sliding in.
-        shown.animateTo(1f, tween(420))
+        shown.animateTo(1f, tween(Pace.SCREEN))
+    }
+    LaunchedEffect(ending) {
+        if (!ending) return@LaunchedEffect
+        shown.animateTo(0f, tween(Pace.CHANGE))
+        onDone()
     }
     LaunchedEffect(stop) { onStop(stop) }
 
     fun next() {
-        if (shown.value < 0.5f) return
+        if (ending || shown.value < 0.5f) return
         val following = stops.getOrNull(stops.indexOf(stop) + 1)
-        if (following == null) onDone() else stop = following
+        if (following == null) ending = true else stop = following
     }
     BackHandler {
         val before = stops.getOrNull(stops.indexOf(stop) - 1)
         if (before == null) leaving = true else stop = before
     }
-    if (leaving) SkipDialog(R.string.skip_tour, onDone, onStay = { leaving = false })
+    if (leaving) {
+        SkipDialog(
+            R.string.skip_tour,
+            onSkip = {
+                leaving = false
+                ending = true
+            },
+            onStay = { leaving = false },
+        )
+    }
 
     // While its page is still on the way, an element has no visible area; the light then waits.
     var target by remember { mutableStateOf(Rect.Zero) }
@@ -148,15 +160,17 @@ internal fun Tour(marks: TourMarks, stops: List<TourStop>, onStop: suspend (Tour
         ) {
             AnimatedContent(
                 stop,
-                transitionSpec = { fadeIn(tween(260, 90)) togetherWith fadeOut(tween(120)) },
+                transitionSpec = { fade() },
                 label = "tour",
             ) { Label(stringResource(it.title), stringResource(it.text)) }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "${stops.indexOf(stop) + 1}/${stops.size}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Swap("${stops.indexOf(stop) + 1}/${stops.size}") {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Spacer(Modifier.weight(1f))
                 val last = stop == stops.last()
                 if (!last) TextButton(onClick = { leaving = true }) { Text(stringResource(R.string.guide_skip)) }
