@@ -52,7 +52,6 @@ The service and the screens don't know each other. They meet in `ListenerState`,
 | `Components`, `Controls`, `Section`, `Motion`, `Entrance` | Building blocks. Look here before writing a new button, slider or animation |
 | `Relief` | Depth: the shadows, lit edges and sunken tracks that cards and controls share |
 | `Hero`, `Ambient` | The microphone's light and the lava lamp behind every page |
-| `KeyBar`, `StyleSwitch` | A second navigation bar being tried out, and the button that flips to it. The button is in `src/debug`, so only Ehilà Test has it |
 | `Options`, `OptionSearch`, `SettingsSearch` | The list of searchable options, the matching, and the search bar |
 | `theme/Look`, `theme/Theme` | The chosen theme and its colours; light and dark schemes, typography |
 
