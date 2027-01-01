@@ -1,5 +1,6 @@
 package io.github.serifdrms.heyclaude.ui
 
+import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -35,58 +36,93 @@ import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.open
 
 /**
- * Where friends get the app and where donations go. INSTALL_LINK is a whole address, the others are
- * user names from paypal.me and revolut.me. An empty one hides its rows; with all three empty the
- * whole section stays away.
+ * Where friends get the app, where donations go and where feedback is collected. The links are whole
+ * addresses, the others are user names from paypal.me and revolut.me. What is empty isn't shown.
  */
 internal object Support {
     private const val INSTALL_LINK = "https://github.com/theandreds/Ehila-Voice-Launcher"
+    private const val ISSUES_LINK = "https://github.com/theandreds/Ehila-Voice-Launcher/issues"
     private const val PAYPAL_USER = "andrearossi0014"
     private const val REVOLUT_USER = "rossiandrea00"
 
     val install: String? = INSTALL_LINK.takeIf { it.isNotBlank() }
+    val issues: String? = ISSUES_LINK.takeIf { it.isNotBlank() }
     val donations: List<Pair<String, String>> = listOfNotNull(
         PAYPAL_USER.takeIf { it.isNotBlank() }?.let { "PayPal" to "https://paypal.me/$it" },
         REVOLUT_USER.takeIf { it.isNotBlank() }?.let { "Revolut" to "https://revolut.me/$it" },
     )
-
-    val available: Boolean get() = install != null || donations.isNotEmpty()
 }
 
-/** Passing the app on, and donations. Pages open in the browser; the app itself stays offline. */
+/** Passing the app on, by link or QR code. */
+@Composable
+internal fun SharePanel() {
+    val context = LocalContext.current
+    val link = Support.install ?: return
+    val message = stringResource(R.string.share_message, link)
+    Panel {
+        Entry {
+            ActionRow(
+                R.drawable.ic_share,
+                stringResource(R.string.share_send),
+                stringResource(R.string.share_send_desc),
+                onClick = {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message)
+                    context.startActivity(Intent.createChooser(send, null))
+                },
+            )
+        }
+        Entry { QrRow(link) }
+    }
+}
+
+/** Donations. */
 @Composable
 internal fun SupportPanel() {
     val context = LocalContext.current
     Panel {
         Explanation(stringResource(R.string.support_title), stringResource(R.string.support_desc))
-        Support.install?.let { link ->
-            val message = stringResource(R.string.share_message, link)
-            Entry {
-                ActionRow(
-                    R.drawable.ic_share,
-                    stringResource(R.string.share_send),
-                    stringResource(R.string.share_send_desc),
-                    onClick = {
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message)
-                        context.startActivity(Intent.createChooser(send, null))
-                    },
-                )
-            }
-            Entry { QrRow(link) }
-        }
         Support.donations.forEach { (name, address) ->
             Entry {
                 ActionRow(
                     R.drawable.ic_heart,
                     stringResource(R.string.donate_with, name),
                     stringResource(R.string.donate_desc),
-                    onClick = {
-                        if (!context.open(Intent.ACTION_VIEW, address)) Toast.makeText(context, address, Toast.LENGTH_LONG).show()
-                    },
+                    onClick = { context.openPage(address) },
                 )
             }
         }
     }
+}
+
+/** Opens the forms of the public repository. The app adds nothing to them, no log and no details of the phone. */
+@Composable
+internal fun FeedbackPanel() {
+    val context = LocalContext.current
+    val issues = Support.issues ?: return
+    Panel {
+        Entry {
+            ActionRow(
+                R.drawable.ic_flask,
+                stringResource(R.string.feedback_problem),
+                stringResource(R.string.feedback_problem_desc),
+                onClick = { context.openPage("$issues/new?template=bug_report.yml") },
+            )
+        }
+        Entry {
+            ActionRow(
+                R.drawable.ic_spark,
+                stringResource(R.string.feedback_idea),
+                stringResource(R.string.feedback_idea_desc),
+                onClick = { context.openPage("$issues/new?template=idea.yml") },
+            )
+        }
+        Entry(tall = true) { Label(stringResource(R.string.feedback_public), stringResource(R.string.feedback_public_desc)) }
+    }
+}
+
+/** In the browser, since the app itself stays offline. Without one, the address is shown. */
+private fun Context.openPage(address: String) {
+    if (!open(Intent.ACTION_VIEW, address)) Toast.makeText(this, address, Toast.LENGTH_LONG).show()
 }
 
 @Composable

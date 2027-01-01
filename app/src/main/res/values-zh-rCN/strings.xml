@@ -265,7 +265,9 @@
     <string name="group_shade">通知</string>
     <string name="group_look">外观</string>
     <string name="group_backup">备份与转移</string>
-    <string name="group_support">分享与支持</string>
+    <string name="group_share">分享</string>
+    <string name="group_support">支持</string>
+    <string name="group_feedback">反馈</string>
     <string name="group_language">语言</string>
     <string name="group_about">关于</string>
     <string name="group_help">帮助</string>
@@ -374,6 +376,12 @@
     <string name="share_message">我只需说“Hey Claude”就能打开 Claude。你也试试：%1$s</string>
     <string name="donate_with">通过 %1$s 捐赠</string>
     <string name="donate_desc">请我喝杯咖啡。页面将在浏览器中打开。</string>
+    <string name="feedback_problem">报告问题</string>
+    <string name="feedback_problem_desc">某些功能无法使用，或与预期不符。</string>
+    <string name="feedback_idea">提出想法</string>
+    <string name="feedback_idea_desc">应用可以新增或改进的地方。</string>
+    <string name="feedback_public">将在浏览器中打开 GitHub</string>
+    <string name="feedback_public_desc">需要免费的 GitHub 账号，您在那里写的内容是公开的。应用不会自动附加任何信息。</string>
 
     <!-- Settings: about. -->
     <string name="about_version">版本 %1$s</string>

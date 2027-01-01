@@ -272,7 +272,9 @@
     <string name="group_shade">Notifications</string>
     <string name="group_look">Look</string>
     <string name="group_backup">Backup and transfer</string>
-    <string name="group_support">Share and support</string>
+    <string name="group_share">Share</string>
+    <string name="group_support">Support</string>
+    <string name="group_feedback">Feedback</string>
     <string name="group_language">Language</string>
     <string name="group_about">About</string>
     <string name="group_help">Help</string>
@@ -381,6 +383,12 @@
     <string name="share_message">I open Claude just by saying “Hey Claude”. Try it too: %1$s</string>
     <string name="donate_with">Donate with %1$s</string>
     <string name="donate_desc">Buy me a coffee. The page opens in your browser.</string>
+    <string name="feedback_problem">Report a problem</string>
+    <string name="feedback_problem_desc">Something doesn\'t work, or not the way you expect.</string>
+    <string name="feedback_idea">Suggest an idea</string>
+    <string name="feedback_idea_desc">Something the app could do, or do better.</string>
+    <string name="feedback_public">Opens GitHub in your browser</string>
+    <string name="feedback_public_desc">You need a free GitHub account, and what you write there is public. The app adds nothing by itself.</string>
 
     <!-- Settings: about. -->
     <string name="about_version">Version %1$s</string>
@@ -425,7 +433,9 @@
     <string name="words_training" translatable="false">train record voice accent learn addestra addestramento registra voce impara accento entrenar acento voz entraîner accent voix trainieren stimme akzent treinar sotaque 训练 口音</string>
     <string name="words_phrase_test" translatable="false">test try check recognised prova frase riconosciuta verifica probar tester testen testar 测试</string>
     <string name="words_setup" translatable="false">permission microphone battery notifications shizuku default assistant overlay configurazione permessi microfono batteria notifiche assistente predefinito permisos autorisations berechtigungen permissões 权限 设置</string>
-    <string name="words_support" translatable="false">share friend qr code invite install promote condividi amico invita installare promuovere donate donation paypal revolut coffee tip money donazione dona donare caffè offrire sostenere supportare soldi compartir donar apoyar partager don soutenir teilen spenden unterstützen compartilhar doar apoiar 分享 捐赠 二维码</string>
+    <string name="words_share" translatable="false">share friend qr code invite install promote support condividi amico invita installare promuovere compartir partager teilen compartilhar 分享 二维码</string>
+    <string name="words_support" translatable="false">donate donation paypal revolut coffee tip money donazione dona donare caffè offrire sostenere supportare soldi donar apoyar don soutenir spenden unterstützen doar apoiar 捐赠</string>
+    <string name="words_feedback" translatable="false">feedback problem bug issue report idea suggestion request contact write developer github problema errore segnala segnalare segnalazione suggerimento opinione contatto scrivere sviluppatore comentarios error sugerencia avis problème erreur suggestion fehler melden vorschlag idee erro sugestão 反馈 问题 建议</string>
     <string name="words_language" translatable="false">language translation english italian spanish french german portuguese chinese lingua traduzione idioma langue sprache 语言 中文</string>
     <string name="words_about" translatable="false">version author andreds privacy unofficial licence credits informazioni versione autore ufficiale crediti acerca de versión autor propos auteur über sobre versão 关于 版本 隐私</string>
     <string name="words_reset" translatable="false">reset default defaults factory initial original erase azzera azzerare ripristina predefinite iniziali base restablecer inicial réinitialiser défaut zurücksetzen standard redefinir padrão 重置 默认</string>

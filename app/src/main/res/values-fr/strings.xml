@@ -267,7 +267,9 @@
     <string name="group_shade">Notifications</string>
     <string name="group_look">Apparence</string>
     <string name="group_backup">Sauvegarde et transfert</string>
-    <string name="group_support">Partager et soutenir</string>
+    <string name="group_share">Partager</string>
+    <string name="group_support">Soutenir</string>
+    <string name="group_feedback">Avis</string>
     <string name="group_language">Langue</string>
     <string name="group_about">À propos</string>
     <string name="group_help">Aide</string>
@@ -376,6 +378,12 @@
     <string name="share_message">J\'ouvre Claude en disant simplement « Hey Claude ». Essayez aussi : %1$s</string>
     <string name="donate_with">Faire un don avec %1$s</string>
     <string name="donate_desc">Offrez-moi un café. La page s\'ouvre dans le navigateur.</string>
+    <string name="feedback_problem">Signaler un problème</string>
+    <string name="feedback_problem_desc">Quelque chose ne fonctionne pas, ou pas comme prévu.</string>
+    <string name="feedback_idea">Proposer une idée</string>
+    <string name="feedback_idea_desc">Ce que l\'appli pourrait faire, ou faire mieux.</string>
+    <string name="feedback_public">GitHub s\'ouvre dans le navigateur</string>
+    <string name="feedback_public_desc">Il faut un compte GitHub gratuit, et ce que vous y écrivez est public. L\'appli n\'ajoute rien d\'elle-même.</string>
 
     <!-- Settings: about. -->
     <string name="about_version">Version %1$s</string>

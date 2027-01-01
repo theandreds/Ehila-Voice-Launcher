@@ -266,7 +266,9 @@
     <string name="group_shade">Benachrichtigungen</string>
     <string name="group_look">Aussehen</string>
     <string name="group_backup">Sichern und übertragen</string>
-    <string name="group_support">Teilen und unterstützen</string>
+    <string name="group_share">Teilen</string>
+    <string name="group_support">Unterstützen</string>
+    <string name="group_feedback">Feedback</string>
     <string name="group_language">Sprache</string>
     <string name="group_about">Über die App</string>
     <string name="group_help">Hilfe</string>
@@ -375,6 +377,12 @@
     <string name="share_message">Ich öffne Claude einfach mit „Hey Claude“. Probier es auch aus: %1$s</string>
     <string name="donate_with">Mit %1$s spenden</string>
     <string name="donate_desc">Gib mir einen Kaffee aus. Die Seite öffnet im Browser.</string>
+    <string name="feedback_problem">Problem melden</string>
+    <string name="feedback_problem_desc">Etwas funktioniert nicht oder anders als erwartet.</string>
+    <string name="feedback_idea">Idee vorschlagen</string>
+    <string name="feedback_idea_desc">Was die App können oder besser machen könnte.</string>
+    <string name="feedback_public">GitHub öffnet im Browser</string>
+    <string name="feedback_public_desc">Du brauchst ein kostenloses GitHub-Konto, und was du dort schreibst, ist öffentlich. Die App fügt von sich aus nichts hinzu.</string>
 
     <!-- Settings: about. -->
     <string name="about_version">Version %1$s</string>

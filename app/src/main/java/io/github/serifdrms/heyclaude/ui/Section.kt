@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,13 +45,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.serifdrms.heyclaude.R
 
-/** The parts of the settings page. Each is one line until it is opened, with an icon drawn in thin lines. */
-internal enum class Section(@DrawableRes val icon: Int, @StringRes val title: Int) {
+/**
+ * The parts of the settings page, with an icon drawn in thin lines. Each is one line until it is
+ * opened; a [shortcut] is a button above the groups instead.
+ */
+internal enum class Section(@DrawableRes val icon: Int, @StringRes val title: Int, val shortcut: Boolean = false) {
     OPENING(R.drawable.ic_line_voice, R.string.group_opening),
     CAR(R.drawable.ic_line_wheel, R.string.car_title),
     BEHAVIOUR(R.drawable.ic_line_switch, R.string.group_behaviour),
@@ -60,8 +66,10 @@ internal enum class Section(@DrawableRes val icon: Int, @StringRes val title: In
     BACKUP(R.drawable.ic_line_save, R.string.group_backup),
     SETUP(R.drawable.ic_line_book, R.string.setup_title),
     HELP(R.drawable.ic_line_question, R.string.group_help),
-    SUPPORT(R.drawable.ic_line_cup, R.string.group_support),
     ABOUT(R.drawable.ic_line_info, R.string.group_about),
+    SHARE(R.drawable.ic_line_share, R.string.group_share, shortcut = true),
+    SUPPORT(R.drawable.ic_line_cup, R.string.group_support, shortcut = true),
+    FEEDBACK(R.drawable.ic_line_chat, R.string.group_feedback, shortcut = true),
 }
 
 private val GroupShape = RoundedCornerShape(28.dp)
@@ -75,18 +83,23 @@ internal val LocalInSection = staticCompositionLocalOf { false }
 internal fun SettingsGroup(@StringRes title: Int, content: @Composable () -> Unit) {
     Column {
         GroupTitle(title, top = 2.dp)
-        Surface(
-            color = cardColor(),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            shape = GroupShape,
-            border = litEdge(),
-            modifier = Modifier
-                .enter(Entrance.RISE)
-                .fillMaxWidth()
-                .lifted(GroupShape),
-        ) {
-            Column(Modifier.sheen()) { content() }
-        }
+        SettingsCard { content() }
+    }
+}
+
+@Composable
+private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        color = cardColor(),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = GroupShape,
+        border = litEdge(),
+        modifier = Modifier
+            .enter(Entrance.RISE)
+            .fillMaxWidth()
+            .lifted(GroupShape),
+    ) {
+        Column(Modifier.sheen(), content = content)
     }
 }
 
@@ -124,7 +137,7 @@ internal fun SettingsSection(section: Section, first: Boolean = false, content: 
                 .fillMaxWidth()
                 .clickable(role = Role.Button) {
                     haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                    if (open) finder.open.remove(section) else finder.open.add(section)
+                    finder.toggle(section)
                 }
                 .heightIn(min = 48.dp)
                 .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -147,23 +160,78 @@ internal fun SettingsSection(section: Section, first: Boolean = false, content: 
             Spacer(Modifier.width(8.dp))
             Chevron(open)
         }
-        AnimatedVisibility(
-            visible = open,
-            enter = expandVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(260)),
-            exit = shrinkVertically(spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) + fadeOut(tween(160)),
-        ) {
-            CompositionLocalProvider(LocalInSection provides true) {
-                Column(
-                    Modifier
-                        .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
-                        .clip(WellShape)
-                        .background(scheme.background.copy(alpha = 0.5f))
-                        .inset(WellShape)
-                        // Pushes the line above the first entry out of sight.
-                        .offset(y = (-1).dp),
-                ) { content() }
+        Unfolded(open, content)
+    }
+}
+
+/** The part set into the card, below the line or button that opens it. */
+@Composable
+private fun Unfolded(open: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = open,
+        enter = expandVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(260)),
+        exit = shrinkVertically(spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) + fadeOut(tween(160)),
+    ) {
+        CompositionLocalProvider(LocalInSection provides true) {
+            Column(
+                Modifier
+                    .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+                    .clip(WellShape)
+                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.5f))
+                    .inset(WellShape)
+                    // Pushes the line above the first entry out of sight.
+                    .offset(y = (-1).dp),
+            ) { content() }
+        }
+    }
+}
+
+/**
+ * Sections within reach without opening a group: buttons side by side in one card. What belongs to
+ * them unfolds below, one at a time.
+ */
+@Composable
+internal fun Shortcuts(sections: List<Section>, content: @Composable (Section) -> Unit) {
+    val finder = LocalOptionFinder.current
+    SettingsCard {
+        Row {
+            sections.forEach { section ->
+                ShortcutButton(section, open = section in finder.open, Modifier.weight(1f)) { finder.toggle(section) }
             }
         }
+        sections.forEach { section -> Unfolded(section in finder.open) { content(section) } }
+    }
+}
+
+@Composable
+private fun ShortcutButton(section: Section, open: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val haptics = LocalHapticFeedback.current
+    val name by animateColorAsState(if (open) scheme.primary else scheme.onSurface, tween(260), label = "name")
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clickable(onClickLabel = stringResource(if (open) R.string.collapse else R.string.expand), role = Role.Button) {
+                haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                onClick()
+            }
+            .padding(horizontal = 4.dp, vertical = 14.dp),
+    ) {
+        Icon(
+            painterResource(section.icon),
+            contentDescription = null,
+            tint = scheme.primary,
+            modifier = Modifier.size(24.dp),
+        )
+        Text(
+            stringResource(section.title),
+            style = MaterialTheme.typography.titleSmall,
+            color = name,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp),
+        )
     }
 }
 
