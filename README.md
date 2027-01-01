@@ -18,12 +18,13 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - 🔔 **You hear it too.** A short sound in car mode, when you can't look at the screen. Always or never, if you prefer.
 - 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app. Add up to three of your own, each opening an app you choose.
 - 🚗 **Car mode.** Hears you over loud music. One tap on the home page, or by itself while Google Maps navigates by car.
+- 🎵 **Music in the car.** If you like, Spotify starts playing when the phone connects to your car's Bluetooth.
 - 🕙 **Listens when you want.** Only at certain hours, or only while the phone is in use.
 - 🔋 **Light.** The neural networks rest while the room is quiet, and the app steps aside whenever another app needs the microphone.
 - 🎨 **Your colours.** Five themes, the colours of your phone or your own, light or dark.
 - 🌍 **Seven languages.** English, Italian, Spanish, French, German, Portuguese and Chinese.
 
-![The three pages of the app in dark mode: Voice, with a phrase trained in your own voice and the voice commands, the home page while it listens, and the settings](docs/images/screens.jpg)
+![The three pages of the app in dark mode: Voice, with a phrase trained in your own voice and the voice commands, one of them added by the user; the home page while it listens, with the sensitivity ruler and car mode; and the settings](docs/images/screens.jpg)
 
 ![The app in light mode: listening hours in the settings, the home page with car mode on, and the choice of colours](docs/images/options.jpg)
 
