@@ -3,13 +3,15 @@ package io.github.serifdrms.heyclaude.ui
 import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -19,14 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -39,7 +38,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -54,49 +56,74 @@ import kotlinx.coroutines.withContext
 /** The user's own commands below the included ones on the same line, and at its end a way to add one. */
 @Composable
 internal fun OwnCommands(states: CommandStates, canTrain: Boolean, onTrain: (VoiceCommand) -> Unit) {
-    var choosing by rememberSaveable { mutableStateOf(false) }
     val own = states.own
     val full = own.size == VoiceCommand.Own.size
 
     Column(Modifier.findable(Option.OWN)) {
-        own.forEach { command ->
-            key(command) {
+        VoiceCommand.Own.forEach { command ->
+            AnimatedVisibility(command in own, enter = unfold, exit = fold) {
                 CommandBranch(states, command, last = full && command == own.last(), canTrain) { onTrain(command) }
             }
         }
-        AnimatedVisibility(!full, enter = unfold, exit = fold) { AddCommand { choosing = true } }
-    }
-    if (choosing) {
-        AppPicker(onDismiss = { choosing = false }) { app ->
-            choosing = false
-            val command = states.add(app)
-            // Straight on to the recording. Without the microphone the command says what it needs.
-            if (command != null && canTrain) onTrain(command)
+        AnimatedVisibility(!full, enter = unfold, exit = fold) {
+            AddCommand(order = VoiceCommand.Included.size + own.size) { app ->
+                val command = states.add(app)
+                // Straight on to the recording. Without the microphone the command says what it needs.
+                if (command != null && canTrain) onTrain(command)
+            }
         }
     }
 }
 
+/** Opens in place, like the commands above it, and shows the apps to choose from. [order] is its place on the line. */
 @Composable
-private fun AddCommand(onClick: () -> Unit) {
+private fun AddCommand(order: Int, onPick: (OwnApp) -> Unit) {
     val line = branchColor()
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+    val haptics = LocalHapticFeedback.current
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    Column(
+        Modifier
+            .centredOnOpening(true.takeIf { choosing })
+            .enter(Entrance.DRAW, order + 1)
             .fillMaxWidth()
             .drawBehind {
                 val x = BranchX.toPx()
-                drawLine(line, Offset(x, 0f), Offset(x, size.height / 2), 1.dp.toPx())
-            }
-            .heightIn(min = 56.dp)
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = Space.large, vertical = TouchReach),
+                drawLine(line, Offset(x, 0f), Offset(x, (RowHeight / 2).toPx()), 1.dp.toPx())
+            },
     ) {
-        CommandIcon(R.drawable.ic_add, on = false)
-        Spacer(Modifier.width(Space.medium))
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.own_add), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.own_add_desc), style = MaterialTheme.typography.labelMedium)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .enter(Entrance.SLIDE, order + 2)
+                .fillMaxWidth()
+                .heightIn(min = RowHeight)
+                .clip(CircleShape)
+                .clickable(role = Role.Button) {
+                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    choosing = !choosing
+                }
+                .padding(horizontal = Space.large, vertical = TouchReach),
+        ) {
+            CommandIcon(R.drawable.ic_add, on = choosing)
+            Spacer(Modifier.width(Space.medium))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.own_add), style = MaterialTheme.typography.titleSmall)
+                Swap(stringResource(if (choosing) R.string.own_pick else R.string.own_add_desc)) {
+                    Text(it, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            Chevron(choosing)
+        }
+        AnimatedVisibility(choosing, enter = unfold, exit = fold) {
+            Box(Modifier.padding(bottom = Space.small)) {
+                Panel {
+                    AppChoice { app ->
+                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        choosing = false
+                        onPick(app)
+                    }
+                }
+            }
         }
     }
 }
@@ -122,55 +149,53 @@ internal fun RemoveCommand(phrase: String, onRemove: () -> Unit) {
 
 /** Every app with an icon of its own, by name. */
 @Composable
-private fun AppPicker(onDismiss: () -> Unit, onPick: (OwnApp) -> Unit) {
+private fun AppChoice(onPick: (OwnApp) -> Unit) {
     val context = LocalContext.current
     val apps by produceState<List<OwnApp>?>(null) { value = withContext(Dispatchers.IO) { launchableApps(context) } }
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(apps, query) { apps?.filter { it.name.contains(query.trim(), ignoreCase = true) } }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.own_pick)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Space.medium)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(stringResource(R.string.own_search)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                // Always the same height, so that the dialog doesn't jump while typing.
-                LazyColumn(Modifier.fillMaxWidth().height(320.dp)) {
-                    items(shown.orEmpty(), key = { it.packageName }) { app -> AppRow(app) { onPick(app) } }
-                    if (shown?.isEmpty() == true) {
-                        item { Text(stringResource(R.string.own_none), style = MaterialTheme.typography.bodyMedium) }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    OutlinedTextField(
+        value = query,
+        onValueChange = { query = it },
+        label = { Text(stringResource(R.string.own_search)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
     )
+    // Always the same height, so that the card doesn't jump while typing.
+    Swap(shown != null, Modifier.fillMaxWidth().height(300.dp)) { loaded ->
+        LazyColumn(Modifier.fillMaxSize()) {
+            if (loaded) {
+                items(shown.orEmpty(), key = { it.packageName }) { app -> AppRow(app, Modifier.animateItem()) { onPick(app) } }
+            }
+            if (loaded && shown?.isEmpty() == true) {
+                item { Text(stringResource(R.string.own_none), Modifier.animateItem(), style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+    }
 }
 
 @Composable
-private fun AppRow(app: OwnApp, onClick: () -> Unit) {
+private fun AppRow(app: OwnApp, modifier: Modifier, onClick: () -> Unit) {
     val context = LocalContext.current
     val icon by produceState<ImageBitmap?>(null, app) {
         value = withContext(Dispatchers.IO) {
             runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(ICON_PX, ICON_PX).asImageBitmap() }.getOrNull()
         }
     }
+    val faded = animateFloatAsState(if (icon != null) 1f else 0f, tween(Pace.CHANGE), label = "app icon")
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp)
             .padding(horizontal = Space.small),
     ) {
-        Box(Modifier.size(36.dp)) { icon?.let { Image(it, contentDescription = null, Modifier.size(36.dp)) } }
+        Box(Modifier.size(36.dp).graphicsLayer { alpha = faded.value }) {
+            icon?.let { Image(it, contentDescription = null, Modifier.size(36.dp)) }
+        }
         Spacer(Modifier.width(Space.medium))
         Text(app.name, style = MaterialTheme.typography.bodyLarge)
     }
