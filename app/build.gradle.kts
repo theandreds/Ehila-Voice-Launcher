@@ -27,13 +27,17 @@ android {
 
     buildTypes {
         debug {
+            // "Ehilà Test": an app of its own, installed next to the real one. Its name and its
+            // icon are in src/debug.
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
             // Debuggable builds run Compose animations noticeably slower. Turn this back on to
             // attach the debugger.
             isDebuggable = false
         }
         release {
             // The fastest variant and the one to use every day. It borrows the debug key so that
-            // it installs over a debug build and keeps its data. Sign with your own key to publish.
+            // anyone can build and install it. Sign with your own key to publish.
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true

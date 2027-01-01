@@ -204,7 +204,11 @@ To add the model to the app, copy it into `app/src/main/assets/models/` and regi
 2. The project uses AGP 9.4, Kotlin 2.4 and Gradle 9.8, so the JDK bundled with a recent Android Studio works. If sync complains about the JVM, check **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**.
 3. Run the `app` configuration, or build an APK with **Build → Build App Bundle(s) / APK(s) → Build APK(s)**.
 
-There are two variants, chosen in **Build → Select Build Variant**. `debug` builds quickly. `release` takes longer to build but is smaller and opens faster. Both are signed with your debug key, so one installs over the other without losing any data.
+There are two variants, chosen in **Build → Select Build Variant**. `release` is the real app: it takes longer to build but is smaller and opens faster. `debug` builds quickly and is meant for trying out changes. It installs as a separate app called **Ehilà Test**, with a teal icon, next to the real one and without touching its data.
+
+Ehilà Test starts out empty and needs its own permissions, including Shizuku's. A backup saved in the real app brings over the settings and the phrases. Stop listening in one of the two apps while you use the other; otherwise both react to the same phrase and compete for the microphone.
+
+Both variants are signed with your debug key. To update a downloaded Ehilà, use the next download: a `release` you built yourself has a different signature.
 
 Unit tests run on the plain JVM:
 
