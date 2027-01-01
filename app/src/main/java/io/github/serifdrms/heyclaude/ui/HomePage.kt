@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** The microphone with its light, what the app is doing, and shortcuts to the rest. */
+/** The microphone with its light, what the app is doing, car mode, and what is missing if anything is. */
 @Composable
 internal fun HomePage(
     status: ListenerStatus,
@@ -64,12 +64,8 @@ internal fun HomePage(
     setup: SetupState,
     shizuku: ShizukuStatus,
     method: LaunchMethod,
-    commands: CommandStates,
     carMode: Boolean,
     onCarMode: (Boolean) -> Unit,
-    carAuto: Boolean,
-    onCarAuto: (Boolean) -> Unit,
-    onCommandSettings: (VoiceCommand) -> Unit,
     onSetupChanged: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -152,34 +148,25 @@ internal fun HomePage(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.appear(3),
         )
-        Spacer(Modifier.height(14.dp))
-        PrivacyNote(Modifier.appear(4))
         Spacer(Modifier.height(4.dp))
     }
-    CommandCard(commands, Modifier.appear(5), onCommandSettings)
-    Panel(Modifier.appear(5)) {
-        val driving by ListenerState.driving.collectAsStateWithLifecycle()
-        Box(Modifier.findable(Option.CAR)) {
-            ToggleRow(
-                stringResource(R.string.car_title),
-                stringResource(if (driving && !carMode) R.string.car_notification_text else R.string.car_desc),
-                carMode || driving, R.drawable.ic_car,
-            ) {
-                if (!it && driving) context.startService(ListenerService.skipCarIntent(context))
-                onCarMode(it)
-            }
-        }
-        if (setup.maps) {
-            Box(Modifier.findable(Option.CAR_AUTO)) {
-                ToggleRow(
-                    stringResource(R.string.car_auto_title),
-                    stringResource(
-                        if (shizuku == ShizukuStatus.READY) R.string.car_auto_desc else R.string.car_auto_needs_shizuku,
-                    ),
-                    carAuto, R.drawable.ic_navigation, onCarAuto,
-                )
-            }
-        }
+    val driving by ListenerState.driving.collectAsStateWithLifecycle()
+    CarCard(
+        on = carMode || driving,
+        description = stringResource(
+            when {
+                carMode -> R.string.car_on_desc
+                driving -> R.string.car_notification_text
+                else -> R.string.car_desc
+            },
+        ),
+        modifier = Modifier
+            .mark(LocalTourMarks.current, TourStop.CAR)
+            .findable(Option.CAR)
+            .appear(4),
+    ) {
+        if (!it && driving) context.startService(ListenerService.skipCarIntent(context))
+        onCarMode(it)
     }
     // Only worth a card when Claude didn't open the way it should.
     AnimatedVisibility(
@@ -188,14 +175,14 @@ internal fun HomePage(
     ) {
         event?.let { LastEvent(it) }
     }
-    SetupPanel(
-        setup, shizuku, method, status,
+    SetupCard(
+        missingSteps(setup, shizuku, method), setup, shizuku,
         Modifier
             .mark(LocalTourMarks.current, TourStop.SETUP)
-            .findable(Option.SETUP)
-            .appear(6),
+            .appear(5),
         onSetupChanged,
     )
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) { PrivacyNote(Modifier.appear(6)) }
 }
 
 /** What to say about [status]: a title and one line below it. */

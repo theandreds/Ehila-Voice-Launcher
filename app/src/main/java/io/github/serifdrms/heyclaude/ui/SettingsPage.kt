@@ -32,7 +32,6 @@ import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.ClaudeLauncher
 import io.github.serifdrms.heyclaude.launch.LaunchMethod
 import io.github.serifdrms.heyclaude.launch.LaunchResult
-import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.open
 import io.github.serifdrms.heyclaude.service.EdgeGlow
 import io.github.serifdrms.heyclaude.service.ListenerService
@@ -53,8 +52,8 @@ internal fun SettingsPage(
     onFind: (Option) -> Unit,
     onGuide: () -> Unit,
     onTour: () -> Unit,
-    commands: CommandStates,
-    onTrainCommand: (VoiceCommand) -> Unit,
+    setup: SetupState,
+    onSetupChanged: () -> Unit,
     onMethod: (LaunchMethod) -> Unit,
 ) {
     PageTitle(stringResource(R.string.tab_settings))
@@ -63,12 +62,9 @@ internal fun SettingsPage(
         SettingsSection(Section.OPENING, Standing.FIRST) {
             Box(Modifier.findable(Option.OPENING)) { OpeningPanel(method, shizuku, onMethod) }
         }
-        SettingsSection(Section.COMMANDS) {
-            CommandPermission()
-            VoiceCommand.entries.forEach { command ->
-                Box(Modifier.findable(command.texts.option)) {
-                    CommandPanel(commands, command) { onTrainCommand(command) }
-                }
+        if (setup.maps) {
+            SettingsSection(Section.CAR) {
+                Box(Modifier.findable(Option.CAR_AUTO)) { CarPanel(settings, shizuku) }
             }
         }
         SettingsSection(Section.BEHAVIOUR, Standing.LAST) { BehaviourPanel(settings) }
@@ -90,6 +86,9 @@ internal fun SettingsPage(
             Box(Modifier.findable(Option.RESET)) {
                 ResetPanel(onReset = { onRestored(R.string.reset_done) })
             }
+        }
+        SettingsSection(Section.SETUP, summary = setupSummary(missingSteps(setup, shizuku, method).size)) {
+            Panel(Modifier.findable(Option.SETUP)) { SetupSteps(SetupStep.entries, setup, shizuku, onSetupChanged) }
         }
         SettingsSection(Section.HELP) {
             Box(Modifier.findable(Option.HELP)) { HelpPanel(onGuide, onTour) }
@@ -178,6 +177,22 @@ private fun OpeningPanel(method: LaunchMethod, shizuku: ShizukuStatus, onChoose:
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
+        }
+    }
+}
+
+/** Car mode itself is switched on the home page; this only decides whether Maps may do it too. */
+@Composable
+private fun CarPanel(settings: AppSettings, shizuku: ShizukuStatus) {
+    var automatic by remember { mutableStateOf(settings.carAuto) }
+    Panel {
+        ToggleRow(
+            stringResource(R.string.car_auto_title),
+            stringResource(if (shizuku == ShizukuStatus.READY) R.string.car_auto_desc else R.string.car_auto_needs_shizuku),
+            automatic, R.drawable.ic_navigation,
+        ) {
+            automatic = it
+            settings.carAuto = it
         }
     }
 }

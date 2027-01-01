@@ -60,7 +60,7 @@ internal fun CommandPermission() {
     }
 }
 
-/** One command in the settings: a switch, and below it everything the command needs. */
+/** One command: a switch, and below it everything the command needs. */
 @Composable
 internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain: () -> Unit) {
     val context = LocalContext.current

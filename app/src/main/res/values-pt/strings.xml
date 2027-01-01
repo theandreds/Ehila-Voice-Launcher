@@ -27,7 +27,7 @@
 
     <!-- Navigation. -->
     <string name="tab_home">Início</string>
-    <string name="tab_voice">Voz</string>
+    <string name="tab_voice">Frase e comandos</string>
     <string name="tab_settings">Ajustes</string>
 
     <!-- Home page: what the app is doing. -->
@@ -77,8 +77,6 @@
     <string name="setup_assistant_desc">O Claude precisa ser o assistente digital do celular.</string>
     <string name="setup_assistant_unknown">Confira se o Claude é o assistente digital: o Android não informa isso ao app.</string>
     <string name="setup_complete">Tudo pronto. Não há mais nada a fazer aqui.</string>
-    <string name="setup_running">Tudo funcionando perfeitamente</string>
-    <string name="setup_trouble">Configurado, mas a escuta teve um problema</string>
     <plurals name="setup_missing">
         <item quantity="one">Falta %d etapa</item>
         <item quantity="many">Faltam %d etapas</item>
@@ -106,7 +104,7 @@
     <string name="guide_opening">Como o Claude deve abrir?</string>
     <string name="guide_opening_text">O modo de voz ouve você na hora, mas precisa do Shizuku, um app gratuito. O chat de texto funciona sem ele.</string>
     <string name="guide_phrase">Ensine a sua voz</string>
-    <string name="guide_phrase_text">Bastam cinco gravações curtas e uma breve leitura para aprender o seu sotaque. Também dá para fazer isso depois, em Voz.</string>
+    <string name="guide_phrase_text">Bastam cinco gravações curtas e uma breve leitura para aprender o seu sotaque. Também dá para fazer isso depois, em Frase e comandos.</string>
     <string name="guide_look">Deixe do seu jeito</string>
     <string name="guide_look_text">Escolha as cores de que gosta. Você pode mudá-las quando quiser.</string>
     <string name="guide_ready">Tudo pronto</string>
@@ -117,8 +115,9 @@
 
     <!-- Quick tour. -->
     <string name="tour_mic">Toque para começar ou parar a escuta. A luz cresce com a sua voz.</string>
-    <string name="tour_setup">Algo não funciona? Aqui você vê o que falta e como resolver.</string>
-    <string name="tour_voice">Aqui você escolhe ou treina a frase, testa e ajusta a sensibilidade.</string>
+    <string name="tour_car">Com a música alta, por exemplo no carro, ouço você melhor. Aqui você liga e desliga com um toque.</string>
+    <string name="tour_setup">Aqui você vê o que falta e como resolver. Quando tudo estiver pronto, este cartão desaparece.</string>
+    <string name="tour_voice">Aqui você escolhe ou treina a frase, testa e configura os comandos de voz.</string>
     <string name="tour_settings">Tema, notificações, backup e todo o resto. Digite aqui para achar uma opção na hora.</string>
     <string name="tour_done">Entendi</string>
 
@@ -134,7 +133,8 @@
     <string name="sensitivity_high">Ativa mais fácil</string>
     <string name="sensitivity_car">O modo carro está ligado: reajo com a maior facilidade possível, seja qual for sua escolha aqui.</string>
     <string name="car_title">Modo carro</string>
-    <string name="car_desc">Ouve você mesmo com a música alta. O Claude pode abrir sozinho mais vezes: desligue ao sair do carro.</string>
+    <string name="car_desc">Um toque e eu ouço você mesmo com a música alta.</string>
+    <string name="car_on_desc">Ouço você mesmo com a música alta. O Claude pode abrir sozinho mais vezes: desligue ao sair do carro.</string>
     <string name="car_auto_title">Automático com o Google Maps</string>
     <string name="car_auto_desc">Liga quando o Maps navega de carro, não a pé nem de bicicleta, e desliga no fim.</string>
     <string name="car_auto_needs_shizuku">Precisa do Shizuku para ver quando o Maps navega.</string>
@@ -208,16 +208,12 @@
     <string name="command_voice_desc">Grave o comando uma vez para eu reconhecê-lo.</string>
     <string name="command_overlay_desc">Permite que eu abra o app enquanto você usa outro ou com a tela desligada.</string>
     <string name="command_no_app">O app necessário não está instalado ou está desativado.</string>
-    <string name="command_not_allowed">Ouvi você, mas o Android não me deixou abrir o app. Permita “Sobrepor a outros apps” em Ajustes, em Comandos de voz.</string>
-    <string name="command_prepare">Preparar</string>
-    <string name="command_on">Ativo</string>
+    <string name="command_not_allowed">Ouvi você, mas o Android não me deixou abrir o app. Permita “Sobrepor a outros apps” no Início, em Configuração inicial.</string>
     <string name="command_customise">Personalizar</string>
     <string name="missing_voice">sua voz</string>
     <string name="missing_address">seu endereço</string>
     <string name="command_missing">Ainda falta: %1$s</string>
     <string name="command_less">Mostrar menos</string>
-    <string name="commands_hint">Toque para ativar ou desativar.</string>
-    <string name="commands_settings">Ajustes dos comandos</string>
     <string name="home_title">Me leve para casa</string>
     <string name="home_phrase">Me leve para casa</string>
     <string name="home_desc">Diga “%1$s” e o Google Maps inicia a navegação para casa. Não precisa dizer “Hey Claude” antes.</string>
@@ -263,7 +259,7 @@
     <string name="phone_waiting">Desbloqueie e o app Telefone abre.</string>
 
     <!-- Settings: headings, and what each section contains. -->
-    <string name="category_listening">Escuta e comandos</string>
+    <string name="category_listening">Escuta</string>
     <string name="category_look">Aparência e celular</string>
     <string name="category_more">Dados e ajuda</string>
     <string name="group_opening">Abertura do Claude</string>
@@ -276,7 +272,6 @@
     <string name="group_about">Sobre</string>
     <string name="group_help">Ajuda</string>
     <string name="summary_opening">Modo de voz ou chat de texto</string>
-    <string name="summary_commands">Casa, música, telefone</string>
     <string name="summary_behaviour">Tela bloqueada, reinício, vibração, pausa</string>
     <string name="summary_shade">Bloco e notificação permanente</string>
     <string name="summary_look">Cores, claro ou escuro</string>

@@ -27,7 +27,7 @@
 
     <!-- Navigation. -->
     <string name="tab_home">主页</string>
-    <string name="tab_voice">语音</string>
+    <string name="tab_voice">唤醒词与命令</string>
     <string name="tab_settings">设置</string>
 
     <!-- Home page: what the app is doing. -->
@@ -77,8 +77,6 @@
     <string name="setup_assistant_desc">Claude 必须是手机的数字助理。</string>
     <string name="setup_assistant_unknown">请自行确认 Claude 是数字助理：Android 不会告知本应用。</string>
     <string name="setup_complete">全部就绪，无需其他操作。</string>
-    <string name="setup_running">一切运行顺畅</string>
-    <string name="setup_trouble">已设置，但聆听出现问题</string>
     <plurals name="setup_missing">
         <item quantity="other">还差 %d 步</item>
     </plurals>
@@ -104,7 +102,7 @@
     <string name="guide_opening">如何打开 Claude？</string>
     <string name="guide_opening_text">语音模式会立即开始聆听，但需要免费应用 Shizuku。文字聊天则不需要。</string>
     <string name="guide_phrase">教我认识你的声音</string>
-    <string name="guide_phrase_text">只需五段短录音和一小段朗读，即可学会你的口音。也可以稍后在“语音”中进行。</string>
+    <string name="guide_phrase_text">只需五段短录音和一小段朗读，即可学会你的口音。也可以稍后在“唤醒词与命令”中进行。</string>
     <string name="guide_look">打造你的风格</string>
     <string name="guide_look_text">选择你喜欢的颜色，随时可以更改。</string>
     <string name="guide_ready">一切就绪</string>
@@ -115,8 +113,9 @@
 
     <!-- Quick tour. -->
     <string name="tour_mic">点按即可开始或停止聆听。光芒会随你的声音增强。</string>
-    <string name="tour_setup">出现问题？在这里查看缺少什么以及如何解决。</string>
-    <string name="tour_voice">在这里选择或训练唤醒词、进行测试并调整灵敏度。</string>
+    <string name="tour_car">音乐声大时（例如在车里），我能更好地听到你。在这里点按即可开启或关闭。</string>
+    <string name="tour_setup">在这里查看缺少什么以及如何解决。一切就绪后，此卡片会消失。</string>
+    <string name="tour_voice">在这里选择或训练唤醒词、进行测试并设置语音命令。</string>
     <string name="tour_settings">主题、通知、备份等一切设置。在此输入即可快速找到选项。</string>
     <string name="tour_done">知道了</string>
 
@@ -132,7 +131,8 @@
     <string name="sensitivity_high">更易触发</string>
     <string name="sensitivity_car">车载模式已开启：无论这里如何选择，都会以最高灵敏度响应。</string>
     <string name="car_title">车载模式</string>
-    <string name="car_desc">音乐声大时也能听到你。Claude 可能更常自行打开，下车后请关闭。</string>
+    <string name="car_desc">点按一下，音乐声大时我也能听到你。</string>
+    <string name="car_on_desc">音乐声大时我也能听到你。Claude 可能更常自行打开，下车后请关闭。</string>
     <string name="car_auto_title">随 Google 地图自动开启</string>
     <string name="car_auto_desc">地图驾车导航时开启，步行或骑行时不开启，导航结束后关闭。</string>
     <string name="car_auto_needs_shizuku">需要 Shizuku 才能得知地图是否在导航。</string>
@@ -206,16 +206,12 @@
     <string name="command_voice_desc">录制一次命令，我就能识别它。</string>
     <string name="command_overlay_desc">允许在你使用其他应用或熄屏时打开应用。</string>
     <string name="command_no_app">所需应用未安装或已停用。</string>
-    <string name="command_not_allowed">我听到了，但 Android 不允许打开应用。请在“设置”的“语音命令”中允许“显示在其他应用上层”。</string>
-    <string name="command_prepare">去设置</string>
-    <string name="command_on">已开启</string>
+    <string name="command_not_allowed">我听到了，但 Android 不允许打开应用。请在主页的“初始设置”中允许“显示在其他应用上层”。</string>
     <string name="command_customise">自定义</string>
     <string name="missing_voice">你的声音</string>
     <string name="missing_address">你的地址</string>
     <string name="command_missing">还缺少：%1$s</string>
     <string name="command_less">收起</string>
-    <string name="commands_hint">点按即可开启或关闭。</string>
-    <string name="commands_settings">命令设置</string>
     <string name="home_title">带我回家</string>
     <string name="home_phrase">带我回家</string>
     <string name="home_desc">说“%1$s”，Google 地图就会开始导航回家。无需先说“Hey Claude”。</string>
@@ -261,7 +257,7 @@
     <string name="phone_waiting">解锁后即打开电话应用。</string>
 
     <!-- Settings: headings, and what each section contains. -->
-    <string name="category_listening">聆听与命令</string>
+    <string name="category_listening">聆听</string>
     <string name="category_look">外观与手机</string>
     <string name="category_more">数据与帮助</string>
     <string name="group_opening">打开 Claude</string>
@@ -274,7 +270,6 @@
     <string name="group_about">关于</string>
     <string name="group_help">帮助</string>
     <string name="summary_opening">语音模式或文字聊天</string>
-    <string name="summary_commands">回家、音乐、电话</string>
     <string name="summary_behaviour">锁屏、重启、振动、暂停</string>
     <string name="summary_shade">磁贴与常驻通知</string>
     <string name="summary_look">颜色、浅色或深色</string>

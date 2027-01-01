@@ -102,7 +102,6 @@ internal fun MainPages(
     var saved by remember { mutableStateOf(store.list()) }
     var threshold by remember(active) { mutableFloatStateOf(settings.threshold) }
     var carMode by remember { mutableStateOf(settings.carMode) }
-    var carAuto by remember { mutableStateOf(settings.carAuto) }
     val driving by ListenerState.driving.collectAsStateWithLifecycle()
     var method by remember { mutableStateOf(settings.launchMethod) }
     val bundled = ModelCatalog.wakeWords.first()
@@ -182,18 +181,12 @@ internal fun MainPages(
                 Page {
                     when (page) {
                         0 -> HomePage(
-                            status, phrase, loudness, setup, shizuku, method, commands,
+                            status, phrase, loudness, setup, shizuku, method,
                             carMode = carMode,
                             onCarMode = {
                                 carMode = it
                                 settings.carMode = it
                             },
-                            carAuto = carAuto,
-                            onCarAuto = {
-                                carAuto = it
-                                settings.carAuto = it
-                            },
-                            onCommandSettings = { find(it.texts.option) },
                         ) {
                             setup = readSetup(context)
                         }
@@ -218,14 +211,16 @@ internal fun MainPages(
                                 threshold = it
                                 settings.threshold = it
                             },
+                            commands = commands,
+                            onTrainCommand = onTrainCommand,
                         )
                         else -> SettingsPage(
                             settings, method, shizuku, onRestored,
                             onFind = { find(it) },
                             onGuide = onGuide,
                             onTour = { onTour(true) },
-                            commands = commands,
-                            onTrainCommand = onTrainCommand,
+                            setup = setup,
+                            onSetupChanged = { setup = readSetup(context) },
                         ) {
                             method = it
                             settings.launchMethod = it
@@ -250,11 +245,14 @@ internal fun MainPages(
             }
         }
         if (touring) {
+            // Decided once, so that the tour doesn't change under way.
+            val complete = remember { missingSteps(setup, shizuku, method).isEmpty() }
             Tour(
                 marks = marks,
+                stops = TourStop.entries.filter { it != TourStop.SETUP || !complete },
                 onStop = { stop ->
                     if (pager.currentPage != stop.page) pager.animateScrollToPage(stop.page)
-                    if (stop == TourStop.SETUP) finder.reveal(Option.SETUP, margin)
+                    if (stop == TourStop.CAR) finder.reveal(Option.CAR, margin)
                 },
                 onDone = {
                     onTour(false)

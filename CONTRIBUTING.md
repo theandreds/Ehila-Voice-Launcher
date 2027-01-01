@@ -47,7 +47,7 @@ The service and the screens don't know each other. They meet in `ListenerState`,
 | Files | Contents |
 |---|---|
 | `App`, `MainPages` | Which screen is shown; the three pages and what they share |
-| `HomePage`, `VoicePage`, `SettingsPage` | One page each. Larger parts have their own `…Panel` or `…Card` file |
+| `HomePage`, `VoicePage`, `SettingsPage` | One page each. Larger parts have their own `…Panel` or `…Card` file; `VoicePage` holds the phrase and the voice commands |
 | `Guide`, `Tour`, `TrainScreen`, `Intro` | First start, quick tour, voice training, opening animation |
 | `Components`, `Controls`, `Section`, `Motion`, `Entrance` | Building blocks. Look here before writing a new button, slider or animation |
 | `Hero`, `Ambient` | The microphone's light and the lava lamp behind the other pages |

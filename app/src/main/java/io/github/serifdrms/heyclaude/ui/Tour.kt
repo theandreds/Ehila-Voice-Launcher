@@ -57,6 +57,7 @@ import kotlinx.coroutines.delay
 /** What the tour points at, in order, and the page each is on. */
 internal enum class TourStop(val page: Int, @StringRes val title: Int, @StringRes val text: Int) {
     MICROPHONE(0, R.string.setup_mic, R.string.tour_mic),
+    CAR(0, R.string.car_title, R.string.tour_car),
     SETUP(0, R.string.setup_title, R.string.tour_setup),
     VOICE(1, R.string.tab_voice, R.string.tour_voice),
     SEARCH(2, R.string.tab_settings, R.string.tour_settings),
@@ -77,7 +78,7 @@ internal fun Modifier.mark(marks: TourMarks, stop: TourStop): Modifier =
  * [onStop] brings the element into view.
  */
 @Composable
-internal fun Tour(marks: TourMarks, onStop: suspend (TourStop) -> Unit, onDone: () -> Unit) {
+internal fun Tour(marks: TourMarks, stops: List<TourStop>, onStop: suspend (TourStop) -> Unit, onDone: () -> Unit) {
     val look = LocalLook.current
     var stop by rememberSaveable { mutableStateOf(TourStop.MICROPHONE) }
     var leaving by rememberSaveable { mutableStateOf(false) }
@@ -93,11 +94,11 @@ internal fun Tour(marks: TourMarks, onStop: suspend (TourStop) -> Unit, onDone: 
 
     fun next() {
         if (shown.value < 0.5f) return
-        val following = TourStop.entries.getOrNull(stop.ordinal + 1)
+        val following = stops.getOrNull(stops.indexOf(stop) + 1)
         if (following == null) onDone() else stop = following
     }
     BackHandler {
-        val before = TourStop.entries.getOrNull(stop.ordinal - 1)
+        val before = stops.getOrNull(stops.indexOf(stop) - 1)
         if (before == null) leaving = true else stop = before
     }
     if (leaving) SkipDialog(R.string.skip_tour, onDone, onStay = { leaving = false })
@@ -152,12 +153,12 @@ internal fun Tour(marks: TourMarks, onStop: suspend (TourStop) -> Unit, onDone: 
             ) { Label(stringResource(it.title), stringResource(it.text)) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${stop.ordinal + 1}/${TourStop.entries.size}",
+                    "${stops.indexOf(stop) + 1}/${stops.size}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.weight(1f))
-                val last = stop == TourStop.entries.last()
+                val last = stop == stops.last()
                 if (!last) TextButton(onClick = { leaving = true }) { Text(stringResource(R.string.guide_skip)) }
                 PillButton(stringResource(if (last) R.string.tour_done else R.string.next), { next() })
             }
