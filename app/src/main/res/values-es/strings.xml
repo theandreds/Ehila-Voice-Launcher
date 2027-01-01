@@ -271,14 +271,6 @@
     <string name="group_language">Idioma</string>
     <string name="group_about">Acerca de</string>
     <string name="group_help">Ayuda</string>
-    <string name="summary_opening">Modo de voz o chat de texto</string>
-    <string name="summary_behaviour">Pantalla bloqueada, reinicio, vibración, pausa</string>
-    <string name="summary_shade">Botón y notificación permanente</string>
-    <string name="summary_look">Colores, claro u oscuro</string>
-    <string name="summary_backup">Guardar, restaurar, restablecer</string>
-    <string name="summary_help">Configuración guiada y recorrido</string>
-    <string name="summary_support">Díselo a un amigo, invítame a un café</string>
-    <string name="summary_about">Privacidad, versión, créditos</string>
 
     <!-- Settings: opening Claude. -->
     <string name="launch_voice">Modo de voz</string>

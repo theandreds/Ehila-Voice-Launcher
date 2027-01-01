@@ -51,15 +51,6 @@ internal fun resetLanguage(context: Context) {
 private fun systemLanguage(): Language =
     Languages.firstOrNull { it.code == Locale.getDefault().language } ?: Languages.first()
 
-/** The app's language in that language, and whether it follows the phone. */
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
-@Composable
-internal fun currentLanguage(): String {
-    val context = LocalContext.current
-    val chosen = remember(context) { chosenLanguage(context) }
-    return chosen?.name ?: "${systemLanguage().name} · ${stringResource(R.string.language_auto)}"
-}
-
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 internal fun LanguagePanel() {

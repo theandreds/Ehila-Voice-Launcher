@@ -59,7 +59,7 @@ internal fun SettingsPage(
     PageTitle(stringResource(R.string.tab_settings))
     SettingsSearch(onFind)
     SettingsGroup(R.string.category_listening) {
-        SettingsSection(Section.OPENING, Standing.FIRST) {
+        SettingsSection(Section.OPENING, first = true) {
             Box(Modifier.findable(Option.OPENING)) { OpeningPanel(method, shizuku, onMethod) }
         }
         if (setup.maps) {
@@ -67,19 +67,19 @@ internal fun SettingsPage(
                 Box(Modifier.findable(Option.CAR_AUTO)) { CarPanel(settings, shizuku) }
             }
         }
-        SettingsSection(Section.BEHAVIOUR, Standing.LAST) { BehaviourPanel(settings) }
+        SettingsSection(Section.BEHAVIOUR) { BehaviourPanel(settings) }
     }
     SettingsGroup(R.string.category_look) {
-        SettingsSection(Section.LOOK, Standing.FIRST) { LookPanel() }
+        SettingsSection(Section.LOOK, first = true) { LookPanel() }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            SettingsSection(Section.LANGUAGE, summary = currentLanguage()) {
+            SettingsSection(Section.LANGUAGE) {
                 Box(Modifier.findable(Option.LANGUAGE)) { LanguagePanel() }
             }
         }
-        SettingsSection(Section.SHADE, Standing.LAST) { ShadePanel() }
+        SettingsSection(Section.SHADE) { ShadePanel() }
     }
     SettingsGroup(R.string.category_more) {
-        SettingsSection(Section.BACKUP, Standing.FIRST) {
+        SettingsSection(Section.BACKUP, first = true) {
             Box(Modifier.findable(Option.BACKUP)) {
                 BackupPanel(onRestored = { onRestored(R.string.backup_restored) })
             }
@@ -87,7 +87,7 @@ internal fun SettingsPage(
                 ResetPanel(onReset = { onRestored(R.string.reset_done) })
             }
         }
-        SettingsSection(Section.SETUP, summary = setupSummary(missingSteps(setup, shizuku, method).size)) {
+        SettingsSection(Section.SETUP) {
             Panel(Modifier.findable(Option.SETUP)) { SetupSteps(SetupStep.entries, setup, shizuku, onSetupChanged) }
         }
         SettingsSection(Section.HELP) {
@@ -98,7 +98,7 @@ internal fun SettingsPage(
                 Box(Modifier.findable(Option.SUPPORT)) { SupportPanel() }
             }
         }
-        SettingsSection(Section.ABOUT, Standing.LAST) {
+        SettingsSection(Section.ABOUT) {
             Box(Modifier.findable(Option.ABOUT)) { AboutPanel() }
         }
     }

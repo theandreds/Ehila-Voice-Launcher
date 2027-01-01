@@ -269,14 +269,6 @@
     <string name="group_language">语言</string>
     <string name="group_about">关于</string>
     <string name="group_help">帮助</string>
-    <string name="summary_opening">语音模式或文字聊天</string>
-    <string name="summary_behaviour">锁屏、重启、振动、暂停</string>
-    <string name="summary_shade">磁贴与常驻通知</string>
-    <string name="summary_look">颜色、浅色或深色</string>
-    <string name="summary_backup">保存、恢复、重置</string>
-    <string name="summary_help">引导设置与快速导览</string>
-    <string name="summary_support">告诉朋友，请我喝咖啡</string>
-    <string name="summary_about">隐私、版本、致谢</string>
 
     <!-- Settings: opening Claude. -->
     <string name="launch_voice">语音模式</string>

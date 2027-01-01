@@ -117,7 +117,7 @@ internal fun Panel(
             Column(
                 Modifier
                     .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                    .padding(horizontal = 14.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 content = content,
             )
@@ -211,9 +211,10 @@ internal fun PillButton(
     }
 }
 
+/** A title with its explanation. Inside an open settings section it goes without the [icon], to stay calm. */
 @Composable
 internal fun Label(title: String, description: String?, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
-    if (icon != null) {
+    if (icon != null && !LocalInSection.current) {
         Row(modifier, verticalAlignment = Alignment.CenterVertically) {
             SettingIcon(icon)
             Spacer(Modifier.width(14.dp))
@@ -285,7 +286,7 @@ internal fun ChoiceRow(
             GradientRadio(selected)
             Spacer(Modifier.width(14.dp))
             Label(title, description, Modifier.weight(1f))
-            if (icon != null) {
+            if (icon != null && !LocalInSection.current) {
                 Spacer(Modifier.width(12.dp))
                 SettingIcon(icon)
             }

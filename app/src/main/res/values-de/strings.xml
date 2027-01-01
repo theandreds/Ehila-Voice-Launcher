@@ -270,14 +270,6 @@
     <string name="group_language">Sprache</string>
     <string name="group_about">Über die App</string>
     <string name="group_help">Hilfe</string>
-    <string name="summary_opening">Sprachmodus oder Textchat</string>
-    <string name="summary_behaviour">Sperrbildschirm, Neustart, Vibration, Pause</string>
-    <string name="summary_shade">Kachel und dauerhafte Benachrichtigung</string>
-    <string name="summary_look">Farben, hell oder dunkel</string>
-    <string name="summary_backup">Speichern, wiederherstellen, zurücksetzen</string>
-    <string name="summary_help">Geführte Einrichtung und Rundgang</string>
-    <string name="summary_support">Freunden erzählen, Kaffee ausgeben</string>
-    <string name="summary_about">Datenschutz, Version, Mitwirkende</string>
 
     <!-- Settings: opening Claude. -->
     <string name="launch_voice">Sprachmodus</string>

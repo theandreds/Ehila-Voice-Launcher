@@ -271,14 +271,6 @@
     <string name="group_language">Langue</string>
     <string name="group_about">À propos</string>
     <string name="group_help">Aide</string>
-    <string name="summary_opening">Mode vocal ou chat texte</string>
-    <string name="summary_behaviour">Écran verrouillé, redémarrage, vibration, pause</string>
-    <string name="summary_shade">Bloc et notification permanente</string>
-    <string name="summary_look">Couleurs, clair ou sombre</string>
-    <string name="summary_backup">Enregistrer, restaurer, réinitialiser</string>
-    <string name="summary_help">Configuration guidée et visite rapide</string>
-    <string name="summary_support">Parlez-en à un ami, offrez-moi un café</string>
-    <string name="summary_about">Confidentialité, version, crédits</string>
 
     <!-- Settings: opening Claude. -->
     <string name="launch_voice">Mode vocal</string>

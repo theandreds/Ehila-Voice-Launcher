@@ -276,14 +276,6 @@
     <string name="group_language">Language</string>
     <string name="group_about">About</string>
     <string name="group_help">Help</string>
-    <string name="summary_opening">Voice mode or text chat</string>
-    <string name="summary_behaviour">Locked screen, reboot, vibration, pause</string>
-    <string name="summary_shade">Tile and permanent notification</string>
-    <string name="summary_look">Colours, light or dark</string>
-    <string name="summary_backup">Save, restore, reset</string>
-    <string name="summary_help">Guided setup and quick tour</string>
-    <string name="summary_support">Tell a friend, buy me a coffee</string>
-    <string name="summary_about">Privacy, version, credits</string>
 
     <!-- Settings: opening Claude. -->
     <string name="launch_voice">Voice mode</string>
