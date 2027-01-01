@@ -262,7 +262,7 @@
     <string name="category_more">数据与帮助</string>
     <string name="group_opening">打开 Claude</string>
     <string name="group_behaviour">行为</string>
-    <string name="group_shade">快捷设置与通知</string>
+    <string name="group_shade">通知</string>
     <string name="group_look">外观</string>
     <string name="group_backup">备份与转移</string>
     <string name="group_support">分享与支持</string>

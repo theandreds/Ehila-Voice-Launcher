@@ -72,10 +72,10 @@ internal enum class Option(
     PHRASE(VOICE, R.drawable.ic_chat, R.string.group_phrase, R.string.words_phrase),
     TRAINING(VOICE, R.drawable.ic_mic, R.string.train_title, R.string.words_training),
     PHRASE_TEST(VOICE, R.drawable.ic_mic, R.string.test_title, R.string.words_phrase_test),
-    SETUP(SETTINGS, R.drawable.ic_line_done, R.string.setup_title, R.string.words_setup, Section.SETUP),
+    SETUP(SETTINGS, R.drawable.ic_line_book, R.string.setup_title, R.string.words_setup, Section.SETUP),
     RESET(SETTINGS, R.drawable.ic_reset, R.string.reset_title, R.string.words_reset, Section.BACKUP),
     LANGUAGE(SETTINGS, R.drawable.ic_line_letters, R.string.group_language, R.string.words_language, Section.LANGUAGE),
-    HELP(SETTINGS, R.drawable.ic_line_book, R.string.group_help, R.string.words_help, Section.HELP),
+    HELP(SETTINGS, R.drawable.ic_line_question, R.string.group_help, R.string.words_help, Section.HELP),
     ABOUT(SETTINGS, R.drawable.ic_line_info, R.string.group_about, R.string.words_about, Section.ABOUT),
     SUPPORT(SETTINGS, R.drawable.ic_line_cup, R.string.group_support, R.string.words_support, Section.SUPPORT),
     ;

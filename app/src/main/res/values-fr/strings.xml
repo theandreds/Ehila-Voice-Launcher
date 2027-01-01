@@ -264,7 +264,7 @@
     <string name="category_more">Données et aide</string>
     <string name="group_opening">Ouverture de Claude</string>
     <string name="group_behaviour">Comportement</string>
-    <string name="group_shade">Réglages rapides et notifications</string>
+    <string name="group_shade">Notifications</string>
     <string name="group_look">Apparence</string>
     <string name="group_backup">Sauvegarde et transfert</string>
     <string name="group_support">Partager et soutenir</string>

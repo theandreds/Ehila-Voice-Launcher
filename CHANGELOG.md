@@ -16,7 +16,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - The app starts with the amber theme again. A theme chosen before stays; where none was ever chosen, the colours change from violet to amber.
 - Languages are listed without flags, each set apart by a thin line.
 - The moving background is now made of wide zones, from nearly black to nearly white in the shades of the theme, that flow into each other under a fine film grain. It stays darker where there is text, and headings on it are easier to read. It is on the home page too, where the zones gather around the microphone and light up while it listens. Swiping between pages stirs it in the direction of the swipe.
-- Quieter settings: each group is one card with a line for every section, and the sections have new icons drawn in thin lines. The short descriptions below the names are gone. An open section lies set into its card, with a line between its options. What scrolls up fades out below the status bar.
+- Quieter settings: each group is one card with a line for every section, and the sections have new icons drawn in thin lines. The short descriptions below the names are gone, and "Quick Settings and notifications" is now just "Notifications". An open section lies set into its card, with a line between its options. What scrolls up fades out below the status bar.
 
 ## 0.7.0
 
