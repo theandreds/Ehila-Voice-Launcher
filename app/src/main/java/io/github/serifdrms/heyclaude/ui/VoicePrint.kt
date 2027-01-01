@@ -108,7 +108,7 @@ internal fun VoicePrint(phrase: String, loudness: State<Float>, modifier: Modifi
                     .copy(alpha = (0.55f + 0.45f * swell + 0.3f * voice).coerceAtMost(1f)),
                 Offset(x, center.y - half),
                 Offset(x, center.y + half),
-                strokeWidth = 3.5.dp.toPx(),
+                strokeWidth = 2.dp.toPx(),
                 cap = StrokeCap.Round,
             )
         }
