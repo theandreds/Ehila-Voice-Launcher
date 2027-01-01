@@ -2,10 +2,13 @@ package io.github.serifdrms.heyclaude.ui
 
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
@@ -14,7 +17,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.lerp
@@ -94,6 +99,43 @@ internal fun glossBrush(top: Float, bottom: Float) = Brush.verticalGradient(
     startY = top,
     endY = bottom,
 )
+
+/**
+ * Clear glass in the colour of the theme, with light gathering at the bottom and along the edge.
+ * Unlike a card it lies flat, lets the background through and casts no shadow. [lit], it glows.
+ */
+@Composable
+internal fun Modifier.glass(shape: Shape, lit: Boolean): Modifier {
+    val look = LocalLook.current
+    val glow = animateFloatAsState(if (lit) 1f else 0f, tween(260), label = "glass")
+    // Keeps the name readable above the brightest zones of the background.
+    val ground = look.background.copy(alpha = if (look.dark) 0.5f else 0.42f)
+    return clip(shape).drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val edge = Stroke(1.5.dp.toPx() * 2) // Half of it is outside and cut off.
+        onDrawBehind {
+            drawRect(ground)
+            drawRect(
+                Brush.verticalGradient(
+                    listOf(
+                        look.accentStart.copy(alpha = 0.06f + 0.06f * glow.value),
+                        look.accentEnd.copy(alpha = 0.3f + 0.08f * glow.value),
+                    ),
+                ),
+            )
+            drawOutline(
+                outline,
+                Brush.verticalGradient(
+                    listOf(
+                        look.accentStart.copy(alpha = 0.35f + 0.65f * glow.value),
+                        look.accentEnd.copy(alpha = 0.7f + 0.3f * glow.value),
+                    ),
+                ),
+                style = edge,
+            )
+        }
+    }
+}
 
 /** The edge of a card, brightest at the top where the light meets it. */
 @Composable
