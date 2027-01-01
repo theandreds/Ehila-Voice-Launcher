@@ -12,11 +12,13 @@ class SearchEntry<T>(val target: T, val title: String, words: String) {
 /**
  * Finds options by title or related words, best match first. Every word typed has to match
  * something; accents and capitals don't matter, and longer words may contain one typing mistake.
+ * Words of one or two letters, such as "mi" or "to", only count when nothing longer was typed.
  */
 fun <T> search(query: String, entries: List<SearchEntry<T>>): List<SearchEntry<T>> {
-    val typed = simplify(query).split(' ').filter { it.isNotEmpty() }
+    val all = simplify(query).split(' ').filter { it.isNotEmpty() }
+    val typed = all.filter { it.length > 2 }.ifEmpty { all }
     if (typed.isEmpty()) return emptyList()
-    val whole = typed.joinToString(" ")
+    val whole = all.joinToString(" ")
     return entries.mapNotNull { entry ->
         var total = if (entry.plainTitle.startsWith(whole)) -10 else 0
         for (word in typed) total += rank(word, entry) ?: return@mapNotNull null

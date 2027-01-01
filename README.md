@@ -124,7 +124,7 @@ Check that holding the side key now opens Claude.
 4. Open **Settings → Developer options → Wireless debugging → Pair device with pairing code**, then type the code into Shizuku's notification.
 5. Back in Shizuku, tap **Start**. It should say Shizuku is running.
 
-Pairing is a one-time step.
+Pairing is a one-time step. Ehilà also walks you through all of this, under **Settings → Setup → Shizuku → Step by step**.
 
 ### 3. Set up Ehilà
 
@@ -135,7 +135,7 @@ Prefer to build it yourself? See [Building from source](#building-from-source). 
 
 Then open the app: a short guide asks for what it needs, lets you choose how Claude opens and offers to learn your voice. Then say **"Hey Claude"**.
 
-You can repeat the guide and the tour from **Settings → Help**. As long as something is missing, for example Shizuku after a reboot, the home page shows it and how to fix it. The whole list is under **Settings → Setup**.
+You can repeat the guide and the tour from **Settings → Help**, where **Can't I hear you?** lists what to try if the phrase isn't recognised. As long as something is missing, for example Shizuku after a reboot, the home page shows it and how to fix it. The whole list is under **Settings → Setup**.
 
 ### After a reboot
 
@@ -163,7 +163,7 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 
 ## Tuning
 
-- **Sensitivity** (Home page). Slide the ruler below the microphone towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try it**, on the Voice page, shows whether you were understood, without opening Claude.
+- **Sensitivity** (Home page). Slide the ruler below the microphone towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. A tap beside the needle moves it by one level, and a dot marks the recommended one. **Try it**, on the Voice page, shows whether you were understood, without opening Claude.
 - **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. With Shizuku it comes on by itself while Google Maps navigates by car, not on foot or by bicycle, and goes off when the navigation ends; **Settings → Car mode** turns that off. Switched on by hand, it stays on until you switch it off.
 - **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
 - **Pause after opening Claude** (Settings → Behaviour). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.

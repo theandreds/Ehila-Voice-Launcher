@@ -48,7 +48,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -167,18 +169,35 @@ internal fun Explanation(title: String, text: String) {
 /** Asks before something is skipped, and says where to find it again. */
 @Composable
 internal fun SkipDialog(@StringRes question: Int, onSkip: () -> Unit, onStay: () -> Unit) {
+    ConfirmDialog(
+        icon = R.drawable.ic_compass,
+        question = stringResource(question),
+        text = stringResource(R.string.skip_text, stringResource(R.string.tab_settings), stringResource(R.string.group_help)),
+        confirm = stringResource(R.string.guide_skip),
+        dismiss = stringResource(R.string.skip_stay),
+        onConfirm = onSkip,
+        onDismiss = onStay,
+    )
+}
+
+/** Asks before something that can't be taken back, or that leads out of the app. */
+@Composable
+internal fun ConfirmDialog(
+    @DrawableRes icon: Int,
+    question: String,
+    text: String,
+    confirm: String,
+    dismiss: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
-        onDismissRequest = onStay,
-        icon = { Icon(painterResource(R.drawable.ic_compass), contentDescription = null) },
-        title = { Text(stringResource(question)) },
-        text = {
-            Text(
-                stringResource(R.string.skip_text, stringResource(R.string.tab_settings), stringResource(R.string.group_help)),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        },
-        confirmButton = { TextButton(onClick = onSkip) { Text(stringResource(R.string.guide_skip)) } },
-        dismissButton = { TextButton(onClick = onStay) { Text(stringResource(R.string.skip_stay)) } },
+        onDismissRequest = onDismiss,
+        icon = { Icon(painterResource(icon), contentDescription = null) },
+        title = { Text(question) },
+        text = { Text(text, style = MaterialTheme.typography.bodyMedium) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(dismiss) } },
     )
 }
 
@@ -251,6 +270,39 @@ internal fun Label(title: String, description: String?, modifier: Modifier = Mod
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/**
+ * Whether the text is so large for the width of the screen that a button beside it would leave it
+ * no room, and break its words.
+ */
+@Composable
+internal fun textIsLarge(): Boolean {
+    val density = LocalDensity.current
+    val width = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+    return width / density.fontScale < 290.dp
+}
+
+/** A [label] with what can be done about it beside it or, with large text, across the card below. */
+@Composable
+internal fun LabelAndAction(
+    label: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+    below: Boolean = textIsLarge(),
+    action: @Composable (Modifier) -> Unit,
+) {
+    if (below) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.medium)) {
+            label(Modifier.fillMaxWidth())
+            action(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            label(Modifier.weight(1f))
+            Spacer(Modifier.width(Space.medium))
+            action(Modifier)
         }
     }
 }

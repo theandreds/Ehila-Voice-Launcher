@@ -73,7 +73,9 @@ internal class CommandStates(private val context: Context) {
         private set
 
     fun phrase(command: VoiceCommand): String? = phrases[command]
-    fun isOn(command: VoiceCommand): Boolean = on[command] == true
+
+    /** Switched on by the user. It may still have to wait for what it needs. */
+    fun isWanted(command: VoiceCommand): Boolean = on[command] == true
     fun mode(command: VoiceCommand): Int = modes[command] ?: 0
 
     /** Trained, and for the way home also with an address. */
@@ -95,6 +97,7 @@ internal class CommandStates(private val context: Context) {
         val before = isReady(VoiceCommand.HOME)
         address = place
         settings.homeAddress = place
-        if (isReady(VoiceCommand.HOME) != before && isOn(VoiceCommand.HOME)) ListenerService.restart(context)
+        // Like after training: whoever has just completed a command wants to use it.
+        if (isReady(VoiceCommand.HOME) && !before) switch(VoiceCommand.HOME, true)
     }
 }

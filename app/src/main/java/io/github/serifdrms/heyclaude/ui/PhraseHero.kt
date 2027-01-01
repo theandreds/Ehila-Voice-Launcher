@@ -59,6 +59,7 @@ internal fun PhraseHero(
     onChoose: (String) -> Unit,
     onDelete: (String) -> Unit,
     onTrain: () -> Unit,
+    onSetupChanged: () -> Unit,
 ) {
     val trained = saved.any { it.id == active }
     var below by rememberSaveable { mutableStateOf<Below?>(null) }
@@ -83,16 +84,24 @@ internal fun PhraseHero(
         Swap(phrase, Modifier.enter(Entrance.RISE, 1), Alignment.Center) {
             Text(it, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
         }
-        PillButton(
-            stringResource(if (trained) R.string.train_open_again else R.string.train_open),
-            onTrain,
-            enabled = canTrain,
-            icon = R.drawable.ic_mic,
-            main = true,
-            modifier = Modifier
-                .findable(Option.TRAINING)
-                .enter(Entrance.RISE, 2),
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Without the microphone the buttons below are off, so this comes before them.
+            AnimatedVisibility(!canTrain, enter = unfold, exit = fold) {
+                Box(Modifier.padding(bottom = Space.large)) {
+                    Panel { MicrophoneRow(R.string.status_error_permission, canTrain, onSetupChanged) }
+                }
+            }
+            PillButton(
+                stringResource(if (trained) R.string.train_open_again else R.string.train_open),
+                onTrain,
+                enabled = canTrain,
+                icon = R.drawable.ic_mic,
+                main = true,
+                modifier = Modifier
+                    .findable(Option.TRAINING)
+                    .enter(Entrance.RISE, 2),
+            )
+        }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally),
@@ -136,6 +145,21 @@ private fun Choice(
         selected = saved.none { it.id == active },
         onClick = onChooseBundled,
     )
+    var leaving by remember { mutableStateOf<SavedPhrase?>(null) }
+    leaving?.let { item ->
+        ConfirmDialog(
+            icon = R.drawable.ic_delete,
+            question = stringResource(R.string.phrase_delete_question, item.phrase),
+            text = stringResource(R.string.phrase_delete_text),
+            confirm = stringResource(R.string.delete),
+            dismiss = stringResource(R.string.cancel),
+            onConfirm = {
+                leaving = null
+                onDelete(item.id)
+            },
+            onDismiss = { leaving = null },
+        )
+    }
     saved.forEach { item ->
         key(item.id) {
             ChoiceRow(
@@ -144,7 +168,7 @@ private fun Choice(
                 selected = item.id == active,
                 onClick = { onChoose(item.id) },
             ) {
-                IconButton(onClick = { onDelete(item.id) }) {
+                IconButton(onClick = { leaving = item }) {
                     Icon(
                         painterResource(R.drawable.ic_delete),
                         contentDescription = stringResource(R.string.phrase_delete, item.phrase),

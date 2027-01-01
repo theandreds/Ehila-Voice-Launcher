@@ -12,6 +12,7 @@
     <string name="back">Back</string>
     <string name="next">Next</string>
     <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
     <string name="expand">Show</string>
     <string name="collapse">Hide</string>
 
@@ -50,7 +51,6 @@
     <string name="status_listening_desc">Say “%1$s”</string>
     <string name="status_paused">Paused</string>
     <string name="status_error">Something went wrong</string>
-    <string name="status_stopped_desc">I\'m not listening right now.</string>
     <string name="heard_title">Heard you</string>
     <string name="event_heard">Heard you at %1$s</string>
     <string name="result_opening">Opening Claude…</string>
@@ -67,6 +67,9 @@
     <string name="setup_mic_desc">So I can hear your phrase.</string>
     <string name="setup_notifications">Notifications</string>
     <string name="setup_notifications_desc">Shows that listening is on and lets you stop it.</string>
+    <string name="blocked_title">Android has stopped asking</string>
+    <string name="blocked_mic">Tap Settings, then Permissions → Microphone, and choose Allow. Then come back here.</string>
+    <string name="blocked_notifications">Tap Settings and switch on the notifications of Ehilà. Then come back here.</string>
     <string name="setup_overlay">Display over other apps</string>
     <string name="setup_overlay_desc">For the voice commands, the light around the screen and the text chat.</string>
     <string name="setup_battery">Stay active in the background</string>
@@ -83,12 +86,23 @@
         <item quantity="other">%d steps to go</item>
     </plurals>
     <string name="shizuku_not_installed">A free app that lets Claude open already listening.</string>
-    <string name="shizuku_not_running">Shizuku is off. Open it and start it. You need to do this each time the phone restarts.</string>
+    <string name="shizuku_not_running">Shizuku is off. First time? Follow the steps below. Otherwise connect to Wi-Fi, open it and tap Start, as after every restart of the phone.</string>
     <string name="shizuku_unsupported">This Shizuku version is too old. Update it.</string>
     <string name="shizuku_no_permission">Almost done: allow Ehilà to use Shizuku.</string>
     <string name="shizuku_ready">Ready. Claude will open in voice mode.</string>
     <string name="shizuku_open">Open</string>
     <string name="shizuku_grant_in_app">Allow Ehilà in the Shizuku app\'s list.</string>
+    <string name="shizuku_steps">Step by step</string>
+    <string name="shizuku_steps_hide">Hide the steps</string>
+    <string name="shizuku_text_instead">Use the text chat for now</string>
+    <string name="shizuku_text_done">Claude now opens in the text chat. You can change this under %1$s → %2$s.</string>
+    <string name="shizuku_open_app">Open Shizuku</string>
+    <string name="shizuku_step_install">Install Shizuku from the Play Store. It\'s free. Then come back here.</string>
+    <string name="shizuku_step_developer">In the phone\'s settings, under About phone, tap Build number seven times. On some phones it is under Software information. This switches on the developer options.</string>
+    <string name="shizuku_step_wireless">Connect to Wi-Fi. Then open the developer options and switch on Wireless debugging.</string>
+    <string name="shizuku_step_pairing">In Shizuku, find the part about starting via Wireless debugging and tap Pairing. A notification from Shizuku appears: you need it in the next step.</string>
+    <string name="shizuku_step_code">In the developer options, tap the words Wireless debugging, then the entry to pair a device with a code. Type the code you see into Shizuku\'s notification.</string>
+    <string name="shizuku_step_start">Back in Shizuku, tap Start, then come back here. Leave the developer options and USB debugging on, otherwise Shizuku stops.</string>
 
     <!-- First start. -->
     <string name="guide_skip">Skip</string>
@@ -100,7 +114,7 @@
     <string name="guide_welcome">Welcome</string>
     <string name="guide_welcome_text">Say “Hey Claude” and Claude opens, ready to listen. Setting it up takes a few steps.</string>
     <string name="guide_hearing">Let me hear you</string>
-    <string name="guide_hearing_text">The microphone is essential. The other two keep listening reliable.</string>
+    <string name="guide_hearing_text">The microphone is essential. The others make sure that everything works reliably.</string>
     <string name="guide_opening">How should Claude open?</string>
     <string name="guide_opening_text">Voice mode starts listening right away and needs Shizuku, a free app. Text chat works without it.</string>
     <string name="guide_phrase">Teach me your voice</string>
@@ -108,6 +122,7 @@
     <string name="guide_look">Make it yours</string>
     <string name="guide_look_text">Choose the colours you like. You can change them at any time.</string>
     <string name="guide_ready">You\'re all set</string>
+    <string name="guide_ready_almost">Only the microphone is missing</string>
     <string name="guide_ready_text">From now on, say “%1$s” to open Claude. Next, a quick look around the app.</string>
     <string name="guide_ready_no_mic">Without the microphone I can\'t hear you yet. You can allow it on the Home page at any time.</string>
     <string name="guide_finish">Start listening</string>
@@ -126,12 +141,15 @@
     <string name="phrase_bundled_desc">Included. Works best with an English accent.</string>
     <string name="phrase_personal_desc">Trained on your voice</string>
     <string name="phrase_delete">Delete “%1$s”</string>
+    <string name="phrase_delete_question">Delete “%1$s”?</string>
+    <string name="phrase_delete_text">To have it back you would have to train it again.</string>
     <string name="train_open">Train with my voice</string>
     <string name="train_open_again">Train again</string>
     <string name="phrase_change">Change phrase</string>
     <string name="sensitivity_title">Sensitivity</string>
     <string name="sensitivity_low">Stricter</string>
     <string name="sensitivity_high">Reacts more easily</string>
+    <string name="sensitivity_recommended">recommended</string>
     <string name="sensitivity_car">At its highest while car mode is on</string>
     <string name="car_title">Car mode</string>
     <string name="car_desc">One tap, and I hear you over loud music.</string>
@@ -195,7 +213,11 @@
     <string name="train_poor_title">Hard to tell apart</string>
     <string name="train_poor_desc">The recordings differ a lot or the phrase sounds like ordinary speech. Try again in a quieter place or choose a longer phrase.</string>
     <string name="train_save">Save and start listening</string>
+    <string name="train_save_only">Save</string>
     <string name="train_again">Start over</string>
+    <string name="train_back">Go back</string>
+    <string name="train_back_question">Go back one step?</string>
+    <string name="train_back_text">What you have just recorded will have to be recorded again.</string>
     <string name="train_error_mic">The microphone couldn\'t be used. Try again.</string>
     <string name="train_error_quiet">I didn\'t hear you. Try again, a little louder or closer to the phone.</string>
     <string name="train_error_short">Too short. Say the whole phrase.</string>
@@ -360,7 +382,7 @@
     <string name="reset_title">Reset settings</string>
     <string name="reset_desc">Puts everything back to how it was after installing.</string>
     <string name="reset_question">Reset all settings?</string>
-    <string name="reset_explain">Theme, sensitivity, language and all other options return to their defaults, and the phrase goes back to the included “Hey Claude”. Save a backup first if you may want them again.</string>
+    <string name="reset_explain">Theme, sensitivity, language and all other options return to their defaults, and the phrase goes back to the included “Hey Claude”. Save a backup first if you may want them again. Your home address is deleted as well, and a backup doesn\'t contain it.</string>
     <string name="reset_phrases">Delete trained phrases too</string>
     <string name="reset_phrases_desc">This can\'t be undone.</string>
     <string name="reset_confirm">Reset</string>
@@ -371,6 +393,13 @@
     <string name="help_guide_desc">Permissions, phrase and look, step by step. Your settings stay as they are.</string>
     <string name="help_tour">Quick tour</string>
     <string name="help_tour_desc">Shows where things are and what they do.</string>
+    <string name="help_unheard">Can\'t I hear you?</string>
+    <string name="help_unheard_desc">What to try, one thing after the other.</string>
+    <string name="unheard_mic">The Home page has to say “%1$s”. If it doesn\'t, the line below says what to do.</string>
+    <string name="unheard_test">Shows whether I understand you, without opening Claude.</string>
+    <string name="unheard_sensitivity">Slide the ruler towards “%1$s”.</string>
+    <string name="unheard_training">Helps most if you have an accent.</string>
+    <string name="unheard_car">For loud music around you.</string>
 
     <!-- Settings: passing the app on. -->
     <string name="support_title">Enjoying Ehilà?</string>
@@ -412,33 +441,34 @@
 
     <!-- Words to search by, in both languages; never shown. -->
     <string name="words_theme" translatable="false">look colour color palette custom hue gradient amber green blue violet rose wallpaper aspetto tema colori personalizzato tinta gradiente sfumatura ambra verde blu viola rosa color tema aspecto couleur thème farbe design aussehen cor cores aparência 主题 颜色 外观</string>
-    <string name="words_mode" translatable="false">dark light mode night day automatic chiaro scuro notte giorno automatico tema claro oscuro clair sombre hell dunkel escuro 浅色 深色</string>
+    <string name="words_mode" translatable="false">dark light mode night day automatic chiaro scuro notte giorno automatico tema claro oscuro clair sombre hell dunkel escuro 浅色 深色 black white nero bianco negro blanco noir blanc schwarz weiß preto branco 黑 白</string>
     <string name="words_tile" translatable="false">quick settings panel toggle switch shade tile tendina riquadro pannello interruttore rapide mattonella ajustes rápidos panel réglages rapides volet schnelleinstellungen kachel bloco painel 快捷 磁贴 notifications notifiche notificaciones benachrichtigungen notificações 通知</string>
-    <string name="words_sensitivity" translatable="false">microphone threshold hear recognise false trigger sensibilità microfono soglia sentire riconoscimento volume sensibilidad sensibilité empfindlichkeit sensibilidade micrófono micro mikrofon microfone 灵敏度 麦克风</string>
+    <string name="words_sensitivity" translatable="false">microphone threshold hear recognise false trigger sensibilità microfono soglia sentire riconoscimento volume sensibilidad sensibilité empfindlichkeit sensibilidade micrófono micro mikrofon microfone 灵敏度 麦克风 hears me understand understands by itself alone opens too often raise lower sente sentirmi capisce capire attiva attivarsi apre aprirsi solo sola parte per sbaglio troppo spesso alza abbassa righello escucha entiende activa abre demasiado entend comprend ouvre seul trop hört versteht öffnet allein selbst ständig ouve entende ativa sozinho demais 听不到 自己打开 误触发 太灵敏</string>
     <string name="words_car" translatable="false">car drive driving loud music radio noise auto macchina guida guidare musica alta rumore coche conducir ruido voiture conduire musique bruit fahren laut musik lärm carro dirigir barulho 开车 汽车 音乐 噪音</string>
     <string name="words_car_auto" translatable="false">car mode automatic maps navigation driving trip auto automatica mappe navigazione viaggio coche navegación voiture trajet fahrt navigieren carro navegação viagem 自动 导航 地图 开车</string>
-    <string name="words_backup" translatable="false">save restore export import google drive account login transfer sync copy salva salvare ripristina esporta importa trasferire telefono sincronizza accesso onedrive dropbox cloud online nube guardar restaurar enregistrer sauvegarde sichern speichern wiederherstellen salvar nuvem 备份 恢复 云</string>
-    <string name="words_opening" translatable="false">voice mode text chat shizuku side key assistant apertura modalità vocale chat testo assistente aprire voz asistente vocal sprachmodus assistente 语音 助理</string>
+    <string name="words_backup" translatable="false">save restore export import google drive account login transfer sync copy salva salvare ripristina esporta importa trasferire telefono sincronizza accesso onedrive dropbox cloud online nube guardar restaurar enregistrer sauvegarde sichern speichern wiederherstellen salvar nuvem 备份 恢复 云 copia copiare nuovo cambio cambiare new phone change move keep settings copiar nuevo teléfono cambiar copier nouveau téléphone changer neues handy smartphone umziehen kopieren novo celular trocar 新手机 换手机 复制 迁移</string>
+    <string name="words_opening" translatable="false">voice mode text chat shizuku side key assistant apertura modalità vocale chat testo assistente aprire voz asistente vocal sprachmodus assistente 语音 助理 claude non si apre apri aprirsi open opens doesn not won abrir abre ouvre ouvrir öffnet öffnen nicht 打不开 打开</string>
     <string name="words_opening_test" translatable="false">test check open works prova verifica controlla aprire probar tester testen testar 测试</string>
-    <string name="words_locked" translatable="false">screen off locked lock battery background schermo spento bloccato blocco batteria pantalla apagada écran éteint bildschirm gesperrt tela desligada batería batterie akku bateria 锁屏 熄屏 电池</string>
-    <string name="words_hours" translatable="false">hours time schedule night day sleep battery from until orari orario ore notte giorno dormire fascia batteria consumo horario horas noche batería heures horaire nuit batterie uhrzeit zeiten nacht akku horário noite bateria 时间 时段 夜间 电池</string>
-    <string name="words_idle" translatable="false">idle pause unused inactive minutes wait battery save pausa inattivo inutilizzato minuti attesa ultimo utilizzo batteria consumo risparmio inactivo minutos batería inactif minutes batterie inaktiv minuten akku sparen inativo bateria 闲置 暂停 分钟 省电</string>
+    <string name="words_locked" translatable="false">screen off locked lock battery background schermo spento bloccato blocco batteria pantalla apagada écran éteint bildschirm gesperrt tela desligada batería batterie akku bateria 锁屏 熄屏 电池 consuma troppo consumo scarica drains uses too much power gasta mucha consomme trop verbraucht viel muito tasca pocket 耗电</string>
+    <string name="words_hours" translatable="false">hours time schedule night day sleep battery from until orari orario ore notte giorno dormire fascia batteria consumo horario horas noche batería heures horaire nuit batterie uhrzeit zeiten nacht akku horário noite bateria 时间 时段 夜间 电池 consuma consumare troppo scarica consumes drains uses too much power consumption gasta mucha consume trop verbraucht viel verbrauch muito 耗电</string>
+    <string name="words_idle" translatable="false">idle pause unused inactive minutes wait battery save pausa inattivo inutilizzato minuti attesa ultimo utilizzo batteria consumo risparmio inactivo minutos batería inactif minutes batterie inaktiv minuten akku sparen inativo bateria 闲置 暂停 分钟 省电 consuma consumare troppo scarica consumes drains uses too much power consumption gasta mucha consume trop verbraucht viel verbrauch muito 耗电</string>
     <string name="words_auto_start" translatable="false">boot restart reboot startup start automatically riavvio riavviare accensione avvio automatico partenza reiniciar redémarrage neustart reinicializar 重启</string>
     <string name="words_vibrate" translatable="false">vibration haptic buzz vibrazione vibra feedback vibrar vibrer vibrieren 振动</string>
     <string name="words_glow" translatable="false">glow edge light border screen flash overlay luce bordo illumina schermo lampeggio luminoso borde luz bord lumière rand licht leuchten borda 边缘 光 亮</string>
     <string name="words_cooldown" translatable="false">pause wait seconds delay time pausa attesa secondi ritardo tempo segundos secondes sekunden 暂停</string>
-    <string name="words_notification" translatable="false">notification hide permanent background icon notifica nascondi fissa avviso icona notificación notification benachrichtigung notificação 通知 notifications notifiche notificaciones benachrichtigungen notificações</string>
-    <string name="words_phrase" translatable="false">wake word phrase hey claude keyword parola attivazione frase comando frase activación activation aktivierung satz ativação 唤醒词</string>
-    <string name="words_training" translatable="false">train record voice accent learn addestra addestramento registra voce impara accento entrenar acento voz entraîner accent voix trainieren stimme akzent treinar sotaque 训练 口音</string>
-    <string name="words_phrase_test" translatable="false">test try check recognised prova frase riconosciuta verifica probar tester testen testar 测试</string>
-    <string name="words_setup" translatable="false">permission microphone battery notifications shizuku default assistant overlay configurazione permessi microfono batteria notifiche assistente predefinito permisos autorisations berechtigungen permissões 权限 设置</string>
+    <string name="words_notification" translatable="false">notification hide permanent background icon notifica nascondi fissa avviso icona notificación notification benachrichtigung notificação 通知 notifications notifiche notificaciones benachrichtigungen notificações togliere rimuovere disattiva spegnere remove disable turn off quitar desactivar enlever désactiver entfernen ausschalten remover desativar 关闭 隐藏</string>
+    <string name="words_phrase" translatable="false">wake word phrase hey claude keyword parola attivazione frase comando frase activación activation aktivierung satz ativação 唤醒词 cambia cambiare change modifica parole own sostituire scegliere choose diversa elimina cancella delete cambiar elegir eliminar changer choisir supprimer ändern wählen löschen mudar trocar escolher excluir 更改 换 删除</string>
+    <string name="words_training" translatable="false">train record voice accent learn addestra addestramento registra voce impara accento entrenar acento voz entraîner accent voix trainieren stimme akzent treinar sotaque 训练 口音 riconosce mia insegna insegnare registrare teach own my enseñar grabar mi apprendre enregistrer ma meine aufnehmen beibringen ensinar gravar minha 录音 我的声音</string>
+    <string name="words_phrase_test" translatable="false">test try check recognised prova frase riconosciuta verifica probar tester testen testar 测试 funziona sente works hears funciona marche funktioniert 有效</string>
+    <string name="words_setup" translatable="false">permission microphone battery notifications shizuku default assistant overlay configurazione permessi microfono batteria notifiche assistente predefinito permisos autorisations berechtigungen permissões 权限 设置 autorizzazioni consenti allow autoriser erlauben permitir consentire 允许</string>
     <string name="words_share" translatable="false">share friend qr code invite install promote support condividi amico invita installare promuovere compartir partager teilen compartilhar 分享 二维码</string>
     <string name="words_support" translatable="false">donate donation paypal revolut coffee tip money donazione dona donare caffè offrire sostenere supportare soldi donar apoyar don soutenir spenden unterstützen doar apoiar 捐赠</string>
     <string name="words_feedback" translatable="false">feedback problem bug issue report idea suggestion request contact write developer github problema errore segnala segnalare segnalazione suggerimento opinione contatto scrivere sviluppatore comentarios error sugerencia avis problème erreur suggestion fehler melden vorschlag idee erro sugestão 反馈 问题 建议</string>
     <string name="words_language" translatable="false">language translation english italian spanish french german portuguese chinese lingua traduzione idioma langue sprache 语言 中文</string>
     <string name="words_about" translatable="false">version author andreds privacy unofficial licence credits informazioni versione autore ufficiale crediti acerca de versión autor propos auteur über sobre versão 关于 版本 隐私</string>
     <string name="words_reset" translatable="false">reset default defaults factory initial original erase azzera azzerare ripristina predefinite iniziali base restablecer inicial réinitialiser défaut zurücksetzen standard redefinir padrão 重置 默认</string>
-    <string name="words_help" translatable="false">tutorial guide tour intro onboarding wizard explain help guida aiuto giro configurazione iniziale spiegazione istruzioni ayuda tutorial aide visite hilfe anleitung rundgang ajuda 帮助 教程 引导</string>
+    <string name="words_help" translatable="false">tutorial guide tour intro onboarding wizard explain help guida aiuto giro configurazione iniziale spiegazione istruzioni ayuda tutorial aide visite hilfe anleitung rundgang ajuda 帮助 教程 引导 non funziona come usare how use doesn work no funciona cómo usar comment utiliser marche wie benutzen funktioniert como não 怎么用</string>
+    <string name="words_unheard" translatable="false">non mi sente sento senti sentirmi ascolta risponde reagisce funziona capisce riconosce problema aiuto can not doesn hear me hears listen respond react work working understand recognise problem trouble no oye escucha responde funciona entiende ne pas entend écoute répond marche comprend problème hört mich nicht reagiert funktioniert versteht não ouve escuta entende 听不到 没反应 不工作 没听到</string>
     <string name="words_home" translatable="false">home address navigate navigation google maps directions car command casa indirizzo navigatore navigazione mappe strada portami comando auto dirección navegación domicile adresse trajet nach hause endereço 回家 导航 地址 地图</string>
     <string name="words_music" translatable="false">spotify music play song listen command musica canzone ascoltare suona riproduci comando música canción musique chanson musik lied abspielen 音乐 播放</string>
     <string name="words_phone" translatable="false">phone dialer call keypad command telefono chiamare chiamata tastierino comando teléfono llamar téléphone appeler telefon anrufen telefone ligar 电话 拨号</string>

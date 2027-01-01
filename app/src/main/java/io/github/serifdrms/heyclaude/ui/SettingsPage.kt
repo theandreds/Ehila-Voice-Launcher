@@ -87,10 +87,13 @@ internal fun SettingsPage(
             }
         }
         SettingsSection(Section.SETUP) {
-            Panel(Modifier.findable(Option.SETUP)) { SetupSteps(SetupStep.entries, setup, shizuku, onSetupChanged) }
+            Panel(Modifier.findable(Option.SETUP)) {
+                val onText = { onMethod(LaunchMethod.ASSIST_INTENT) }
+                SetupSteps(SetupStep.entries, setup, shizuku, onText.takeIf { method == LaunchMethod.ASSIST_KEY }, onSetupChanged)
+            }
         }
         SettingsSection(Section.HELP) {
-            Box(Modifier.findable(Option.HELP)) { HelpPanel(onGuide, onTour) }
+            Box(Modifier.findable(Option.HELP)) { HelpPanel(onGuide, onTour, onFind) }
         }
         SettingsSection(Section.ABOUT) {
             Box(Modifier.findable(Option.ABOUT)) { AboutPanel() }
@@ -104,24 +107,6 @@ internal fun SettingsPage(
                 Section.SUPPORT -> Box(Modifier.findable(Option.SUPPORT)) { SupportPanel() }
                 else -> Box(Modifier.findable(Option.FEEDBACK)) { FeedbackPanel() }
             }
-        }
-    }
-}
-
-@Composable
-private fun HelpPanel(onGuide: () -> Unit, onTour: () -> Unit) {
-    Panel {
-        Entry {
-            ActionRow(
-                R.drawable.ic_list, stringResource(R.string.help_guide), stringResource(R.string.help_guide_desc),
-                onClick = onGuide,
-            )
-        }
-        Entry {
-            ActionRow(
-                R.drawable.ic_compass, stringResource(R.string.help_tour), stringResource(R.string.help_tour_desc),
-                onClick = onTour,
-            )
         }
     }
 }

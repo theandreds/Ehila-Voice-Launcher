@@ -64,7 +64,7 @@ private fun Screens() {
 
     fun train(command: VoiceCommand? = null) {
         trainingCommand = command
-        returnTo = command?.texts?.option
+        returnTo = if (place == Place.PAGES) command?.texts?.option ?: Option.TRAINING else null
         // Training needs the microphone for itself.
         resumeAfterTraining = ListenerState.status.value.isActive
         ListenerService.stop(context)
@@ -102,6 +102,7 @@ private fun Screens() {
                 )
                 Place.TRAINING -> TrainScreen(
                     command = trainingCommand,
+                    startsListening = trainingFrom == Place.PAGES && trainingCommand == null,
                     onDone = { saved ->
                         val guided = trainingFrom == Place.GUIDE
                         if (saved && guided) guideStep = GuideStep.LOOK

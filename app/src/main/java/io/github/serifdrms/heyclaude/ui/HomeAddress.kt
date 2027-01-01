@@ -102,19 +102,25 @@ internal fun HomeAddress(saved: String, onSave: (String) -> Unit) {
     }
     Swap(face) { shown ->
         when (shown) {
-            AddressFace.SAVED -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Badge(R.drawable.ic_check)
-                Spacer(Modifier.width(Space.medium))
-                Label(
-                    if (HomePlace.isPoint(saved)) stringResource(R.string.home_point, saved.replace(",", ", ")) else saved,
-                    stringResource(R.string.home_address_saved),
-                    Modifier.weight(1f),
+            AddressFace.SAVED -> LabelAndAction({ place ->
+                Row(place, verticalAlignment = Alignment.CenterVertically) {
+                    Badge(R.drawable.ic_check)
+                    Spacer(Modifier.width(Space.medium))
+                    Label(
+                        if (HomePlace.isPoint(saved)) stringResource(R.string.home_point, saved.replace(",", ", ")) else saved,
+                        stringResource(R.string.home_address_saved),
+                        Modifier.weight(1f),
+                    )
+                }
+            }) { place ->
+                PillButton(
+                    stringResource(R.string.home_change),
+                    {
+                        enter(saved)
+                        editing = true
+                    },
+                    place,
                 )
-                Spacer(Modifier.width(Space.medium))
-                PillButton(stringResource(R.string.home_change), {
-                    enter(saved)
-                    editing = true
-                })
             }
             AddressFace.LINK -> LinkSteps(
                 onOpen = {

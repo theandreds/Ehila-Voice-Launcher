@@ -76,6 +76,7 @@ internal enum class Option(
     RESET(SETTINGS, R.drawable.ic_reset, R.string.reset_title, R.string.words_reset, Section.BACKUP),
     LANGUAGE(SETTINGS, R.drawable.ic_line_letters, R.string.group_language, R.string.words_language, Section.LANGUAGE),
     HELP(SETTINGS, R.drawable.ic_line_question, R.string.group_help, R.string.words_help, Section.HELP),
+    UNHEARD(SETTINGS, R.drawable.ic_mic_off, R.string.help_unheard, R.string.words_unheard, Section.HELP),
     ABOUT(SETTINGS, R.drawable.ic_line_info, R.string.group_about, R.string.words_about, Section.ABOUT),
     SHARE(SETTINGS, R.drawable.ic_line_share, R.string.group_share, R.string.words_share, Section.SHARE),
     SUPPORT(SETTINGS, R.drawable.ic_line_cup, R.string.group_support, R.string.words_support, Section.SUPPORT),

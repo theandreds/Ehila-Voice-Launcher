@@ -6,15 +6,15 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -106,6 +106,7 @@ internal fun SetupCard(
     setup: SetupState,
     shizuku: ShizukuStatus,
     modifier: Modifier,
+    onText: () -> Unit,
     onChanged: () -> Unit,
 ) {
     val complete = missing.isEmpty()
@@ -143,7 +144,7 @@ internal fun SetupCard(
                 Chevron(expanded)
             }
             AnimatedVisibility(expanded && !complete, enter = unfold, exit = fold) {
-                SetupSteps(missing, setup, shizuku, onChanged)
+                SetupSteps(missing, setup, shizuku, onText, onChanged)
             }
         }
     }
@@ -151,28 +152,32 @@ internal fun SetupCard(
 
 internal enum class SetupStep { MICROPHONE, NOTIFICATIONS, BATTERY, OVERLAY, CLAUDE, ASSISTANT, SHIZUKU }
 
-/** The given steps, each with a check or the button that takes care of it. */
+/**
+ * The given steps, each with a check or the button that takes care of it. [onText] switches to the
+ * text chat, which works without Shizuku; null if that is what opens anyway.
+ */
 @Composable
-internal fun SetupSteps(steps: List<SetupStep>, setup: SetupState, shizuku: ShizukuStatus, onChanged: () -> Unit) {
+internal fun SetupSteps(
+    steps: List<SetupStep>,
+    setup: SetupState,
+    shizuku: ShizukuStatus,
+    onText: (() -> Unit)?,
+    onChanged: () -> Unit,
+) {
     val context = LocalContext.current
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { onChanged() }
     Column(verticalArrangement = Arrangement.spacedBy(if (LocalInSection.current) 0.dp else Space.large)) {
         // Older Android versions show notifications without asking.
         val asked = steps.filter { it != SetupStep.NOTIFICATIONS || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
         asked.forEach { step ->
             Entry {
                 when (step) {
-                    SetupStep.MICROPHONE -> SetupRow(
-                        R.drawable.ic_mic, R.string.setup_mic, stringResource(R.string.setup_mic_desc),
-                        setup.microphone, R.string.grant,
-                    ) { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+                    SetupStep.MICROPHONE -> MicrophoneRow(R.string.setup_mic_desc, setup.microphone, onChanged)
                     SetupStep.NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val ask = rememberPermission(Manifest.permission.POST_NOTIFICATIONS) { onChanged() }
                         SetupRow(
                             R.drawable.ic_bell, R.string.setup_notifications, stringResource(R.string.setup_notifications_desc),
-                            setup.notifications, R.string.grant,
-                        ) { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                            setup.notifications, R.string.grant, ask,
+                        )
                     }
                     SetupStep.BATTERY -> SetupRow(
                         R.drawable.ic_battery, R.string.setup_battery, stringResource(R.string.setup_battery_desc),
@@ -195,7 +200,7 @@ internal fun SetupSteps(steps: List<SetupStep>, setup: SetupState, shizuku: Shiz
                             context.open(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
                         }
                     }
-                    SetupStep.SHIZUKU -> ShizukuRow(shizuku)
+                    SetupStep.SHIZUKU -> ShizukuRow(shizuku, onText)
                     SetupStep.OVERLAY -> SetupRow(
                         R.drawable.ic_layers, R.string.setup_overlay, stringResource(R.string.setup_overlay_desc),
                         setup.overlay, R.string.open_settings,
@@ -226,6 +231,13 @@ private fun StatusBadge(missing: Int) {
     }
 }
 
+/** Asks for the microphone. [why] says what it is for, or what doesn't work without it. */
+@Composable
+internal fun MicrophoneRow(@StringRes why: Int, granted: Boolean, onChanged: () -> Unit) {
+    val ask = rememberPermission(Manifest.permission.RECORD_AUDIO) { onChanged() }
+    SetupRow(R.drawable.ic_mic, R.string.setup_mic, stringResource(why), granted, R.string.grant, ask)
+}
+
 @Composable
 internal fun SetupRow(
     @DrawableRes icon: Int,
@@ -235,17 +247,19 @@ internal fun SetupRow(
     action: Int,
     onAction: () -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.enter(Entrance.SLIDE)) {
-        Label(stringResource(title), description, Modifier.weight(1f), icon)
-        Spacer(Modifier.width(Space.medium))
+    LabelAndAction(
+        { Label(stringResource(title), description, it, icon) },
+        Modifier.enter(Entrance.SLIDE),
+        below = textIsLarge() && !done, // The check has room beside any text.
+    ) { place ->
         Swap(done, alignment = Alignment.CenterEnd, change = ::pop) {
-            if (it) Badge(R.drawable.ic_check) else PillButton(stringResource(action), onAction)
+            if (it) Badge(R.drawable.ic_check) else PillButton(stringResource(action), onAction, place)
         }
     }
 }
 
 @Composable
-private fun ShizukuRow(status: ShizukuStatus) {
+private fun ShizukuRow(status: ShizukuStatus, onText: (() -> Unit)?) {
     val context = LocalContext.current
     val description = when (status) {
         ShizukuStatus.NOT_INSTALLED -> R.string.shizuku_not_installed
@@ -270,5 +284,28 @@ private fun ShizukuRow(status: ShizukuStatus) {
             }
             ShizukuStatus.READY -> Unit
         }
+    }
+    if (status != ShizukuStatus.NOT_INSTALLED && status != ShizukuStatus.NOT_RUNNING) return
+
+    var guided by rememberSaveable { mutableStateOf(false) }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Space.small),
+        verticalArrangement = Arrangement.spacedBy(Space.small),
+    ) {
+        if (shizukuStepsAvailable) {
+            PillButton(stringResource(if (guided) R.string.shizuku_steps_hide else R.string.shizuku_steps), { guided = !guided })
+        }
+        if (onText != null) {
+            val settled = stringResource(
+                R.string.shizuku_text_done, stringResource(R.string.tab_settings), stringResource(R.string.group_opening),
+            )
+            PillButton(stringResource(R.string.shizuku_text_instead), {
+                onText()
+                Toast.makeText(context, settled, Toast.LENGTH_LONG).show()
+            })
+        }
+    }
+    if (shizukuStepsAvailable) {
+        AnimatedVisibility(guided, enter = unfold, exit = fold) { ShizukuSteps(installed = status == ShizukuStatus.NOT_RUNNING) }
     }
 }

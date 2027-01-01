@@ -34,14 +34,15 @@ internal fun VoicePage(
     onTrain: () -> Unit,
     commands: CommandStates,
     onTrainCommand: (VoiceCommand) -> Unit,
+    onSetupChanged: () -> Unit,
 ) {
     PageTitle(stringResource(R.string.tab_voice))
-    PhraseHero(phrase, bundled, saved, active, canTrain, loudness, onChooseBundled, onChoose, onDelete, onTrain)
+    PhraseHero(phrase, bundled, saved, active, canTrain, loudness, onChooseBundled, onChoose, onDelete, onTrain, onSetupChanged)
     Column {
         BranchStart()
         VoiceCommand.entries.forEach { command ->
             Box(Modifier.findable(command.texts.option)) {
-                CommandBranch(commands, command, last = command == VoiceCommand.entries.last()) { onTrainCommand(command) }
+                CommandBranch(commands, command, last = command == VoiceCommand.entries.last(), canTrain) { onTrainCommand(command) }
             }
         }
     }

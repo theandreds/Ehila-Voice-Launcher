@@ -8,6 +8,7 @@
     <string name="back">Retour</string>
     <string name="next">Suivant</string>
     <string name="cancel">Annuler</string>
+    <string name="delete">Supprimer</string>
     <string name="expand">Afficher</string>
     <string name="collapse">Masquer</string>
 
@@ -46,7 +47,6 @@
     <string name="status_listening_desc">Dites « %1$s »</string>
     <string name="status_paused">En pause</string>
     <string name="status_error">Un problème est survenu</string>
-    <string name="status_stopped_desc">Je n\'écoute pas pour le moment.</string>
     <string name="heard_title">Je vous ai entendu</string>
     <string name="event_heard">Entendu à %1$s</string>
     <string name="result_opening">Ouverture de Claude…</string>
@@ -63,6 +63,9 @@
     <string name="setup_mic_desc">Pour que je puisse entendre votre phrase.</string>
     <string name="setup_notifications">Notifications</string>
     <string name="setup_notifications_desc">Indique que l\'écoute est active et permet de l\'arrêter.</string>
+    <string name="blocked_title">Android ne le demande plus</string>
+    <string name="blocked_mic">Touchez Réglages, puis Autorisations → Micro, et choisissez d\'autoriser. Revenez ensuite ici.</string>
+    <string name="blocked_notifications">Touchez Réglages et activez les notifications d\'Ehilà. Revenez ensuite ici.</string>
     <string name="setup_overlay">Superposition aux autres applis</string>
     <string name="setup_overlay_desc">Pour les commandes vocales, la lumière du bord et le chat texte.</string>
     <string name="setup_battery">Rester active en arrière-plan</string>
@@ -80,12 +83,23 @@
         <item quantity="other">Encore %d étapes</item>
     </plurals>
     <string name="shizuku_not_installed">Une appli gratuite qui permet à Claude de s\'ouvrir déjà à l\'écoute.</string>
-    <string name="shizuku_not_running">Shizuku est arrêté. Ouvrez-le et démarrez-le. C\'est à refaire à chaque redémarrage du téléphone.</string>
+    <string name="shizuku_not_running">Shizuku est arrêté. C\'est la première fois ? Suivez les étapes ci-dessous. Sinon, connectez-vous au Wi-Fi, ouvrez-le et touchez Démarrer, comme après chaque redémarrage du téléphone.</string>
     <string name="shizuku_unsupported">Cette version de Shizuku est trop ancienne. Mettez-la à jour.</string>
     <string name="shizuku_no_permission">C\'est presque fini : autorisez Ehilà à utiliser Shizuku.</string>
     <string name="shizuku_ready">Prêt. Claude s\'ouvrira en mode vocal.</string>
     <string name="shizuku_open">Ouvrir</string>
     <string name="shizuku_grant_in_app">Autorisez Ehilà dans la liste de l\'appli Shizuku.</string>
+    <string name="shizuku_steps">Pas à pas</string>
+    <string name="shizuku_steps_hide">Masquer les étapes</string>
+    <string name="shizuku_text_instead">Utiliser le chat texte pour l\'instant</string>
+    <string name="shizuku_text_done">Claude s\'ouvre maintenant avec le chat texte. Vous pouvez changer cela dans %1$s → %2$s.</string>
+    <string name="shizuku_open_app">Ouvrir Shizuku</string>
+    <string name="shizuku_step_install">Installez Shizuku depuis le Play Store. C\'est gratuit. Revenez ensuite ici.</string>
+    <string name="shizuku_step_developer">Dans les réglages du téléphone, sous À propos du téléphone, touchez sept fois Numéro de build. Sur certains téléphones, il se trouve dans Informations sur le logiciel. Les options pour les développeurs s\'activent ainsi.</string>
+    <string name="shizuku_step_wireless">Connectez-vous au Wi-Fi. Ouvrez ensuite les options pour les développeurs et activez Débogage sans fil.</string>
+    <string name="shizuku_step_pairing">Dans Shizuku, cherchez la partie sur le démarrage par débogage sans fil et touchez le bouton d\'association (Pairing). Une notification de Shizuku apparaît : elle sert à l\'étape suivante.</string>
+    <string name="shizuku_step_code">Dans les options pour les développeurs, touchez le texte Débogage sans fil, puis l\'option pour associer un appareil avec un code. Saisissez le code affiché dans la notification de Shizuku.</string>
+    <string name="shizuku_step_start">Revenez dans Shizuku, touchez Démarrer, puis revenez ici. Laissez les options pour les développeurs et le débogage USB activés, sinon Shizuku s\'arrête.</string>
 
     <!-- First start. -->
     <string name="guide_skip">Passer</string>
@@ -97,7 +111,7 @@
     <string name="guide_welcome">Bienvenue</string>
     <string name="guide_welcome_text">Dites « Hey Claude » et Claude s\'ouvre, prêt à vous écouter. Quelques étapes suffisent.</string>
     <string name="guide_hearing">Laissez-moi vous entendre</string>
-    <string name="guide_hearing_text">Le micro est indispensable. Les deux autres rendent l\'écoute fiable.</string>
+    <string name="guide_hearing_text">Le micro est indispensable. Les autres font que tout fonctionne bien.</string>
     <string name="guide_opening">Comment ouvrir Claude ?</string>
     <string name="guide_opening_text">Le mode vocal vous écoute aussitôt, mais nécessite Shizuku, une appli gratuite. Le chat texte fonctionne sans.</string>
     <string name="guide_phrase">Apprenez-moi votre voix</string>
@@ -105,6 +119,7 @@
     <string name="guide_look">À votre goût</string>
     <string name="guide_look_text">Choisissez les couleurs qui vous plaisent. Vous pourrez les changer à tout moment.</string>
     <string name="guide_ready">Tout est prêt</string>
+    <string name="guide_ready_almost">Il ne manque que le micro</string>
     <string name="guide_ready_text">Dites désormais « %1$s » pour ouvrir Claude. Et maintenant, un tour rapide de l\'appli.</string>
     <string name="guide_ready_no_mic">Sans le micro, je ne peux pas encore vous entendre. Vous pouvez l\'autoriser à tout moment depuis l\'accueil.</string>
     <string name="guide_finish">Lancer l\'écoute</string>
@@ -123,12 +138,15 @@
     <string name="phrase_bundled_desc">Incluse. Fonctionne mieux avec un accent anglais.</string>
     <string name="phrase_personal_desc">Entraînée avec votre voix</string>
     <string name="phrase_delete">Supprimer « %1$s »</string>
+    <string name="phrase_delete_question">Supprimer « %1$s » ?</string>
+    <string name="phrase_delete_text">Pour la retrouver, il faudrait refaire l\'entraînement.</string>
     <string name="train_open">Entraîner avec ma voix</string>
     <string name="train_open_again">Entraîner à nouveau</string>
     <string name="phrase_change">Changer de phrase</string>
     <string name="sensitivity_title">Sensibilité</string>
     <string name="sensitivity_low">Plus stricte</string>
     <string name="sensitivity_high">Réagit plus facilement</string>
+    <string name="sensitivity_recommended">conseillée</string>
     <string name="sensitivity_car">Au maximum en mode voiture</string>
     <string name="car_title">Mode voiture</string>
     <string name="car_desc">Un geste, et je vous entends même avec la musique forte.</string>
@@ -192,7 +210,11 @@
     <string name="train_poor_title">Difficile à distinguer</string>
     <string name="train_poor_desc">Les enregistrements diffèrent beaucoup ou la phrase ressemble à la parole ordinaire. Réessayez dans un endroit plus calme ou choisissez une phrase plus longue.</string>
     <string name="train_save">Enregistrer et lancer l\'écoute</string>
+    <string name="train_save_only">Enregistrer</string>
     <string name="train_again">Recommencer</string>
+    <string name="train_back">Revenir</string>
+    <string name="train_back_question">Revenir à l\'étape précédente ?</string>
+    <string name="train_back_text">Il faudra réenregistrer ce que vous venez d\'enregistrer.</string>
     <string name="train_error_mic">Impossible d\'utiliser le micro. Réessayez.</string>
     <string name="train_error_quiet">Je ne vous ai pas entendu. Réessayez, un peu plus fort ou plus près du téléphone.</string>
     <string name="train_error_short">Trop court. Dites toute la phrase.</string>
@@ -355,7 +377,7 @@
     <string name="reset_title">Réinitialiser les réglages</string>
     <string name="reset_desc">Remet tout comme après l\'installation.</string>
     <string name="reset_question">Tout réinitialiser ?</string>
-    <string name="reset_explain">Le thème, la sensibilité, la langue et toutes les autres options reviennent à leur état initial, et la phrase redevient « Hey Claude » incluse. Faites d\'abord une sauvegarde si vous pensez en avoir besoin.</string>
+    <string name="reset_explain">Le thème, la sensibilité, la langue et toutes les autres options reviennent à leur état initial, et la phrase redevient « Hey Claude » incluse. Faites d\'abord une sauvegarde si vous pensez en avoir besoin. L\'adresse du domicile est aussi effacée, et la sauvegarde ne la contient pas.</string>
     <string name="reset_phrases">Supprimer aussi les phrases entraînées</string>
     <string name="reset_phrases_desc">Cette action est irréversible.</string>
     <string name="reset_confirm">Réinitialiser</string>
@@ -366,6 +388,13 @@
     <string name="help_guide_desc">Autorisations, phrase et apparence, pas à pas. Vos réglages sont conservés.</string>
     <string name="help_tour">Visite rapide</string>
     <string name="help_tour_desc">Montre où se trouvent les choses et à quoi elles servent.</string>
+    <string name="help_unheard">Je ne vous entends pas ?</string>
+    <string name="help_unheard_desc">Ce qu\'il faut essayer, dans l\'ordre.</string>
+    <string name="unheard_mic">La page d\'accueil doit indiquer « %1$s ». Sinon, la ligne en dessous dit quoi faire.</string>
+    <string name="unheard_test">Montre si je vous comprends, sans ouvrir Claude.</string>
+    <string name="unheard_sensitivity">Faites glisser la règle vers « %1$s ».</string>
+    <string name="unheard_training">C\'est ce qui aide le plus, surtout si vous avez un accent.</string>
+    <string name="unheard_car">En cas de musique forte autour de vous.</string>
 
     <!-- Settings: passing the app on. -->
     <string name="support_title">Vous aimez Ehilà ?</string>

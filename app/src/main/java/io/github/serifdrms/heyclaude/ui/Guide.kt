@@ -146,7 +146,7 @@ internal fun Guide(
                             Panel {
                                 SetupSteps(
                                     listOf(SetupStep.MICROPHONE, SetupStep.NOTIFICATIONS, SetupStep.BATTERY, SetupStep.OVERLAY),
-                                    setup, shizuku, onSetupChanged,
+                                    setup, shizuku, onText = null, onSetupChanged,
                                 )
                             }
                         }
@@ -163,12 +163,17 @@ internal fun Guide(
                                     } else {
                                         listOf(SetupStep.CLAUDE)
                                     },
-                                    setup, shizuku, onSetupChanged,
+                                    setup, shizuku,
+                                    onText = {
+                                        method = LaunchMethod.ASSIST_INTENT
+                                        settings.launchMethod = LaunchMethod.ASSIST_INTENT
+                                    },
+                                    onSetupChanged,
                                 )
                             }
                         }
                         GuideStep.PHRASE -> Step(R.string.guide_phrase, R.string.guide_phrase_text) {
-                            PhraseCard(phrase, trained != null, setup.microphone, onTrain)
+                            PhraseCard(phrase, trained != null, setup.microphone, onTrain, onSetupChanged)
                         }
                         GuideStep.LOOK -> Step(R.string.guide_look, R.string.guide_look_text) { LookPanel() }
                         GuideStep.READY -> Ready(phrase, trained != null, method, setup.microphone, loudness, onDone)
@@ -227,7 +232,7 @@ private fun Welcome(loudness: State<Float>, onNext: () -> Unit) {
 
 /** The phrase in use, and the offer to teach it the user's own voice. */
 @Composable
-private fun PhraseCard(phrase: String, trained: Boolean, mayTrain: Boolean, onTrain: () -> Unit) {
+private fun PhraseCard(phrase: String, trained: Boolean, mayTrain: Boolean, onTrain: () -> Unit, onSetupChanged: () -> Unit) {
     Panel {
         Label(
             phrase,
@@ -241,13 +246,7 @@ private fun PhraseCard(phrase: String, trained: Boolean, mayTrain: Boolean, onTr
             enabled = mayTrain,
             icon = R.drawable.ic_mic,
         )
-        if (!mayTrain) {
-            Text(
-                stringResource(R.string.status_error_permission),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        if (!mayTrain) MicrophoneRow(R.string.status_error_permission, false, onSetupChanged)
     }
 }
 
@@ -272,7 +271,7 @@ private fun Ready(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.appear(1)) {
             Text(
-                stringResource(R.string.guide_ready),
+                stringResource(if (microphone) R.string.guide_ready else R.string.guide_ready_almost),
                 style = MaterialTheme.typography.displaySmall,
                 textAlign = TextAlign.Center,
             )

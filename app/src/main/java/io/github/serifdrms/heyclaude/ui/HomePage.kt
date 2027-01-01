@@ -2,8 +2,6 @@ package io.github.serifdrms.heyclaude.ui
 
 import android.Manifest
 import android.text.format.DateFormat
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -56,7 +54,6 @@ import io.github.serifdrms.heyclaude.service.WakeEvent
 import io.github.serifdrms.heyclaude.shizuku.ShizukuStatus
 import java.util.Date
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /** The microphone with its light and the sensitivity, what the app is doing, car mode, and what is missing if anything is. */
 @Composable
@@ -71,7 +68,9 @@ internal fun ColumnScope.HomePage(
     onCarMode: (Boolean) -> Unit,
     threshold: Float,
     stops: List<Float>,
+    recommended: Float,
     onThreshold: (Float) -> Unit,
+    onText: () -> Unit,
     onSetupChanged: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -90,9 +89,14 @@ internal fun ColumnScope.HomePage(
         heard = false
     }
 
-    val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    // Car mode was tapped, but has to wait for the microphone to be allowed.
+    var carWaits by remember { mutableStateOf(false) }
+    val askMicrophone = rememberPermission(Manifest.permission.RECORD_AUDIO) { granted ->
         onSetupChanged()
-        if (granted) ListenerService.start(context)
+        if (granted) {
+            if (carWaits) onCarMode(true)
+            ListenerService.start(context)
+        }
     }
     val (title, detail) = when {
         heard && running -> stringResource(R.string.heard_title) to resultText(event?.result, event?.command)
@@ -129,12 +133,15 @@ internal fun ColumnScope.HomePage(
                 when {
                     running -> ListenerService.stopByUser(context)
                     setup.microphone -> ListenerService.start(context)
-                    else -> microphone.launch(Manifest.permission.RECORD_AUDIO)
+                    else -> {
+                        carWaits = false
+                        askMicrophone()
+                    }
                 }
             }
         }
         Sensitivity(
-            threshold, stops, carMode = carMode || driving, reach,
+            threshold, stops, recommended, carMode = carMode || driving, reach,
             Modifier
                 .findable(Option.SENSITIVITY)
                 .enter(Entrance.RISE, 1),
@@ -166,6 +173,7 @@ internal fun ColumnScope.HomePage(
         on = carMode || driving,
         description = stringResource(
             when {
+                carMode && !running -> R.string.orb_start
                 carMode -> R.string.car_on_desc
                 driving -> R.string.car_notification_text
                 else -> R.string.car_desc
@@ -175,8 +183,21 @@ internal fun ColumnScope.HomePage(
             .mark(LocalTourMarks.current, TourStop.CAR)
             .findable(Option.CAR),
     ) {
-        if (!it && driving) context.startService(ListenerService.skipCarIntent(context))
-        onCarMode(it)
+        when {
+            !it -> {
+                if (driving) context.startService(ListenerService.skipCarIntent(context))
+                onCarMode(false)
+            }
+            // It is switched on to be heard, so it also starts listening.
+            running || setup.microphone -> {
+                onCarMode(true)
+                if (!running) ListenerService.start(context)
+            }
+            else -> {
+                carWaits = true
+                askMicrophone()
+            }
+        }
     }
     // Only worth a card when Claude didn't open the way it should.
     AnimatedVisibility(
@@ -191,6 +212,7 @@ internal fun ColumnScope.HomePage(
         Modifier
             .mark(LocalTourMarks.current, TourStop.SETUP)
             .appear(5),
+        onText,
         onSetupChanged,
     )
     // At the very bottom, just above the navigation.
@@ -220,21 +242,17 @@ private fun roomForOrb(): Dp {
 }
 
 /** What the home page needs besides the microphone, and how much of that is text. */
-private val REST = 344.dp
+private val REST = 356.dp
 private val TEXT = 190.dp
 
 /** What to say about [status]: a title and one line below it. */
 @Composable
 private fun statusTexts(status: ListenerStatus, phrase: String): Pair<String, String> {
     val (title, detail) = when (status) {
-        ListenerStatus.Stopped -> R.string.status_stopped to R.string.status_stopped_desc
+        ListenerStatus.Stopped -> R.string.status_stopped to R.string.orb_start
         ListenerStatus.Starting -> R.string.test_wait to R.string.status_listening_desc
         ListenerStatus.Listening -> R.string.status_listening to R.string.status_listening_desc
-        ListenerStatus.PausedLocked -> R.string.status_paused to R.string.status_paused_locked
-        ListenerStatus.PausedCooldown -> R.string.status_paused to R.string.status_paused_cooldown
-        ListenerStatus.PausedMicBusy -> R.string.status_paused to R.string.status_paused_mic_busy
-        ListenerStatus.PausedHours -> R.string.status_paused to R.string.status_paused_hours
-        ListenerStatus.PausedIdle -> R.string.status_paused to R.string.status_paused_idle
+        is ListenerStatus.Paused -> R.string.status_paused to status.reason
         is ListenerStatus.Error -> R.string.status_error to when (status.reason) {
             ErrorReason.MODELS -> R.string.status_error_models
             ErrorReason.MICROPHONE -> R.string.status_error_mic

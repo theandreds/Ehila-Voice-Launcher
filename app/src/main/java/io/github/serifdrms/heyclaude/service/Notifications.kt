@@ -58,20 +58,31 @@ object Notifications {
     fun isListeningShown(context: Context): Boolean = context.notifications.areNotificationsEnabled() &&
         context.notifications.getNotificationChannel(LISTENING_CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
 
-    fun listening(context: Context, phrase: String?): Notification {
+    /** What [status] is matters only while pausing: then it says so, and why. */
+    fun listening(context: Context, phrase: String?, status: ListenerStatus): Notification {
+        val pause = status as? ListenerStatus.Paused
         val stop = PendingIntent.getService(context, 1, ListenerService.stopIntent(context), PENDING_FLAGS)
         return builder(context, LISTENING_CHANNEL)
             .setContentTitle(
-                phrase?.let { context.getString(R.string.notification_title_phrase, it) }
-                    ?: context.getString(R.string.notification_title),
+                when {
+                    pause != null -> context.getString(R.string.status_paused)
+                    phrase != null -> context.getString(R.string.notification_title_phrase, phrase)
+                    else -> context.getString(R.string.notification_title)
+                },
             )
-            .setContentText(context.getString(R.string.notification_text))
+            .setContentText(context.getString(pause?.reason ?: R.string.notification_text))
             .setContentIntent(openApp(context, 0, Intent(context, MainActivity::class.java)))
             .addAction(0, context.getString(R.string.action_stop), stop)
             .setOngoing(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
+    }
+
+    /** Shows the change of [status], unless the user has swiped the notification away. */
+    fun updateListening(context: Context, phrase: String?, status: ListenerStatus) {
+        if (context.notifications.activeNotifications.none { it.id == LISTENING_ID }) return
+        context.notifications.notify(LISTENING_ID, listening(context, phrase, status))
     }
 
     /** A silent note that disappears by itself after a few seconds. */
