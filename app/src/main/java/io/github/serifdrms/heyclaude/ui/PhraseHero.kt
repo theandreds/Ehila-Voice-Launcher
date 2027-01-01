@@ -77,14 +77,7 @@ internal fun PhraseHero(
             .fillMaxWidth(),
     ) {
         VoicePrint(phrase, loudness, Modifier.enter(Entrance.POP))
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
-            Text(phrase, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
-            Text(
-                stringResource(if (trained) R.string.phrase_personal_desc else R.string.phrase_bundled_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
+        Text(phrase, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
         PillButton(
             stringResource(if (trained) R.string.train_open_again else R.string.train_open),
             onTrain,
