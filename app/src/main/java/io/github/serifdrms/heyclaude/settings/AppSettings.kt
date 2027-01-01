@@ -189,14 +189,21 @@ class AppSettings(context: Context) {
 
     // Backup and reset
 
-    /** Everything worth taking to another phone. */
+    /** Everything worth taking to another phone. What was never changed is null: it goes back to its default. */
     fun toJson(): JSONObject = JSONObject().also { json ->
         val all = prefs.all
-        for (key in PORTABLE + commandKeys) all[key]?.let { json.put(key, if (it is Float) it.toDouble() else it) }
+        for (key in PORTABLE + commandKeys) {
+            val value = all[key]
+            json.put(key, if (value is Float) value.toDouble() else value ?: JSONObject.NULL)
+        }
     }
 
-    /** Takes over known settings of the right type; anything else in [json] is ignored. */
+    /**
+     * Takes over known settings of the right type; anything else in [json] is ignored. A setting
+     * that is missing altogether, as in files from version 0.7.0 and earlier, stays as it is.
+     */
     fun fromJson(json: JSONObject) = prefs.edit {
+        for (key in PORTABLE + commandKeys) if (json.has(key) && json.isNull(key)) remove(key)
         for (key in PORTABLE) {
             val value = json.opt(key)
             when (key) {
