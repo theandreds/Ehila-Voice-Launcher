@@ -68,12 +68,13 @@ internal fun CommandPermission() {
         allowed = VoiceCommands.mayOpenFromBackground(context)
         onPauseOrDispose { }
     }
-    if (allowed) return
-    Panel {
-        SetupRow(
-            R.drawable.ic_layers, R.string.setup_overlay, stringResource(R.string.command_overlay_desc),
-            done = false, action = R.string.open_settings,
-        ) { context.open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}") }
+    AnimatedVisibility(!allowed, enter = unfold, exit = fold) {
+        Panel {
+            SetupRow(
+                R.drawable.ic_layers, R.string.setup_overlay, stringResource(R.string.command_overlay_desc),
+                done = allowed, action = R.string.open_settings,
+            ) { context.open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}") }
+        }
     }
 }
 
@@ -115,10 +116,15 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
 
     val title = stringResource(texts.title)
     val line = branchColor()
+    val scheme = MaterialTheme.colorScheme
+    val ink by animateColorAsState(
+        if (on && !ready) scheme.primary else scheme.onBackground, tween(Pace.CHANGE), label = "command state",
+    )
     val haptics = LocalHapticFeedback.current
     Column(
         Modifier
             .centredOnOpening(command.takeIf { details })
+            .enter(Entrance.DRAW, command.ordinal + 1)
             .fillMaxWidth()
             .drawBehind {
                 // Behind the icon and, open, behind the card on its way to the next command.
@@ -127,7 +133,12 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                 drawLine(line, Offset(x, 0f), Offset(x, end), 1.dp.toPx())
             },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = RowHeight)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .enter(Entrance.SLIDE, command.ordinal + 2)
+                .heightIn(min = RowHeight),
+        ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -146,11 +157,9 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                 Spacer(Modifier.width(Space.medium))
                 Column(Modifier.weight(1f)) {
                     Text("“${phrase ?: stringResource(texts.phrase)}”", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        stringResource(next ?: texts.brief),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (on && !ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
-                    )
+                    Swap(stringResource(next ?: texts.brief)) {
+                        Text(it, style = MaterialTheme.typography.labelMedium, color = ink)
+                    }
                 }
                 Chevron(details)
             }
@@ -219,13 +228,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                             Modifier.fillMaxWidth(),
                         )
                     }
-                    result?.let {
-                        Text(
-                            resultText(it, command),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
+                    Outcome(result?.let { resultText(it, command) })
                 }
             }
         }
@@ -237,8 +240,8 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
 private fun CommandIcon(@DrawableRes icon: Int, on: Boolean) {
     val look = LocalLook.current
     val scheme = MaterialTheme.colorScheme
-    val fill = animateFloatAsState(if (on) 1f else 0f, tween(260), label = "command")
-    val ink by animateColorAsState(if (on) look.onAccent else scheme.onSurface, tween(260), label = "command ink")
+    val fill = animateFloatAsState(if (on) 1f else 0f, tween(Pace.CHANGE), label = "command")
+    val ink by animateColorAsState(if (on) look.onAccent else scheme.onSurface, tween(Pace.CHANGE), label = "command ink")
     val accent = accentBrush()
     Box(
         contentAlignment = Alignment.Center,

@@ -175,19 +175,13 @@ private fun OpeningPanel(method: LaunchMethod, shizuku: ShizukuStatus, onChoose:
         }
         Entry {
             Box(Modifier.findable(Option.OPENING_TEST)) {
-                Label(stringResource(R.string.launch_test_title), stringResource(R.string.launch_test_desc), icon = R.drawable.ic_flask)
+                Label(stringResource(R.string.launch_test_title), stringResource(R.string.launch_test_desc), Modifier.enter(Entrance.SLIDE), icon = R.drawable.ic_flask)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                 PillButton(stringResource(R.string.launch_test_now), { test(0) })
                 PillButton(stringResource(R.string.launch_test_delayed), { test(5_000) })
             }
-            if (tested) {
-                Text(
-                    resultText(result),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+            Outcome(if (tested) resultText(result) else null)
         }
     }
 }
@@ -252,7 +246,7 @@ private fun BehaviourPanel(settings: AppSettings) {
         Entry { Box(Modifier.findable(Option.GLOW)) { GlowChoice(settings) } }
         Entry {
             Box(Modifier.findable(Option.COOLDOWN)) {
-                Label(stringResource(R.string.cooldown_label, cooldown), stringResource(R.string.cooldown_desc), icon = R.drawable.ic_timer)
+                Label(stringResource(R.string.cooldown_label, cooldown), stringResource(R.string.cooldown_desc), Modifier.enter(Entrance.SLIDE), icon = R.drawable.ic_timer)
             }
             NumberSlider(AppSettings.COOLDOWN_STOPS, cooldown, onChange = { cooldown = it }, onFinished = { settings.cooldownSeconds = cooldown })
         }
@@ -280,7 +274,7 @@ private fun GlowChoice(settings: AppSettings) {
         ToggleRow(
             stringResource(R.string.glow_title), stringResource(R.string.glow_desc), mode != GlowMode.OFF, R.drawable.ic_glow,
         ) { choose(if (it) GlowMode.LISTENING else GlowMode.OFF) }
-        AnimatedVisibility(mode != GlowMode.OFF) {
+        AnimatedVisibility(mode != GlowMode.OFF, enter = unfold, exit = fold) {
             if (allowed) {
                 Segmented(
                     options = listOf(stringResource(R.string.glow_heard), stringResource(R.string.glow_listening)),

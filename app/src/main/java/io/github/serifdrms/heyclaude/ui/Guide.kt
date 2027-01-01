@@ -3,8 +3,13 @@ package io.github.serifdrms.heyclaude.ui
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -97,14 +103,18 @@ internal fun Guide(
                 .navigationBarsPadding()
                 .padding(start = Space.large, end = Space.large, top = Space.small, bottom = Space.large),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = Space.small)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp).padding(start = Space.small)) {
                 Wordmark(Modifier.handover(shown = { if (it.named) 1f else 0f }) { place, bounds -> place.title = bounds })
                 Spacer(Modifier.weight(1f))
-                if (step != GuideStep.READY) {
+                AnimatedVisibility(
+                    step != GuideStep.READY,
+                    Modifier.appear(3),
+                    enter = fadeIn(tween(Pace.CHANGE)),
+                    exit = fadeOut(tween(Pace.LEAVE)),
+                ) {
                     TextButton(
                         onClick = { leaving = true },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
-                        modifier = Modifier.appear(3),
                     ) { Text(stringResource(R.string.guide_skip)) }
                 }
             }
@@ -166,13 +176,16 @@ internal fun Guide(
                 }
             }
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Space.small),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .padding(top = Space.small)
                     .appear(3),
             ) {
-                if (step != GuideStep.WELCOME) PillButton(stringResource(R.string.back), { move(-1) })
+                AnimatedVisibility(
+                    step != GuideStep.WELCOME,
+                    enter = expandHorizontally(settle()) + fadeIn(tween(Pace.CHANGE)),
+                    exit = shrinkHorizontally(settle()) + fadeOut(tween(Pace.LEAVE)),
+                ) { PillButton(stringResource(R.string.back), { move(-1) }, Modifier.padding(end = Space.small)) }
                 PillButton(
                     stringResource(
                         when {

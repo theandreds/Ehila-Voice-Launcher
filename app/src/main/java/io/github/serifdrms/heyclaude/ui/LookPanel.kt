@@ -88,7 +88,7 @@ internal fun LookPanel() {
                     }
                 }
             }
-            AnimatedVisibility(preset == ThemePreset.CUSTOM) { CustomColors(custom) { LookChoice.setCustom(context, it) } }
+            AnimatedVisibility(preset == ThemePreset.CUSTOM, enter = unfold, exit = fold) { CustomColors(custom) { LookChoice.setCustom(context, it) } }
         }
     }
 }

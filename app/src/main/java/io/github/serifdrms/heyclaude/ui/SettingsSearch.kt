@@ -2,11 +2,12 @@ package io.github.serifdrms.heyclaude.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -109,9 +110,12 @@ internal fun SettingsSearch(onOpen: (Option) -> Unit) {
         }
     }
 
-    Column {
+    Column(Modifier.enter(Entrance.RISE)) {
         val label = stringResource(R.string.search_hint)
         val style = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface)
+        val edge by animateColorAsState(
+            if (focused) scheme.primary else LocalLook.current.hairline, tween(Pace.CHANGE), label = "search edge",
+        )
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -121,7 +125,7 @@ internal fun SettingsSearch(onOpen: (Option) -> Unit) {
                 .clip(CircleShape)
                 .background(scheme.surfaceContainer.copy(alpha = 0.9f))
                 .inset(CircleShape)
-                .border(1.dp, if (focused) scheme.primary else LocalLook.current.hairline, CircleShape)
+                .border(1.dp, edge, CircleShape)
                 .padding(start = Space.card, end = Space.tiny),
         ) {
             Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = scheme.onSurfaceVariant)
@@ -173,7 +177,11 @@ internal fun SettingsSearch(onOpen: (Option) -> Unit) {
                 }
             }
             // Always in the same place at the end, so clearing takes one tap at any time.
-            if (query.isNotEmpty()) {
+            AnimatedVisibility(
+                query.isNotEmpty(),
+                enter = fadeIn(tween(Pace.CHANGE)) + scaleIn(settle(), 0.5f),
+                exit = fadeOut(tween(Pace.LEAVE)) + scaleOut(tween(Pace.LEAVE), 0.5f),
+            ) {
                 IconButton(onClick = { field = TextFieldValue() }) {
                     Icon(
                         painterResource(R.drawable.ic_close),
@@ -185,8 +193,8 @@ internal fun SettingsSearch(onOpen: (Option) -> Unit) {
         }
         AnimatedVisibility(
             visible = focused || query.isNotEmpty(),
-            enter = fadeIn(tween(200)) + expandVertically(),
-            exit = fadeOut(tween(120)) + shrinkVertically(),
+            enter = unfold,
+            exit = fold,
         ) {
             Panel(Modifier.padding(top = Space.small)) {
                 if (query.isBlank()) {

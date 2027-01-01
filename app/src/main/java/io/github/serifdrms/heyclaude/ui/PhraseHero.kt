@@ -5,7 +5,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -18,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -77,29 +80,43 @@ internal fun PhraseHero(
             .fillMaxWidth(),
     ) {
         VoicePrint(phrase, loudness, Modifier.enter(Entrance.POP))
-        Text(phrase, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
+        Swap(phrase, Modifier.enter(Entrance.RISE, 1), Alignment.Center) {
+            Text(it, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
+        }
         PillButton(
             stringResource(if (trained) R.string.train_open_again else R.string.train_open),
             onTrain,
             enabled = canTrain,
             icon = R.drawable.ic_mic,
             main = true,
-            modifier = Modifier.findable(Option.TRAINING),
+            modifier = Modifier
+                .findable(Option.TRAINING)
+                .enter(Entrance.RISE, 2),
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally)) {
-            HeroLink(R.drawable.ic_waves, stringResource(R.string.test_start), below == Below.TEST, canTrain) {
-                start = true
-                below = Below.TEST.takeIf { below != it }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally),
+                modifier = Modifier.enter(Entrance.RISE, 3),
+            ) {
+                HeroLink(R.drawable.ic_waves, stringResource(R.string.test_start), below == Below.TEST, canTrain) {
+                    start = true
+                    below = Below.TEST.takeIf { below != it }
+                }
+                HeroLink(R.drawable.ic_chat, stringResource(R.string.phrase_change), below == Below.CHOICE) {
+                    below = Below.CHOICE.takeIf { below != it }
+                }
             }
-            HeroLink(R.drawable.ic_chat, stringResource(R.string.phrase_change), below == Below.CHOICE) {
-                below = Below.CHOICE.takeIf { below != it }
+            // The distance belongs to what unfolds, so that it grows along with it.
+            AnimatedVisibility(below == Below.TEST, enter = unfold, exit = fold) {
+                Box(Modifier.padding(top = Space.large)) {
+                    Panel(Modifier.findable(Option.PHRASE_TEST)) { PhraseTester(phrase, enabled = canTrain, start = start) }
+                }
             }
-        }
-        AnimatedVisibility(below == Below.TEST, enter = unfold, exit = fold) {
-            Panel(Modifier.findable(Option.PHRASE_TEST)) { PhraseTester(phrase, enabled = canTrain, start = start) }
-        }
-        AnimatedVisibility(below == Below.CHOICE, enter = unfold, exit = fold) {
-            Panel { Choice(bundled, saved, active, onChooseBundled, onChoose, onDelete) }
+            AnimatedVisibility(below == Below.CHOICE, enter = unfold, exit = fold) {
+                Box(Modifier.padding(top = Space.large)) {
+                    Panel { Choice(bundled, saved, active, onChooseBundled, onChoose, onDelete) }
+                }
+            }
         }
     }
 }
@@ -144,21 +161,25 @@ private fun Choice(
 private fun HeroLink(@DrawableRes icon: Int, text: String, open: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
+    val source = remember { MutableInteractionSource() }
     val ink by animateColorAsState(
         when {
             open -> scheme.primary
             enabled -> scheme.onBackground
             else -> scheme.onBackground.copy(alpha = 0.4f)
         },
-        tween(260),
+        tween(Pace.CHANGE),
         label = "link",
     )
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.small),
         modifier = Modifier
+            .pressable(source)
             .clip(CircleShape)
             .clickable(
+                source,
+                ripple(),
                 enabled = enabled,
                 onClickLabel = stringResource(if (open) R.string.collapse else R.string.expand),
                 role = Role.Button,

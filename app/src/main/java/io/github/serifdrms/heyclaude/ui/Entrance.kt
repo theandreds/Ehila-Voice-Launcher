@@ -11,7 +11,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -36,8 +38,8 @@ private class Scroll {
     var hurried by mutableStateOf(false)
 }
 
-/** How an element comes in: cards rise, rows inside them slide in, small things pop up. */
-internal enum class Entrance { RISE, SLIDE, POP }
+/** How an element comes in: cards rise, rows inside them slide in, small things pop up, lines are drawn downwards. */
+internal enum class Entrance { RISE, SLIDE, POP, DRAW }
 
 private const val STAGGER_MS = 260f
 private const val FAST_DP_PER_SECOND = 1_000
@@ -68,8 +70,13 @@ internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
                 shown.snapTo(1f)
                 return@LaunchedEffect
             }
-            delay(wait[0] + order * 30L)
-            shown.animateTo(1f, spring(dampingRatio = if (kind == Entrance.POP) 0.65f else 0.82f, stiffness = 420f))
+            if (!withoutMotion()) delay(wait[0] + order * 30L)
+            val damping = when (kind) {
+                Entrance.POP -> 0.65f
+                Entrance.DRAW -> 1f
+                else -> 0.82f
+            }
+            shown.animateTo(1f, spring(damping, stiffness = 420f))
         } else {
             shown.snapTo(0f)
         }
@@ -115,7 +122,7 @@ internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
             compositingStrategy = CompositingStrategy.ModulateAlpha
             val value = if (inside && scroll.hurried) 1f else shown.value
             val left = 1f - value
-            alpha = value.coerceIn(0f, 1f)
+            alpha = if (kind == Entrance.DRAW) (value * 8f).coerceIn(0f, 1f) else value.coerceIn(0f, 1f)
             when (kind) {
                 Entrance.RISE -> {
                     translationY = left * 34.dp.toPx()
@@ -127,6 +134,24 @@ internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
                     scaleX = 1f - 0.4f * left
                     scaleY = 1f - 0.4f * left
                 }
+                Entrance.DRAW -> Unit
             }
         }
+        .then(
+            if (kind != Entrance.DRAW) {
+                Modifier
+            } else {
+                Modifier.drawWithContent {
+                    val value = if (inside && scroll.hurried) 1f else shown.value
+                    if (value >= 1f) {
+                        drawContent()
+                    } else {
+                        // Only the lower end is cut off, not the shadows at the sides.
+                        clipRect(-size.width, -size.height, size.width * 2, size.height * value) {
+                            this@drawWithContent.drawContent()
+                        }
+                    }
+                }
+            },
+        )
 }

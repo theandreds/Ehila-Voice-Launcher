@@ -6,10 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -143,7 +140,7 @@ internal fun ColumnScope.HomePage(
         AnimatedContent(
             targetState = title to detail,
             transitionSpec = {
-                (fadeIn(tween(350, 80)) + slideInVertically(tween(350, 80)) { it / 5 }) togetherWith fadeOut(tween(140))
+                (fadeIn(tween(Pace.CHANGE, 80)) + slideInVertically(tween(Pace.CHANGE, 80)) { it / 5 }) togetherWith fadeOut(tween(Pace.LEAVE))
             },
             contentAlignment = Alignment.Center,
             label = "status",
@@ -181,7 +178,8 @@ internal fun ColumnScope.HomePage(
     // Only worth a card when Claude didn't open the way it should.
     AnimatedVisibility(
         visible = !heard && event?.result in Problems,
-        enter = fadeIn(tween(350)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
+        enter = unfold,
+        exit = fold,
     ) {
         event?.let { LastEvent(it) }
     }

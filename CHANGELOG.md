@@ -28,6 +28,8 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - New app icon: the same microphone, in amber on a dark ground; Ehilà Test has it in teal. The themed icon, the notification, the Quick Settings tile and the About section show it too.
 - In English, the voice command for the phone app is now called "Open phone". A phrase trained before keeps working.
 - Clearer texts in every language, above all where something is missing or went wrong: they say what to do next instead of what happened inside the app. The home page no longer shows a match in percent or technical details of an error.
+- Every screen moves in the same calm way. On the Voice page the phrase and its button come in one after the other, and the line draws itself down to the commands. Texts, buttons and results turn into each other instead of jumping, a permission that was given springs into a check, the steps of the voice training arrive in turn, and good training ends with a check in a ring of light. A new theme, or light and dark, fades in over the old one. The quick tour fades out at its end.
+- With the phone's animations turned off, everything is there at once. The rings around the microphone rest while another page is in view.
 
 ## 0.7.0
 

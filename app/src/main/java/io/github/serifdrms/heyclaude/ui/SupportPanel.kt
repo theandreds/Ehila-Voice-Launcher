@@ -132,7 +132,7 @@ private fun QrRow(link: String) {
         ) {
             Chevron(open)
         }
-        AnimatedVisibility(open) {
+        AnimatedVisibility(open, enter = unfold, exit = fold) {
             Box(Modifier.fillMaxWidth().padding(top = Space.large), contentAlignment = Alignment.Center) { QrCode(link) }
         }
     }

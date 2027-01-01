@@ -77,8 +77,8 @@ internal val WellShape = RoundedCornerShape(20.dp)
 
 private val IconSize = 24.dp
 
-internal val unfold = expandVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(260))
-internal val fold = shrinkVertically(spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) + fadeOut(tween(160))
+internal val unfold = expandVertically(settle()) + fadeIn(tween(Pace.CHANGE))
+internal val fold = shrinkVertically(spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) + fadeOut(tween(Pace.LEAVE))
 
 /** True inside an open section, where a [Panel] is a part of the section and not a card of its own. */
 internal val LocalInSection = staticCompositionLocalOf { false }
@@ -137,7 +137,7 @@ internal fun SettingsSection(section: Section, first: Boolean = false, content: 
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val open = section in finder.open
-    val name by animateColorAsState(if (open) scheme.primary else scheme.onSurface, tween(260), label = "name")
+    val name by animateColorAsState(if (open) scheme.primary else scheme.onSurface, tween(Pace.CHANGE), label = "name")
 
     Column(Modifier.centredOnOpening(section.takeIf { open })) {
         // Starts below the names, so the icons form a column of their own.

@@ -3,6 +3,7 @@ package io.github.serifdrms.heyclaude.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
@@ -259,7 +260,7 @@ internal fun MainPages(
         ) { page ->
             scope.launch {
                 pager.animateScrollToPage(
-                    page, animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                    page, animationSpec = settle(),
                 )
             }
         }
@@ -382,7 +383,12 @@ private fun NavigationPill(
         Pages.forEachIndexed { index, (icon, label) ->
             val selected = pager.targetPage == index
             val tint by animateColorAsState(
-                if (selected) look.onAccent else scheme.onSurfaceVariant, tween(260), label = "tab",
+                if (selected) look.onAccent else scheme.onSurfaceVariant, tween(Pace.CHANGE), label = "tab",
+            )
+            val grow = animateFloatAsState(
+                if (selected) 1.14f else 1f,
+                spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow),
+                label = "tab symbol",
             )
             Box(
                 contentAlignment = Alignment.Center,
@@ -395,7 +401,15 @@ private fun NavigationPill(
                         onSelect(index)
                     },
             ) {
-                Icon(painterResource(icon), contentDescription = stringResource(label), tint = tint)
+                Icon(
+                    painterResource(icon),
+                    contentDescription = stringResource(label),
+                    tint = tint,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = grow.value
+                        scaleY = grow.value
+                    },
+                )
             }
         }
     }

@@ -47,8 +47,8 @@ internal fun CarButton(on: Boolean, description: String, modifier: Modifier = Mo
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val source = remember { MutableInteractionSource() }
-    val fill = animateFloatAsState(if (on) 1f else 0f, tween(300), label = "car fill")
-    val ink by animateColorAsState(if (on) look.onAccent else scheme.onBackground, tween(300), label = "car ink")
+    val fill = animateFloatAsState(if (on) 1f else 0f, tween(Pace.CHANGE), label = "car fill")
+    val ink by animateColorAsState(if (on) look.onAccent else scheme.onBackground, tween(Pace.CHANGE), label = "car ink")
     val accent = accentBrush()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -82,11 +82,13 @@ internal fun CarButton(on: Boolean, description: String, modifier: Modifier = Mo
             Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = ink, modifier = Modifier.size(26.dp))
             Text(stringResource(R.string.car_title), style = MaterialTheme.typography.titleLarge, color = ink)
         }
-        Text(
-            description,
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 320.dp),
-        )
+        Swap(description, alignment = Alignment.TopCenter) {
+            Text(
+                it,
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 320.dp),
+            )
+        }
     }
 }

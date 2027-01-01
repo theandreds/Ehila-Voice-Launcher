@@ -95,70 +95,76 @@ internal fun HomeAddress(saved: String, onSave: (String) -> Unit) {
         onSave(place)
     }
 
-    if (!editing) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Badge(R.drawable.ic_check)
-            Spacer(Modifier.width(Space.medium))
-            Label(
-                if (HomePlace.isPoint(saved)) stringResource(R.string.home_point, saved.replace(",", ", ")) else saved,
-                stringResource(R.string.home_address_saved),
-                Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(Space.medium))
-            PillButton(stringResource(R.string.home_change), {
-                enter(saved)
-                editing = true
-            })
-        }
-        return
+    val face = when {
+        !editing -> AddressFace.SAVED
+        link != null -> AddressFace.LINK
+        else -> AddressFace.FIELD
     }
-    link?.let { short ->
-        LinkSteps(
-            onOpen = {
-                sentToMaps = HomeCommand.showLink(context, short)
-                if (!sentToMaps) Toast.makeText(context, R.string.command_no_app, Toast.LENGTH_LONG).show()
-            },
-            onPaste = { clipboard()?.let { enter(it) } },
-            onType = { enter("") },
-        )
-        return
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
-        OutlinedTextField(
-            value = draft,
-            onValueChange = { enter(it) },
-            isError = unclear,
-            trailingIcon = {
-                IconButton(onClick = { clipboard()?.let { enter(it) } }) {
-                    Icon(painterResource(R.drawable.ic_paste), contentDescription = stringResource(R.string.home_paste))
-                }
-            },
-            label = { Text(stringResource(R.string.home_address)) },
-            placeholder = { Text(stringResource(R.string.home_address_example)) },
-            supportingText = {
-                Text(
-                    stringResource(
-                        when {
-                            unclear -> R.string.home_bad_link
-                            found -> R.string.home_link_found
-                            else -> R.string.home_address_note
-                        },
-                    ),
+    Swap(face) { shown ->
+        when (shown) {
+            AddressFace.SAVED -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Badge(R.drawable.ic_check)
+                Spacer(Modifier.width(Space.medium))
+                Label(
+                    if (HomePlace.isPoint(saved)) stringResource(R.string.home_point, saved.replace(",", ", ")) else saved,
+                    stringResource(R.string.home_address_saved),
+                    Modifier.weight(1f),
                 )
-            },
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { save() }),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        PillButton(
-            stringResource(R.string.home_save), { save() }, Modifier.fillMaxWidth(), main = true, enabled = draft.isNotBlank(),
-        )
-        if (saved.isNotBlank()) {
-            PillButton(stringResource(R.string.cancel), { editing = false }, Modifier.fillMaxWidth())
+                Spacer(Modifier.width(Space.medium))
+                PillButton(stringResource(R.string.home_change), {
+                    enter(saved)
+                    editing = true
+                })
+            }
+            AddressFace.LINK -> LinkSteps(
+                onOpen = {
+                    link?.let { sentToMaps = HomeCommand.showLink(context, it) }
+                    if (!sentToMaps) Toast.makeText(context, R.string.command_no_app, Toast.LENGTH_LONG).show()
+                },
+                onPaste = { clipboard()?.let { enter(it) } },
+                onType = { enter("") },
+            )
+            AddressFace.FIELD -> Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { enter(it) },
+                    isError = unclear,
+                    trailingIcon = {
+                        IconButton(onClick = { clipboard()?.let { enter(it) } }) {
+                            Icon(painterResource(R.drawable.ic_paste), contentDescription = stringResource(R.string.home_paste))
+                        }
+                    },
+                    label = { Text(stringResource(R.string.home_address)) },
+                    placeholder = { Text(stringResource(R.string.home_address_example)) },
+                    supportingText = {
+                        Text(
+                            stringResource(
+                                when {
+                                    unclear -> R.string.home_bad_link
+                                    found -> R.string.home_link_found
+                                    else -> R.string.home_address_note
+                                },
+                            ),
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { save() }),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                PillButton(
+                    stringResource(R.string.home_save), { save() }, Modifier.fillMaxWidth(), main = true, enabled = draft.isNotBlank(),
+                )
+                if (saved.isNotBlank()) {
+                    PillButton(stringResource(R.string.cancel), { editing = false }, Modifier.fillMaxWidth())
+                }
+            }
         }
     }
 }
+
+/** The saved place, what to do with a short link, or the field to type in. */
+private enum class AddressFace { SAVED, LINK, FIELD }
 
 /** What to do with a short link, in place of the field, so nobody takes it for saved. */
 @Composable
