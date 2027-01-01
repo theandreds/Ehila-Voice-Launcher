@@ -83,8 +83,13 @@ internal fun Guide(
 
     val home = animateFloatAsState(if (step == GuideStep.WELCOME || step == GuideStep.READY) 1f else 0f, tween(700), label = "light")
     Box(Modifier.fillMaxSize()) {
-        MicrophoneLight(1f, { loudness.value }, { home.value * handover.progress }, { handover.orb?.center })
-        LavaLight({ loudness.value }, quiet = true, share = { 1f - home.value })
+        LavaLight(
+            loudness = { loudness.value },
+            quiet = true,
+            microphone = Lamp(1f) { handover.orb?.center },
+            home = { home.value },
+            shown = { 1f - home.value * (1f - handover.progress) },
+        )
         Column(
             Modifier
                 .fillMaxSize()
@@ -203,7 +208,6 @@ private fun Welcome(loudness: State<Float>, onNext: () -> Unit) {
             Text(
                 stringResource(R.string.guide_welcome_text),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 8.dp, bottom = 18.dp),
             )
@@ -266,7 +270,6 @@ private fun Ready(
             Text(
                 if (microphone) stringResource(R.string.guide_ready_text, phrase) else stringResource(R.string.guide_ready_no_mic),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp),
             )

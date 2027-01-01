@@ -165,17 +165,20 @@ internal fun MainPages(
         val handover = LocalHandover.current
         // 1 on the home page, 0 on the others, and in between while swiping.
         val homeShare = { (1f - abs(pager.currentPage + pager.currentPageOffsetFraction)).coerceIn(0f, 1f) }
-        MicrophoneLight(
-            strength = when {
-                status == ListenerStatus.Listening -> 1f
-                status.isActive -> 0.5f
-                else -> 0.14f
-            },
+        LavaLight(
             loudness = { loudness.value },
-            share = { homeShare() * handover.progress },
-            source = { handover.orb?.center },
+            microphone = Lamp(
+                strength = when {
+                    status == ListenerStatus.Listening -> 1f
+                    status.isActive -> 0.5f
+                    else -> 0.14f
+                },
+                source = { handover.orb?.center },
+            ),
+            home = homeShare,
+            // Only the opening, which leads to the home page, keeps it back.
+            shown = { 1f - homeShare() * (1f - handover.progress) },
         )
-        LavaLight(loudness = { loudness.value }, share = { 1f - homeShare() })
         CompositionLocalProvider(LocalOptionFinder provides finder, LocalEntrances provides true, LocalTourMarks provides marks) {
             HorizontalPager(state = pager, beyondViewportPageCount = neighbours, modifier = Modifier.fillMaxSize()) { page ->
                 Page {

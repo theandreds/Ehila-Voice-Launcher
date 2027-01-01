@@ -136,7 +136,6 @@ internal fun HomePage(
                 Text(
                     shownDetail,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -145,7 +144,6 @@ internal fun HomePage(
         Text(
             hint,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.appear(3),
         )
         Spacer(Modifier.height(4.dp))

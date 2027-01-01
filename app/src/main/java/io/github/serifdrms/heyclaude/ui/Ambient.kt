@@ -32,70 +32,86 @@ import io.github.serifdrms.heyclaude.ui.theme.Look
 import kotlin.math.sin
 import kotlinx.coroutines.flow.collectLatest
 
-/**
- * The home page's background. The only light comes from [source], the microphone, and reaches out
- * over the page from there. [share] is how much of the home page is in view.
- */
-@Composable
-internal fun MicrophoneLight(strength: Float, loudness: () -> Float, share: () -> Float, source: () -> Offset?) {
-    val look = LocalLook.current
-    val power = animateFloatAsState(strength, tween(900, easing = FastOutSlowInEasing), label = "power")
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    Canvas(Modifier.fillMaxSize()) {
-        drawRect(look.background)
-        val from = source() ?: return@Canvas
-        val light = share() * power.value
-        // On a light page only strong colour reads as light; pale tones vanish.
-        val haze = if (dark) look.glowDeep else look.accentEnd
-        softLight(haze, (if (dark) 0.5f else 0.62f) * light, from, size.width * (1.25f + 0.3f * loudness()))
-        softLight(look.accentStart, (if (dark) 0.16f else 0.26f) * light, from, size.width * (0.85f + 0.3f * loudness()))
-    }
-}
+/** How fast the lava flows, and how much faster a loud voice makes it. */
+private const val FLOW = 1f
+private const val FLOW_VOICE = 1.2f
+
+/** Broad soft shapes look just as smooth with half the frames, and cost half the battery. */
+private const val FRAME_SECONDS = 0.03f
+
+/** The microphone on the home page as a source of light: where it is and how strongly it shines. */
+internal class Lamp(val strength: Float, val source: () -> Offset?)
 
 /**
- * Wide zones of dark and bright colour that slowly flow into each other, with a fine film grain,
- * like the wax in a lava lamp seen from very near. They move by themselves; a voice makes them a
- * little faster and brighter. With [quiet] no zone gets very bright, for pages with text all over
- * the background instead of on cards.
+ * The background of every page: wide zones of dark and bright colour that flow into each other,
+ * with a fine film grain, like the wax in a lava lamp seen from very near. They move by themselves;
+ * a voice makes them faster and brighter.
+ *
+ * On the home page, of which [home] is in view, the zones get their light from the [microphone]:
+ * they gather and glow around it while the app listens, and are dim when it doesn't. With [quiet]
+ * no zone gets very bright, for pages with text all over the background instead of on cards.
+ * [shown] fades it all in.
  */
 @Composable
-internal fun LavaLight(loudness: () -> Float, quiet: Boolean = false, share: () -> Float = { 1f }) {
+internal fun LavaLight(
+    loudness: () -> Float,
+    quiet: Boolean = false,
+    microphone: Lamp? = null,
+    home: () -> Float = { 0f },
+    shown: () -> Float = { 1f },
+) {
     val look = LocalLook.current
     val wax = remember(look) { Wax(look) }
     val loud by rememberUpdatedState(loudness)
-    val visible by rememberUpdatedState(share)
-    val lamp = remember { createLamp() }
+    val visible by rememberUpdatedState(shown)
+    val shader = remember { createLamp() }
+    val power = animateFloatAsState(microphone?.strength ?: 0f, tween(900, easing = FastOutSlowInEasing), label = "power")
 
-    // Time runs faster with the voice. Adding it up frame by frame avoids any jump in position.
+    // Time runs faster with the voice. Adding it up step by step avoids any jump in position.
+    // Frames only come while the app is on screen, so it costs nothing in the background.
     var time by remember { mutableFloatStateOf(160f) }
     LaunchedEffect(Unit) {
-        // Stands still, and costs nothing, while it can't be seen.
         snapshotFlow { visible() > 0f }.collectLatest { seen ->
             var last = 0L
             while (seen) {
                 withFrameNanos { now ->
-                    val passed = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtMost(0.1f)
-                    last = now
-                    time += passed * (0.45f + 0.9f * loud())
+                    val passed = (now - last) / 1e9f
+                    if (last == 0L) {
+                        last = now
+                    } else if (passed >= FRAME_SECONDS) {
+                        last = now
+                        time += passed.coerceAtMost(0.1f) * (FLOW + FLOW_VOICE * loud())
+                    }
                 }
             }
         }
     }
 
     Canvas(Modifier.fillMaxSize()) {
-        val amount = share()
+        drawRect(look.background)
+        val amount = shown()
         if (amount <= 0f) return@Canvas
-        if (lamp == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            simpleLava(wax, time, amount, quiet)
+        val voice = loudness()
+        val from = microphone?.source?.invoke()
+        val near = if (from == null) 0f else home()
+        if (shader == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            simpleLava(wax, time, amount, quiet, near, power.value)
         } else {
-            drawLava(lamp as RuntimeShader, wax, time, amount, loudness(), quiet)
+            drawLava(shader as RuntimeShader, wax, time, amount, voice, quiet, near, from ?: Offset.Zero, power.value)
+        }
+        if (from != null && near > 0f) {
+            val light = amount * near * power.value
+            // On a light page only strong colour reads as light; pale tones vanish.
+            val haze = if (wax.dark) look.glowDeep else look.accentEnd
+            softLight(haze, (if (wax.dark) 0.34f else 0.5f) * light, from, size.width * (0.95f + 0.3f * voice))
+            softLight(look.accentStart, (if (wax.dark) 0.14f else 0.22f) * light, from, size.width * (0.7f + 0.3f * voice))
         }
     }
 }
 
 /** The colours of the lava, all taken from the theme, whatever its two accent colours are. */
 private class Wax(look: Look) {
-    private val dark = look.background.luminance() < 0.5f
+    val dark = look.background.luminance() < 0.5f
 
     /** Between the lights: never plain black or grey, but a shade of the theme's own colour. */
     val ground = lerp(look.background, look.accentStart, if (dark) 0.13f else 0.1f)
@@ -136,13 +152,19 @@ private fun createLamp(): Any? {
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun DrawScope.drawLava(lamp: RuntimeShader, wax: Wax, time: Float, share: Float, voice: Float, quiet: Boolean) {
+private fun DrawScope.drawLava(
+    lamp: RuntimeShader, wax: Wax, time: Float, share: Float, voice: Float, quiet: Boolean,
+    home: Float, source: Offset, power: Float,
+) {
     lamp.setFloatUniform("size", size.width, size.height)
     lamp.setFloatUniform("time", time)
     lamp.setFloatUniform("share", share)
     lamp.setFloatUniform("voice", voice)
     lamp.setFloatUniform("calm", wax.calm)
     lamp.setFloatUniform("full", if (quiet) wax.calm else 1f)
+    lamp.setFloatUniform("home", home)
+    lamp.setFloatUniform("source", source.x, source.y)
+    lamp.setFloatUniform("power", power)
     lamp.setColorUniform("ground", wax.ground.toArgb())
     lamp.setColorUniform("first", wax.first.toArgb())
     lamp.setColorUniform("second", wax.second.toArgb())
@@ -151,15 +173,18 @@ private fun DrawScope.drawLava(lamp: RuntimeShader, wax: Wax, time: Float, share
 }
 
 /** Much the same with a few wide soft lights, without the grain, for Android versions before 13. */
-private fun DrawScope.simpleLava(wax: Wax, time: Float, share: Float, quiet: Boolean) {
+private fun DrawScope.simpleLava(wax: Wax, time: Float, share: Float, quiet: Boolean, home: Float, power: Float) {
     drawRect(wax.ground, alpha = share)
+    val lit = share * (1f + (0.45f + 0.55f * power - 1f) * home)
     fun light(color: Color, strength: Float, x: Float, y: Float, radius: Float) =
-        softLight(color, strength * share, Offset(size.width * x, size.height * y), size.width * radius)
+        softLight(color, strength * lit, Offset(size.width * x, size.height * y), size.width * radius)
 
+    // On the home page the text is in the middle, so the bright light keeps to the bottom.
     val bright = if (quiet) wax.calm else 1f
+    val above = bright + (wax.calm - bright) * home
     light(wax.first, 0.6f, 0.1f + 0.2f * sin(time * 0.11f), 0.34f + 0.2f * sin(time * 0.09f + 1f), 1.1f)
     light(wax.first, 0.9f, 0.8f + 0.2f * sin(time * 0.10f + 2f), 0.7f + 0.25f * sin(time * 0.08f), 1.2f)
-    light(wax.second, 0.95f * bright, 1f + 0.12f * sin(time * 0.12f + 1f), 0.2f + 0.16f * sin(time * 0.1f), 0.8f)
+    light(wax.second, 0.95f * above, 1f + 0.12f * sin(time * 0.12f + 1f), 0.2f + 0.16f * sin(time * 0.1f), 0.8f)
     light(wax.second, 0.8f * bright, 0.85f + 0.15f * sin(time * 0.09f), 0.9f + 0.12f * sin(time * 0.11f + 3f), 0.8f)
     light(wax.pale, 0.8f * bright * bright, 0.95f + 0.1f * sin(time * 0.1f + 4f), 1f + 0.1f * sin(time * 0.13f), 0.5f)
 }
@@ -171,6 +196,9 @@ uniform float share;
 uniform float voice;
 uniform float calm;
 uniform float full;
+uniform float home;
+uniform float2 source;
+uniform float power;
 layout(color) uniform half4 ground;
 layout(color) uniform half4 first;
 layout(color) uniform half4 second;
@@ -184,12 +212,19 @@ half4 main(float2 p) {
     q += 0.13 * sin(q.yx * float2(2.9, 2.3) + float2(-0.11, 0.15) * time + float2(2.0, 0.6));
     float broad = sin(1.5 * q.x + 2.5 * q.y + 0.16 * time);
     float cross = sin(2.2 * q.x - 1.7 * q.y - 0.12 * time + 1.1);
-    float lit = smoothstep(-0.8, 0.95, 0.85 * broad + 0.3 * cross + 0.35 * voice);
+    // On the home page the microphone draws the zones together and lights them.
+    float2 away = at - source / size.x;
+    float halo = home * power * exp(-3.5 * dot(away, away));
+    float lit = smoothstep(-0.8, 0.95, 0.85 * broad + 0.3 * cross + 0.35 * voice + 0.7 * halo);
+    lit *= mix(1.0, 0.45 + 0.55 * power, home);
     float warm = smoothstep(-0.35, 1.15, 0.5 * broad + 0.65 * cross + 0.3 * voice);
     float white = smoothstep(0.3, 1.6, 0.75 * broad - 0.75 * cross + 0.25 * voice);
     // Text starts at the left edge, and titles reach furthest, so the brightest light keeps to the right.
     float clear = at.x + 0.25 * (q.x - at.x) - 0.2 * (1.0 - smoothstep(0.2, 0.7, at.y));
     float room = mix(calm, full, smoothstep(0.3, 1.0, clear));
+    // The home page has its text in the middle. Further down there is room for more light, though
+    // never more than the microphone gives.
+    room = mix(room, mix(calm, full, smoothstep(1.3, 2.0, at.y) * (0.2 + 0.4 * power)), home);
     // Nearly white only low on the page, away from the title.
     white *= smoothstep(0.5, 1.5, at.y);
     float3 color = mix(float3(ground.rgb), float3(first.rgb), lit * sqrt(room));

@@ -15,7 +15,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - More depth in the same look: cards, buttons and the navigation bar lie above the page with a soft shadow and a lit upper edge, while the search field and the tracks of switches are set into it.
 - The app starts with the amber theme again. A theme chosen before stays; where none was ever chosen, the colours change from violet to amber.
 - Languages are listed without flags, each set apart by a thin line.
-- The moving background is now made of wide zones, from nearly black to nearly white in the shades of the theme, that flow into each other under a fine film grain. It stays darker where there is text, and headings on it are easier to read.
+- The moving background is now made of wide zones, from nearly black to nearly white in the shades of the theme, that flow into each other under a fine film grain. It stays darker where there is text, and headings on it are easier to read. It is on the home page too, where the zones gather around the microphone and light up while it listens.
 
 ## 0.7.0
 

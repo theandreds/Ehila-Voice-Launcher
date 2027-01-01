@@ -51,7 +51,7 @@ The service and the screens don't know each other. They meet in `ListenerState`,
 | `Guide`, `Tour`, `TrainScreen`, `Intro` | First start, quick tour, voice training, opening animation |
 | `Components`, `Controls`, `Section`, `Motion`, `Entrance` | Building blocks. Look here before writing a new button, slider or animation |
 | `Relief` | Depth: the shadows, lit edges and sunken tracks that cards and controls share |
-| `Hero`, `Ambient` | The microphone's light and the lava lamp behind the other pages |
+| `Hero`, `Ambient` | The microphone's light and the lava lamp behind every page |
 | `Options`, `OptionSearch`, `SettingsSearch` | The list of searchable options, the matching, and the search bar |
 | `theme/Look`, `theme/Theme` | The chosen theme and its colours; light and dark schemes, typography |
 
