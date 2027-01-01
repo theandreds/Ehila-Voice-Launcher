@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -44,7 +45,7 @@ internal fun HoursChoice(settings: AppSettings) {
             settings.hoursOn = it
         }
         AnimatedVisibility(on) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp)) {
                 PillButton(stringResource(R.string.hours_from, clock(from)), { choosingFrom = true })
                 PillButton(stringResource(R.string.hours_until, clock(until)), { choosingUntil = true })
             }
@@ -76,7 +77,7 @@ internal fun IdleChoice(settings: AppSettings) {
             settings.idlePause = it
         }
         AnimatedVisibility(on) {
-            Column {
+            Column(Modifier.padding(bottom = 7.dp)) {
                 Text(stringResource(R.string.idle_label, minutes), style = MaterialTheme.typography.titleSmall)
                 NumberSlider(
                     AppSettings.IDLE_STOPS, minutes,

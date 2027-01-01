@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,11 +13,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -42,11 +45,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -267,14 +275,38 @@ internal fun MainPages(
     }
 }
 
+/** Scrolled content fades out before it reaches the clock and the symbols at the top of the screen. */
+@Composable
+private fun Modifier.fadeUnderStatusBar(scroll: ScrollState): Modifier {
+    val bar = WindowInsets.statusBars.getTop(LocalDensity.current).toFloat()
+    return this
+        // The separate layer is only paid for while there is something to fade.
+        .graphicsLayer {
+            compositingStrategy = if (scroll.value > 0) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+        }
+        .drawWithContent {
+            drawContent()
+            if (scroll.value > 0) {
+                val end = bar + 20.dp.toPx()
+                drawRect(
+                    Brush.verticalGradient(0f to Color.Transparent, bar / end to Color.Transparent, 1f to Color.Black, endY = end),
+                    size = Size(size.width, end),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
+}
+
 /** A scrolling page that leaves room for the status bar and the navigation pill. */
 @Composable
 private fun Page(content: @Composable ColumnScope.() -> Unit) {
+    val scroll = rememberScrollState()
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .fadeUnderStatusBar(scroll)
+            .verticalScroll(scroll)
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 18.dp)

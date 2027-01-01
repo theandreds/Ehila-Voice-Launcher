@@ -58,32 +58,33 @@ internal object Support {
 internal fun SupportPanel() {
     val context = LocalContext.current
     Panel {
-        Label(stringResource(R.string.support_title), stringResource(R.string.support_desc))
+        Explanation(stringResource(R.string.support_title), stringResource(R.string.support_desc))
         Support.install?.let { link ->
             val message = stringResource(R.string.share_message, link)
-            ActionRow(
-                R.drawable.ic_share,
-                stringResource(R.string.share_send),
-                stringResource(R.string.share_send_desc),
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message)
-                    context.startActivity(Intent.createChooser(send, null))
-                },
-            )
-            QrRow(link)
-        }
-        if (Support.install != null && Support.donations.isNotEmpty()) {
-            Hairline()
+            Entry {
+                ActionRow(
+                    R.drawable.ic_share,
+                    stringResource(R.string.share_send),
+                    stringResource(R.string.share_send_desc),
+                    onClick = {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message)
+                        context.startActivity(Intent.createChooser(send, null))
+                    },
+                )
+            }
+            Entry { QrRow(link) }
         }
         Support.donations.forEach { (name, address) ->
-            ActionRow(
-                R.drawable.ic_heart,
-                stringResource(R.string.donate_with, name),
-                stringResource(R.string.donate_desc),
-                onClick = {
-                    if (!context.open(Intent.ACTION_VIEW, address)) Toast.makeText(context, address, Toast.LENGTH_LONG).show()
-                },
-            )
+            Entry {
+                ActionRow(
+                    R.drawable.ic_heart,
+                    stringResource(R.string.donate_with, name),
+                    stringResource(R.string.donate_desc),
+                    onClick = {
+                        if (!context.open(Intent.ACTION_VIEW, address)) Toast.makeText(context, address, Toast.LENGTH_LONG).show()
+                    },
+                )
+            }
         }
     }
 }

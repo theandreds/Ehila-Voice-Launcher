@@ -168,45 +168,49 @@ internal fun SetupSteps(steps: List<SetupStep>, setup: SetupState, shizuku: Shiz
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { onChanged() }
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        steps.forEach { step ->
-            when (step) {
-                SetupStep.MICROPHONE -> SetupRow(
-                    R.drawable.ic_mic, R.string.setup_mic, stringResource(R.string.setup_mic_desc),
-                    setup.microphone, R.string.grant,
-                ) { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
-                SetupStep.NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    SetupRow(
-                        R.drawable.ic_bell, R.string.setup_notifications, stringResource(R.string.setup_notifications_desc),
-                        setup.notifications, R.string.grant,
-                    ) { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
-                }
-                SetupStep.BATTERY -> SetupRow(
-                    R.drawable.ic_battery, R.string.setup_battery, stringResource(R.string.setup_battery_desc),
-                    setup.battery, R.string.open_settings,
-                ) {
-                    context.open(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:${context.packageName}")
-                }
-                SetupStep.CLAUDE -> SetupRow(
-                    R.drawable.ic_chat, R.string.setup_claude, stringResource(R.string.setup_claude_desc),
-                    setup.claudeInstalled, R.string.open_store,
-                ) { context.openStore(ClaudeLauncher.PACKAGE) }
-                SetupStep.ASSISTANT -> SetupRow(
-                    R.drawable.ic_spark, R.string.setup_assistant,
-                    stringResource(
-                        if (setup.claudeIsAssistant == null) R.string.setup_assistant_unknown else R.string.setup_assistant_desc,
-                    ),
-                    setup.claudeIsAssistant == true, R.string.open_settings,
-                ) {
-                    if (!context.open(Settings.ACTION_VOICE_INPUT_SETTINGS)) {
-                        context.open(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+    Column(verticalArrangement = Arrangement.spacedBy(if (LocalInSection.current) EntryGap else 14.dp)) {
+        // Older Android versions show notifications without asking.
+        val asked = steps.filter { it != SetupStep.NOTIFICATIONS || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
+        asked.forEach { step ->
+            Entry(tall = true) {
+                when (step) {
+                    SetupStep.MICROPHONE -> SetupRow(
+                        R.drawable.ic_mic, R.string.setup_mic, stringResource(R.string.setup_mic_desc),
+                        setup.microphone, R.string.grant,
+                    ) { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+                    SetupStep.NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        SetupRow(
+                            R.drawable.ic_bell, R.string.setup_notifications, stringResource(R.string.setup_notifications_desc),
+                            setup.notifications, R.string.grant,
+                        ) { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
                     }
+                    SetupStep.BATTERY -> SetupRow(
+                        R.drawable.ic_battery, R.string.setup_battery, stringResource(R.string.setup_battery_desc),
+                        setup.battery, R.string.open_settings,
+                    ) {
+                        context.open(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:${context.packageName}")
+                    }
+                    SetupStep.CLAUDE -> SetupRow(
+                        R.drawable.ic_chat, R.string.setup_claude, stringResource(R.string.setup_claude_desc),
+                        setup.claudeInstalled, R.string.open_store,
+                    ) { context.openStore(ClaudeLauncher.PACKAGE) }
+                    SetupStep.ASSISTANT -> SetupRow(
+                        R.drawable.ic_spark, R.string.setup_assistant,
+                        stringResource(
+                            if (setup.claudeIsAssistant == null) R.string.setup_assistant_unknown else R.string.setup_assistant_desc,
+                        ),
+                        setup.claudeIsAssistant == true, R.string.open_settings,
+                    ) {
+                        if (!context.open(Settings.ACTION_VOICE_INPUT_SETTINGS)) {
+                            context.open(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+                        }
+                    }
+                    SetupStep.SHIZUKU -> ShizukuRow(shizuku)
+                    SetupStep.OVERLAY -> SetupRow(
+                        R.drawable.ic_layers, R.string.setup_overlay, stringResource(R.string.setup_overlay_desc),
+                        setup.overlay, R.string.open_settings,
+                    ) { context.open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}") }
                 }
-                SetupStep.SHIZUKU -> ShizukuRow(shizuku)
-                SetupStep.OVERLAY -> SetupRow(
-                    R.drawable.ic_layers, R.string.setup_overlay, stringResource(R.string.setup_overlay_desc),
-                    setup.overlay, R.string.open_settings,
-                ) { context.open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}") }
             }
         }
     }

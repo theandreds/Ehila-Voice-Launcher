@@ -24,7 +24,7 @@ private const val AUTHOR = "andreds"
 @Composable
 internal fun AboutPanel() {
     Panel {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
             Icon(
                 painterResource(R.drawable.ic_logo),
                 contentDescription = null,
@@ -49,7 +49,6 @@ internal fun AboutPanel() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Hairline()
         Fact(R.drawable.ic_lock, R.string.about_privacy, R.string.footer_privacy)
         Fact(R.drawable.ic_info, R.string.about_unofficial, R.string.footer_unofficial)
         Fact(R.drawable.ic_code, R.string.about_source, R.string.footer_credit)
@@ -58,5 +57,5 @@ internal fun AboutPanel() {
 
 @Composable
 private fun Fact(@DrawableRes icon: Int, @StringRes title: Int, @StringRes text: Int) {
-    Label(stringResource(title), stringResource(text), Modifier.enter(Entrance.SLIDE), icon)
+    Entry(tall = true) { Label(stringResource(title), stringResource(text), Modifier.enter(Entrance.SLIDE), icon) }
 }

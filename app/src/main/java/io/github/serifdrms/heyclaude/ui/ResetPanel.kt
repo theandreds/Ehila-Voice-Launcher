@@ -30,12 +30,14 @@ internal fun ResetPanel(onReset: () -> Unit) {
     var asking by remember { mutableStateOf(false) }
 
     Panel {
-        ActionRow(
-            R.drawable.ic_reset,
-            stringResource(R.string.reset_title),
-            stringResource(R.string.reset_desc),
-            onClick = { asking = true },
-        )
+        Entry {
+            ActionRow(
+                R.drawable.ic_reset,
+                stringResource(R.string.reset_title),
+                stringResource(R.string.reset_desc),
+                onClick = { asking = true },
+            )
+        }
     }
     if (!asking) return
 

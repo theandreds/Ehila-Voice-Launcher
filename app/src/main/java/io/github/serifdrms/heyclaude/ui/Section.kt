@@ -12,8 +12,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,7 +34,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -64,7 +63,6 @@ internal enum class Section(@DrawableRes val icon: Int, @StringRes val title: In
 }
 
 private val GroupShape = RoundedCornerShape(28.dp)
-private val WellShape = RoundedCornerShape(20.dp)
 
 /** True inside an open section, where a [Panel] is a part of the section and not a card of its own. */
 internal val LocalInSection = staticCompositionLocalOf { false }
@@ -104,7 +102,7 @@ internal fun GroupTitle(@StringRes title: Int, top: Dp = 12.dp) {
 
 /**
  * A line in the card of its group. Open, it takes on the accent colour, and what belongs to it
- * lies below in a part set into the card.
+ * lies below, each [Entry] set into the card.
  */
 @Composable
 internal fun SettingsSection(section: Section, first: Boolean = false, content: @Composable () -> Unit) {
@@ -153,11 +151,8 @@ internal fun SettingsSection(section: Section, first: Boolean = false, content: 
         ) {
             CompositionLocalProvider(LocalInSection provides true) {
                 Column(
-                    Modifier
-                        .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
-                        .clip(WellShape)
-                        .background(scheme.background.copy(alpha = 0.5f))
-                        .inset(WellShape),
+                    verticalArrangement = Arrangement.spacedBy(EntryGap),
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
                 ) { content() }
             }
         }

@@ -111,17 +111,8 @@ internal fun Panel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalInSection.current) {
-        // Part of an open section: only a line sets it apart from what is above.
-        Column(modifier.fillMaxWidth()) {
-            Hairline()
-            Column(
-                Modifier
-                    .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
-                    .padding(horizontal = 14.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                content = content,
-            )
-        }
+        // Part of an open section: its entries stand on their own, see [Entry].
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(EntryGap), content = content)
         return
     }
     Surface(
@@ -143,6 +134,43 @@ internal fun Panel(
             content = content,
         )
     }
+}
+
+/** Between the entries of an open section. */
+internal val EntryGap = 6.dp
+
+private val EntryShape = RoundedCornerShape(20.dp)
+
+/**
+ * One option with everything that belongs to it, such as the hours below their switch. In an open
+ * settings section it is set into the card, apart from its neighbours; elsewhere it adds nothing.
+ * Tappable rows bring some height of their own; [tall] makes up for it where there are none.
+ */
+@Composable
+internal fun Entry(modifier: Modifier = Modifier, tall: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val arrangement = Arrangement.spacedBy(14.dp)
+    if (!LocalInSection.current) {
+        Column(modifier, verticalArrangement = arrangement, content = content)
+        return
+    }
+    Column(
+        verticalArrangement = arrangement,
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(EntryShape)
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.5f))
+            .inset(EntryShape)
+            .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
+            .padding(horizontal = 14.dp, vertical = if (tall) 14.dp else 7.dp),
+        content = content,
+    )
+}
+
+/** What a panel is about, above its entries. In an open section it lines up with their text. */
+@Composable
+internal fun Explanation(title: String, text: String) {
+    val inset = if (LocalInSection.current) Modifier.padding(horizontal = 14.dp, vertical = 8.dp) else Modifier
+    Label(title, text, inset)
 }
 
 /** Asks before something is skipped, and says where to find it again. */
@@ -211,10 +239,9 @@ internal fun PillButton(
     }
 }
 
-/** A title with its explanation. Inside an open settings section it goes without the [icon], to stay calm. */
 @Composable
 internal fun Label(title: String, description: String?, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
-    if (icon != null && !LocalInSection.current) {
+    if (icon != null) {
         Row(modifier, verticalAlignment = Alignment.CenterVertically) {
             SettingIcon(icon)
             Spacer(Modifier.width(14.dp))
@@ -286,7 +313,7 @@ internal fun ChoiceRow(
             GradientRadio(selected)
             Spacer(Modifier.width(14.dp))
             Label(title, description, Modifier.weight(1f))
-            if (icon != null && !LocalInSection.current) {
+            if (icon != null) {
                 Spacer(Modifier.width(12.dp))
                 SettingIcon(icon)
             }

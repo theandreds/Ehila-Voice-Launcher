@@ -57,7 +57,7 @@ The service and the screens don't know each other. They meet in `ListenerState`,
 
 ## Recipes
 
-**A setting.** Add a key and a property to `AppSettings`, and list the key under `PORTABLE` if it should go into a backup. Show it in `SettingsPage`, usually as a `ToggleRow`. Add it to `Option` so the search finds it, and mark its row with `Modifier.findable(...)`.
+**A setting.** Add a key and a property to `AppSettings`, and list the key under `PORTABLE` if it should go into a backup. Show it in `SettingsPage`, usually as a `ToggleRow` inside an `Entry`. Add it to `Option` so the search finds it, and mark its row with `Modifier.findable(...)`.
 
 **A voice command.** Add it to `VoiceCommand` and say what it does in `VoiceCommands.launch`. Describe it in `VoiceCommand.texts` (`ui/Commands.kt`) and add an `Option`. The compiler points out what is missing. If it opens another app, list that app under `<queries>` in the manifest.
 

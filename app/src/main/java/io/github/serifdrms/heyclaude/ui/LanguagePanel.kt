@@ -64,17 +64,19 @@ internal fun LanguagePanel() {
     }
 
     Panel {
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            ChoiceRow(
-                stringResource(R.string.language_auto),
-                stringResource(R.string.language_auto_desc, systemLanguage().name),
-                selected = chosen == null,
-                onClick = { choose(null) },
-                icon = R.drawable.ic_phone,
-            )
-            Languages.forEach { language ->
-                Hairline()
-                ChoiceRow(language.name, null, selected = language == chosen, onClick = { choose(language.tag) })
+        Entry {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                ChoiceRow(
+                    stringResource(R.string.language_auto),
+                    stringResource(R.string.language_auto_desc, systemLanguage().name),
+                    selected = chosen == null,
+                    onClick = { choose(null) },
+                    icon = R.drawable.ic_phone,
+                )
+                Languages.forEach { language ->
+                    Hairline()
+                    ChoiceRow(language.name, null, selected = language == chosen, onClick = { choose(language.tag) })
+                }
             }
         }
     }

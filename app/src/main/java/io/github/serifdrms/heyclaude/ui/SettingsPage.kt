@@ -107,14 +107,18 @@ internal fun SettingsPage(
 @Composable
 private fun HelpPanel(onGuide: () -> Unit, onTour: () -> Unit) {
     Panel {
-        ActionRow(
-            R.drawable.ic_list, stringResource(R.string.help_guide), stringResource(R.string.help_guide_desc),
-            onClick = onGuide,
-        )
-        ActionRow(
-            R.drawable.ic_compass, stringResource(R.string.help_tour), stringResource(R.string.help_tour_desc),
-            onClick = onTour,
-        )
+        Entry {
+            ActionRow(
+                R.drawable.ic_list, stringResource(R.string.help_guide), stringResource(R.string.help_guide_desc),
+                onClick = onGuide,
+            )
+        }
+        Entry {
+            ActionRow(
+                R.drawable.ic_compass, stringResource(R.string.help_tour), stringResource(R.string.help_tour_desc),
+                onClick = onTour,
+            )
+        }
     }
 }
 
@@ -156,27 +160,30 @@ private fun OpeningPanel(method: LaunchMethod, shizuku: ShizukuStatus, onChoose:
     }
 
     Panel {
-        LaunchMethodChoice(
-            method,
-            stringResource(
-                if (shizuku == ShizukuStatus.READY) R.string.launch_voice_desc else R.string.launch_voice_needs_shizuku,
-            ),
-            onChoose,
-        )
-        Hairline()
-        Box(Modifier.findable(Option.OPENING_TEST)) {
-            Label(stringResource(R.string.launch_test_title), stringResource(R.string.launch_test_desc), icon = R.drawable.ic_flask)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PillButton(stringResource(R.string.launch_test_now), { test(0) })
-            PillButton(stringResource(R.string.launch_test_delayed), { test(5_000) })
-        }
-        if (tested) {
-            Text(
-                resultText(result),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+        Entry {
+            LaunchMethodChoice(
+                method,
+                stringResource(
+                    if (shizuku == ShizukuStatus.READY) R.string.launch_voice_desc else R.string.launch_voice_needs_shizuku,
+                ),
+                onChoose,
             )
+        }
+        Entry(tall = true) {
+            Box(Modifier.findable(Option.OPENING_TEST)) {
+                Label(stringResource(R.string.launch_test_title), stringResource(R.string.launch_test_desc), icon = R.drawable.ic_flask)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillButton(stringResource(R.string.launch_test_now), { test(0) })
+                PillButton(stringResource(R.string.launch_test_delayed), { test(5_000) })
+            }
+            if (tested) {
+                Text(
+                    resultText(result),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
@@ -186,13 +193,15 @@ private fun OpeningPanel(method: LaunchMethod, shizuku: ShizukuStatus, onChoose:
 private fun CarPanel(settings: AppSettings, shizuku: ShizukuStatus) {
     var automatic by remember { mutableStateOf(settings.carAuto) }
     Panel {
-        ToggleRow(
-            stringResource(R.string.car_auto_title),
-            stringResource(if (shizuku == ShizukuStatus.READY) R.string.car_auto_desc else R.string.car_auto_needs_shizuku),
-            automatic, R.drawable.ic_navigation,
-        ) {
-            automatic = it
-            settings.carAuto = it
+        Entry {
+            ToggleRow(
+                stringResource(R.string.car_auto_title),
+                stringResource(if (shizuku == ShizukuStatus.READY) R.string.car_auto_desc else R.string.car_auto_needs_shizuku),
+                automatic, R.drawable.ic_navigation,
+            ) {
+                automatic = it
+                settings.carAuto = it
+            }
         }
     }
 }
@@ -206,36 +215,43 @@ private fun BehaviourPanel(settings: AppSettings) {
     var cooldown by remember { mutableIntStateOf(settings.cooldownSeconds) }
 
     Panel {
-        Box(Modifier.findable(Option.LOCKED)) {
-            ToggleRow(stringResource(R.string.locked_title), stringResource(R.string.locked_desc), locked, R.drawable.ic_lock) {
-                locked = it
-                settings.listenWhenLocked = it
-                ListenerService.recheck(context)
+        Entry {
+            Box(Modifier.findable(Option.LOCKED)) {
+                ToggleRow(stringResource(R.string.locked_title), stringResource(R.string.locked_desc), locked, R.drawable.ic_lock) {
+                    locked = it
+                    settings.listenWhenLocked = it
+                    ListenerService.recheck(context)
+                }
             }
         }
-        Box(Modifier.findable(Option.HOURS)) { HoursChoice(settings) }
-        Box(Modifier.findable(Option.IDLE)) { IdleChoice(settings) }
-        Box(Modifier.findable(Option.AUTO_START)) {
-            ToggleRow(
-                stringResource(R.string.auto_start_title), stringResource(R.string.auto_start_desc),
-                autoStart, R.drawable.ic_power,
-            ) {
-                autoStart = it
-                settings.autoStart = it
+        Entry { Box(Modifier.findable(Option.HOURS)) { HoursChoice(settings) } }
+        Entry { Box(Modifier.findable(Option.IDLE)) { IdleChoice(settings) } }
+        Entry {
+            Box(Modifier.findable(Option.AUTO_START)) {
+                ToggleRow(
+                    stringResource(R.string.auto_start_title), stringResource(R.string.auto_start_desc),
+                    autoStart, R.drawable.ic_power,
+                ) {
+                    autoStart = it
+                    settings.autoStart = it
+                }
             }
         }
-        Box(Modifier.findable(Option.VIBRATE)) {
-            ToggleRow(stringResource(R.string.vibrate_title), stringResource(R.string.vibrate_desc), vibrate, R.drawable.ic_vibration) {
-                vibrate = it
-                settings.vibrate = it
+        Entry {
+            Box(Modifier.findable(Option.VIBRATE)) {
+                ToggleRow(stringResource(R.string.vibrate_title), stringResource(R.string.vibrate_desc), vibrate, R.drawable.ic_vibration) {
+                    vibrate = it
+                    settings.vibrate = it
+                }
             }
         }
-        Box(Modifier.findable(Option.GLOW)) { GlowChoice(settings) }
-        Hairline()
-        Box(Modifier.findable(Option.COOLDOWN)) {
-            Label(stringResource(R.string.cooldown_label, cooldown), stringResource(R.string.cooldown_desc), icon = R.drawable.ic_timer)
+        Entry { Box(Modifier.findable(Option.GLOW)) { GlowChoice(settings) } }
+        Entry(tall = true) {
+            Box(Modifier.findable(Option.COOLDOWN)) {
+                Label(stringResource(R.string.cooldown_label, cooldown), stringResource(R.string.cooldown_desc), icon = R.drawable.ic_timer)
+            }
+            NumberSlider(AppSettings.COOLDOWN_STOPS, cooldown, onChange = { cooldown = it }, onFinished = { settings.cooldownSeconds = cooldown })
         }
-        NumberSlider(AppSettings.COOLDOWN_STOPS, cooldown, onChange = { cooldown = it }, onFinished = { settings.cooldownSeconds = cooldown })
     }
 }
 
@@ -260,7 +276,7 @@ private fun GlowChoice(settings: AppSettings) {
         ToggleRow(
             stringResource(R.string.glow_title), stringResource(R.string.glow_desc), mode != GlowMode.OFF, R.drawable.ic_glow,
         ) { choose(if (it) GlowMode.LISTENING else GlowMode.OFF) }
-        AnimatedVisibility(mode != GlowMode.OFF) {
+        AnimatedVisibility(mode != GlowMode.OFF, Modifier.padding(bottom = 7.dp)) {
             if (allowed) {
                 Segmented(
                     options = listOf(stringResource(R.string.glow_heard), stringResource(R.string.glow_listening)),
