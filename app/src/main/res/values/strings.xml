@@ -252,8 +252,8 @@
     <string name="music_started">Spotify opened.</string>
     <string name="music_waiting">Unlock the phone and Spotify opens.</string>
     <string name="phone_short">Phone</string>
-    <string name="phone_title">Open the phone app</string>
-    <string name="phone_phrase">Open the phone</string>
+    <string name="phone_title">Open phone</string>
+    <string name="phone_phrase">Open phone</string>
     <string name="phone_desc">Say “%1$s” and your phone app opens. It never calls anyone by itself.</string>
     <string name="phone_app">Phone app</string>
     <string name="phone_keypad">Keypad</string>
