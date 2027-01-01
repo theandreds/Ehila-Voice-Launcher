@@ -319,7 +319,7 @@ private fun NavigationPill(
             .drawBehind { shine(inset.toPx(), 0.5f) }
             .raised(CircleShape)
             .clip(CircleShape)
-            .background(scheme.surfaceContainerHigh.copy(alpha = 0.96f))
+            .background(scheme.surfaceContainerHigh.copy(alpha = if (calm) 1f else 0.96f))
             .border(1.dp, look.hairline, CircleShape)
             .padding(inset)
             .drawBehind {
