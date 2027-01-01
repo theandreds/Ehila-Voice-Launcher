@@ -21,7 +21,8 @@ object Notifications {
     const val LISTENING_CHANNEL = "listening"
     private const val OLD_CHANNEL = "listening_visible" // Until version 0.6.0.
     private const val EVENT_CHANNEL = "events"
-    private const val CAR_CHANNEL = "car"
+    private const val CAR_CHANNEL = "car_popup"
+    private const val OLD_CAR_CHANNEL = "car" // Too quiet to pop up, and Android never raises a channel again.
     private const val RESUME_CHANNEL = "resume"
 
     const val LISTENING_ID = 1
@@ -32,6 +33,7 @@ object Notifications {
 
     fun createChannels(context: Context) {
         context.notifications.deleteNotificationChannel(OLD_CHANNEL)
+        context.notifications.deleteNotificationChannel(OLD_CAR_CHANNEL)
         fun quiet(id: String, name: Int) =
             NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_LOW)
                 .apply { setShowBadge(false) }
@@ -39,7 +41,12 @@ object Notifications {
             listOf(
                 quiet(LISTENING_CHANNEL, R.string.notification_channel),
                 quiet(EVENT_CHANNEL, R.string.event_channel),
-                quiet(CAR_CHANNEL, R.string.car_title),
+                // Pops up over other apps, without a sound: the microphone is listening.
+                NotificationChannel(CAR_CHANNEL, context.getString(R.string.car_title), NotificationManager.IMPORTANCE_HIGH)
+                    .apply {
+                        setShowBadge(false)
+                        setSound(null, null)
+                    },
                 NotificationChannel(
                     RESUME_CHANNEL, context.getString(R.string.resume_channel), NotificationManager.IMPORTANCE_DEFAULT,
                 ),
