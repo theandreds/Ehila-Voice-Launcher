@@ -16,7 +16,7 @@ android {
         applicationId = "io.github.theandreds.ehila"
         minSdk = 29
         targetSdk = 36
-        versionCode = 10
+        versionCode = 11
         versionName = "0.7.0"
 
         // Real phones only; keeps the APK small.

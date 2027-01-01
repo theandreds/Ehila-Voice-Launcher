@@ -61,6 +61,10 @@ object ListenerState {
     private val _phrases = MutableStateFlow<List<String>>(emptyList())
     val phrases: StateFlow<List<String>> = _phrases.asStateFlow()
 
+    /** Google Maps is navigating, so the car mode is on by itself. */
+    private val _driving = MutableStateFlow(false)
+    val driving: StateFlow<Boolean> = _driving.asStateFlow()
+
     @Volatile var test: PhraseTest? = null
 
     /**
@@ -83,6 +87,10 @@ object ListenerState {
 
     internal fun setLoudness(value: Float) {
         _loudness.value = value
+    }
+
+    internal fun setDriving(value: Boolean) {
+        _driving.value = value
     }
 
     internal fun setLastEvent(value: WakeEvent) {

@@ -71,6 +71,7 @@ class ListenerService : Service() {
     private val background = Executors.newSingleThreadExecutor()
 
     private lateinit var audio: AudioManager
+    private lateinit var mapsWatch: MapsWatch
 
     // Without this the CPU may sleep with the screen off and detection would stall.
     private val wakeLock by lazy {
@@ -128,10 +129,10 @@ class ListenerService : Service() {
                     inUse = false
                     if (settings.listenWhenLocked) resumeIfAllowed() else pause(ListenerStatus.PausedLocked)
                 }
-                Intent.ACTION_SCREEN_ON -> watchForUnlock()
-                Intent.ACTION_USER_PRESENT -> {
-                    inUse = true
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                    if (intent.action == Intent.ACTION_USER_PRESENT) inUse = true
                     watchForUnlock()
+                    mapsWatch.look()
                 }
                 // The clock was changed or the phone is in another time zone.
                 else -> resumeIfAllowed()
@@ -144,7 +145,11 @@ class ListenerService : Service() {
     override fun onCreate() {
         super.onCreate()
         settings = AppSettings(this)
-        settings.onSensitivityChanged { engine?.detector?.let(::applySensitivity) }
+        mapsWatch = MapsWatch(this, settings, ::onCarChanged)
+        settings.onSensitivityChanged {
+            onCarChanged()
+            if (started) mapsWatch.look()
+        }
         settings.onPausesChanged { main.post(pauseWhenDue) }
         audio = getSystemService(AudioManager::class.java)
         audio.registerAudioRecordingCallback(recordingWatch, main)
@@ -157,6 +162,7 @@ class ListenerService : Service() {
                 settings.listeningWanted = false
                 stopSelf()
             }
+            ACTION_SKIP_CAR -> if (started) mapsWatch.skip() else stopSelf()
             // The UI is on screen, so the phone is certainly unlocked.
             ACTION_RECHECK -> if (started) watchForUnlock() else stopSelf()
             ACTION_HOURS_BEGIN -> if (started) resumeIfAllowed() else stopSelf()
@@ -187,7 +193,7 @@ class ListenerService : Service() {
      */
     private fun loadEngine() {
         try {
-            engine = WakeWordEngine.load(this, settings.listeningThreshold, settings.activePhrase, VoiceCommands.models(this))
+            engine = WakeWordEngine.load(this, settings.listeningThreshold(inCarMode()), settings.activePhrase, VoiceCommands.models(this))
             main.post { if (!destroyed) listen() }
         } catch (e: Exception) {
             Log.e(TAG, "Could not load models", e)
@@ -226,11 +232,21 @@ class ListenerService : Service() {
         }
 
         resumeIfAllowed()
+        mapsWatch.look()
     }
 
     private fun applySensitivity(detector: WakeWordDetector) {
-        detector.threshold = settings.listeningThreshold
-        detector.inCar = settings.carMode
+        val inCar = inCarMode()
+        detector.threshold = settings.listeningThreshold(inCar)
+        detector.inCar = inCar
+    }
+
+    /** Switched on by hand, or by itself because Google Maps navigates. */
+    private fun inCarMode(): Boolean = settings.carMode || ListenerState.driving.value
+
+    private fun onCarChanged() {
+        engine?.detector?.let(::applySensitivity)
+        resumeIfAllowed() // In the car no pause applies.
     }
 
     /** Gives up. If listening was on, [onDestroy] offers to start it again. */
@@ -247,6 +263,7 @@ class ListenerService : Service() {
         settings.onSensitivityChanged(null)
         settings.onPausesChanged(null)
         alarms.cancel(hoursBegin)
+        mapsWatch.stop()
         audio.unregisterAudioRecordingCallback(recordingWatch)
         if (receiverRegistered) unregisterReceiver(screenReceiver)
         mic?.shutdown()
@@ -462,7 +479,7 @@ class ListenerService : Service() {
     private fun whyPaused(): ListenerStatus? = when {
         !settings.listenWhenLocked && !isUnlocked() -> ListenerStatus.PausedLocked
         // Nobody touches the phone while driving, and a trial is asked for.
-        settings.carMode || ListenerState.test != null -> null
+        inCarMode() || ListenerState.test != null -> null
         settings.listeningHours?.contains(LocalTime.now()) == false -> ListenerStatus.PausedHours
         untilIdle() == 0L -> ListenerStatus.PausedIdle
         else -> null
@@ -483,7 +500,7 @@ class ListenerService : Service() {
 
     private val alarms by lazy { getSystemService(AlarmManager::class.java) }
     private val hoursBegin by lazy {
-        PendingIntent.getService(this, 4, intent(this, ACTION_HOURS_BEGIN), Notifications.PENDING_FLAGS)
+        PendingIntent.getService(this, 5, intent(this, ACTION_HOURS_BEGIN), Notifications.PENDING_FLAGS)
     }
 
     /** The processor may sleep until then. Android can be some minutes late, which does no harm. */
@@ -505,6 +522,7 @@ class ListenerService : Service() {
         @Volatile private var pausedByApp = false
 
         private const val ACTION_STOP = "io.github.serifdrms.heyclaude.action.STOP"
+        private const val ACTION_SKIP_CAR = "io.github.serifdrms.heyclaude.action.SKIP_CAR"
         private const val ACTION_RECHECK = "io.github.serifdrms.heyclaude.action.RECHECK"
         private const val ACTION_HOURS_BEGIN = "io.github.serifdrms.heyclaude.action.HOURS_BEGIN"
         private const val MIN_RECHECK_MS = 1_000L
@@ -520,6 +538,9 @@ class ListenerService : Service() {
 
         /** For the notification's stop button. */
         fun stopIntent(context: Context): Intent = intent(context, ACTION_STOP)
+
+        /** Leaves the car mode off for the rest of this trip. */
+        fun skipCarIntent(context: Context): Intent = intent(context, ACTION_SKIP_CAR)
 
         /** Must be called while the app is on screen. */
         fun start(context: Context) = ContextCompat.startForegroundService(context, intent(context))

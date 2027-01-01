@@ -68,9 +68,11 @@ internal fun PhraseTester(phrase: String, enabled: Boolean) {
                 }
                 step = TestStep.SPEAK
                 withTimeoutOrNull(SPEAK_MS) { while (!test.recognised) delay(60) }
+                val settings = AppSettings(context)
+                val limit = settings.listeningThreshold(settings.carMode || ListenerState.driving.value)
                 step = when {
                     test.recognised -> TestStep.RECOGNISED
-                    test.peak >= AppSettings(context).listeningThreshold * 0.75f -> TestStep.CLOSE
+                    test.peak >= limit * 0.75f -> TestStep.CLOSE
                     else -> TestStep.MISSED
                 }
             } finally {

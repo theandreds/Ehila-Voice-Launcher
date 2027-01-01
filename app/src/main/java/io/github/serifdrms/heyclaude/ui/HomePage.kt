@@ -67,6 +67,8 @@ internal fun HomePage(
     commands: CommandStates,
     carMode: Boolean,
     onCarMode: (Boolean) -> Unit,
+    carAuto: Boolean,
+    onCarAuto: (Boolean) -> Unit,
     onCommandSettings: (VoiceCommand) -> Unit,
     onSetupChanged: () -> Unit,
 ) {
@@ -156,11 +158,27 @@ internal fun HomePage(
     }
     CommandCard(commands, Modifier.appear(5), onCommandSettings)
     Panel(Modifier.appear(5)) {
+        val driving by ListenerState.driving.collectAsStateWithLifecycle()
         Box(Modifier.findable(Option.CAR)) {
             ToggleRow(
-                stringResource(R.string.car_title), stringResource(R.string.car_desc),
-                carMode, R.drawable.ic_car, onCarMode,
-            )
+                stringResource(R.string.car_title),
+                stringResource(if (driving && !carMode) R.string.car_notification_text else R.string.car_desc),
+                carMode || driving, R.drawable.ic_car,
+            ) {
+                if (!it && driving) context.startService(ListenerService.skipCarIntent(context))
+                onCarMode(it)
+            }
+        }
+        if (setup.maps) {
+            Box(Modifier.findable(Option.CAR_AUTO)) {
+                ToggleRow(
+                    stringResource(R.string.car_auto_title),
+                    stringResource(
+                        if (shizuku == ShizukuStatus.READY) R.string.car_auto_desc else R.string.car_auto_needs_shizuku,
+                    ),
+                    carAuto, R.drawable.ic_navigation, onCarAuto,
+                )
+            }
         }
     }
     // Only worth a card when Claude didn't open the way it should.

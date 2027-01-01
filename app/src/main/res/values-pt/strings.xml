@@ -135,6 +135,12 @@
     <string name="sensitivity_car">O modo carro está ligado: reajo com a maior facilidade possível, seja qual for sua escolha aqui.</string>
     <string name="car_title">Modo carro</string>
     <string name="car_desc">Ouve você mesmo com a música alta. O Claude pode abrir sozinho mais vezes: desligue ao sair do carro.</string>
+    <string name="car_auto_title">Automático com o Google Maps</string>
+    <string name="car_auto_desc">Liga quando o Maps navega de carro, não a pé nem de bicicleta, e desliga no fim.</string>
+    <string name="car_auto_needs_shizuku">Precisa do Shizuku para ver quando o Maps navega.</string>
+    <string name="car_notification_title">Modo carro ligado</string>
+    <string name="car_notification_text">O Google Maps está navegando. Desliga sozinho no fim da viagem.</string>
+    <string name="car_turn_off">Desligar</string>
 
     <!-- Voice page: trying the phrase. -->
     <string name="test_title">Teste a sua frase</string>

@@ -82,7 +82,7 @@ class AppSettings(context: Context) {
         pausesListener?.let(prefs::unregisterOnSharedPreferenceChangeListener)
         pausesListener = block?.let { callback ->
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key in PAUSE_KEYS || key == KEY_CAR_MODE) callback()
+                if (key in PAUSE_KEYS) callback()
             }.also(prefs::registerOnSharedPreferenceChangeListener)
         }
     }
@@ -133,20 +133,23 @@ class AppSettings(context: Context) {
     /** Hears the phrase over loud music, such as a car radio, at the price of more false alarms. */
     var carMode by flag(KEY_CAR_MODE, false)
 
+    /** Switch the car mode on by itself while Google Maps navigates by car. */
+    var carAuto by flag(KEY_CAR_AUTO, true)
+
     /**
-     * The threshold to listen with. In the car it is the most sensitive stop, whatever the slider
+     * The threshold to listen with. [inCar] it is the most sensitive stop, whatever the slider
      * says: music lowers the score of a phrase that was said well.
      */
-    val listeningThreshold: Float get() = if (carMode) minOf(threshold, sensitivityStops.last()) else threshold
+    fun listeningThreshold(inCar: Boolean): Float = if (inCar) minOf(threshold, sensitivityStops.last()) else threshold
 
     private var sensitivityListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
-    /** Lets the running service pick up the slider and the car mode without a restart. */
+    /** Lets the running service pick up the slider and the car settings without a restart. */
     fun onSensitivityChanged(block: (() -> Unit)?) {
         sensitivityListener?.let(prefs::unregisterOnSharedPreferenceChangeListener)
         sensitivityListener = block?.let { callback ->
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == KEY_THRESHOLD_BUNDLED || key == KEY_THRESHOLD_PERSONAL || key == KEY_CAR_MODE) callback()
+                if (key in SENSITIVITY_KEYS) callback()
             }.also(prefs::registerOnSharedPreferenceChangeListener)
         }
     }
@@ -248,6 +251,7 @@ class AppSettings(context: Context) {
         private const val KEY_THRESHOLD_BUNDLED = "threshold_bundled_2"
         private const val KEY_THRESHOLD_PERSONAL = "threshold_personal_3"
         private const val KEY_CAR_MODE = "car_mode" // Not in a backup: it is about right now.
+        private const val KEY_CAR_AUTO = "car_auto"
         private const val KEY_PHRASE = "active_phrase"
         private const val KEY_AUTO_START = "auto_start"
         private const val KEY_HOME_ADDRESS = "home_address"
@@ -270,8 +274,9 @@ class AppSettings(context: Context) {
         private const val KEY_IDLE_MINUTES = "idle_minutes"
 
         private val PORTABLE_FLAGS =
-            setOf(KEY_AUTO_START, KEY_PHONE_COLORS, KEY_VIBRATE, KEY_LISTEN_LOCKED, KEY_HOURS, KEY_IDLE)
+            setOf(KEY_AUTO_START, KEY_PHONE_COLORS, KEY_VIBRATE, KEY_LISTEN_LOCKED, KEY_CAR_AUTO, KEY_HOURS, KEY_IDLE)
         private val PORTABLE_THRESHOLDS = setOf(KEY_THRESHOLD_BUNDLED, KEY_THRESHOLD_PERSONAL)
+        private val SENSITIVITY_KEYS = PORTABLE_THRESHOLDS + KEY_CAR_MODE + KEY_CAR_AUTO
         private val PAUSE_KEYS = setOf(KEY_HOURS, KEY_HOURS_FROM, KEY_HOURS_UNTIL, KEY_IDLE, KEY_IDLE_MINUTES)
         private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS + PAUSE_KEYS +
             setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_GLOW)

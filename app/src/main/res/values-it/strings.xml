@@ -135,6 +135,12 @@
     <string name="sensitivity_car">La modalità auto è accesa: reagisco il più facilmente possibile, qualunque livello scegli qui.</string>
     <string name="car_title">Modalità auto</string>
     <string name="car_desc">Ti sente anche con la musica alta. Claude può aprirsi da solo più spesso: spegnila quando scendi.</string>
+    <string name="car_auto_title">Automatica con Google Maps</string>
+    <string name="car_auto_desc">Si accende quando Maps naviga in auto, non a piedi o in bici, e si spegne alla fine.</string>
+    <string name="car_auto_needs_shizuku">Serve Shizuku, per vedere quando Maps sta navigando.</string>
+    <string name="car_notification_title">Modalità auto accesa</string>
+    <string name="car_notification_text">Google Maps sta navigando. Si spegne da sola a fine viaggio.</string>
+    <string name="car_turn_off">Spegni</string>
 
     <!-- Voice page: trying the phrase. -->
     <string name="test_title">Prova la tua frase</string>
