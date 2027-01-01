@@ -70,6 +70,9 @@ private const val RINGS = 2
 /** Reach of the light relative to the width of the orb's square. */
 internal const val ORB_HALF = 0.57f
 
+/** Size of the microphone in the middle. */
+internal val ORB_SYMBOL = 64.dp
+
 internal enum class OrbState { OFF, PAUSED, LISTENING, HEARD }
 
 /** Loudness that rises and falls softly instead of jumping with every audio chunk. */
@@ -208,7 +211,7 @@ internal fun Orb(state: OrbState, loudness: State<Float>, actionLabel: String, o
                     description = actionLabel,
                     tint = if (shown == OrbState.OFF) scheme.onSurfaceVariant else Color.White,
                     shadow = shown != OrbState.OFF,
-                    size = if (shown == OrbState.HEARD) 60.dp else 64.dp,
+                    size = if (shown == OrbState.HEARD) 60.dp else ORB_SYMBOL,
                 )
             }
         }
