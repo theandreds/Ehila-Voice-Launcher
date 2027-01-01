@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.annotation.Keep
 import io.github.serifdrms.heyclaude.BuildConfig
 import io.github.serifdrms.heyclaude.launch.HomeCommand
+import io.github.serifdrms.heyclaude.launch.MapsTrip
 import io.github.serifdrms.heyclaude.service.ListenTile
 import io.github.serifdrms.heyclaude.service.ListenerService
 import java.util.concurrent.TimeUnit
@@ -14,7 +15,7 @@ import kotlin.system.exitProcess
 /**
  * Runs in a separate process that Shizuku starts with shell (adb) privileges.
  *
- * It deliberately exposes exactly six fixed operations. Nothing in it takes a command or arguments
+ * It deliberately exposes exactly seven fixed operations. Nothing in it takes a command or arguments
  * from the caller, so the privileged process can't be used for anything else.
  */
 class AssistKeyService() : IAssistKeyService.Stub() {
@@ -44,15 +45,32 @@ class AssistKeyService() : IAssistKeyService.Stub() {
     )
 
     override fun isMapsBusy(): Boolean = try {
-        val process = ProcessBuilder("/system/bin/dumpsys", "-t", "3", "activity", "services", HomeCommand.MAPS_PACKAGE)
-            .redirectErrorStream(true)
-            .start()
-        val busy = process.inputStream.bufferedReader().useLines { lines -> lines.any { "isForeground=true" in it } }
-        process.destroy()
-        busy
+        dump("activity", "services", HomeCommand.MAPS_PACKAGE) { lines -> lines.any { "isForeground=true" in it } }
     } catch (e: Exception) {
         Log.e(TAG, "Could not look at Google Maps", e)
         false
+    }
+
+    override fun mapsTrip(): Int = try {
+        val trip = if (dump("activity", "services", HomeCommand.MAPS_PACKAGE) { MapsTrip.isNavigating(it) }) {
+            dump("activity", HomeCommand.MAPS_PACKAGE) { MapsTrip.travelMode(it) }
+        } else {
+            MapsTrip.NONE
+        }
+        trip.ordinal
+    } catch (e: Exception) {
+        Log.e(TAG, "Could not look at Google Maps", e)
+        -1
+    }
+
+    /** Hands one of Android's status reports to [read], line by line. */
+    private fun <T> dump(vararg what: String, read: (Sequence<String>) -> T): T {
+        val process = ProcessBuilder("/system/bin/dumpsys", "-t", "3", *what).redirectErrorStream(true).start()
+        return try {
+            process.inputStream.bufferedReader().useLines(read)
+        } finally {
+            process.destroy()
+        }
     }
 
     private fun run(vararg command: String): Boolean = try {

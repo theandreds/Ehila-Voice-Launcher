@@ -132,6 +132,12 @@
     <string name="sensitivity_car">Der Automodus ist an: Ich reagiere so leicht wie möglich, egal was du hier wählst.</string>
     <string name="car_title">Automodus</string>
     <string name="car_desc">Hört dich auch bei lauter Musik. Claude kann öfter von selbst aufgehen: Schalte ihn beim Aussteigen aus.</string>
+    <string name="car_auto_title">Automatisch mit Google Maps</string>
+    <string name="car_auto_desc">Geht an, wenn Maps mit dem Auto navigiert, nicht zu Fuß oder mit dem Rad, und am Ende wieder aus.</string>
+    <string name="car_auto_needs_shizuku">Braucht Shizuku, um zu sehen, wann Maps navigiert.</string>
+    <string name="car_notification_title">Automodus ist an</string>
+    <string name="car_notification_text">Google Maps navigiert. Er geht am Ende der Fahrt von selbst aus.</string>
+    <string name="car_turn_off">Ausschalten</string>
 
     <!-- Voice page: trying the phrase. -->
     <string name="test_title">Teste deinen Satz</string>

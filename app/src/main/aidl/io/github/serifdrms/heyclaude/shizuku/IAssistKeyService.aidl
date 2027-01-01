@@ -23,4 +23,10 @@ interface IAssistKeyService {
 
     // Whether Google Maps has a foreground service running, as it does while navigating. Says nothing else.
     boolean isMapsBusy() = 6;
+
+    // What Google Maps is doing: 0 no navigation, 1 navigating but not by car, 2 by car,
+    // 3 navigating somehow, -1 unknown. Only while Maps navigates, this looks for the way of
+    // travel in Maps' own status report. That report also describes its screen and position:
+    // none of it is passed on, kept or logged.
+    int mapsTrip() = 7;
 }

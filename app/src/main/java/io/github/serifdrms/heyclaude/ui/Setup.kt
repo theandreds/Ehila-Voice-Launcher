@@ -46,6 +46,7 @@ import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.isGranted
 import io.github.serifdrms.heyclaude.isInstalled
 import io.github.serifdrms.heyclaude.launch.ClaudeLauncher
+import io.github.serifdrms.heyclaude.launch.HomeCommand
 import io.github.serifdrms.heyclaude.launch.LaunchMethod
 import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.open
@@ -63,6 +64,7 @@ internal data class SetupState(
     val claudeInstalled: Boolean,
     /** Null when Android won't say. */
     val claudeIsAssistant: Boolean?,
+    val maps: Boolean,
 )
 
 internal fun readSetup(context: Context): SetupState {
@@ -77,6 +79,7 @@ internal fun readSetup(context: Context): SetupState {
         claudeIsAssistant = runCatching {
             Settings.Secure.getString(context.contentResolver, "assistant")
         }.getOrNull()?.startsWith(ClaudeLauncher.PACKAGE + "/"),
+        maps = context.isInstalled(HomeCommand.MAPS_PACKAGE),
     )
 }
 
