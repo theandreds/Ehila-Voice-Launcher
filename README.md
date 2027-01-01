@@ -1,4 +1,4 @@
-![Ehilà: say the word, and Claude opens ready to listen](docs/images/banner.png)
+![Ehilà: say the word, and Claude opens ready to listen](docs/images/banner.jpg)
 
 # Ehilà
 
