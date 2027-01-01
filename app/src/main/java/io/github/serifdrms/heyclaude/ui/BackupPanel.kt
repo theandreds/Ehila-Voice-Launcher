@@ -19,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.settings.SettingsBackup
 import io.github.serifdrms.heyclaude.ui.theme.LookChoice
@@ -114,7 +113,7 @@ internal fun BackupPanel(onRestored: () -> Unit) {
                 stringResource(it),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.padding(start = Space.medium, end = Space.medium, bottom = Space.large),
             )
         }
     }

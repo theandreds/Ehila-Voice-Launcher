@@ -31,7 +31,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.HomeCommand
 import io.github.serifdrms.heyclaude.launch.HomePlace
@@ -99,13 +98,13 @@ internal fun HomeAddress(saved: String, onSave: (String) -> Unit) {
     if (!editing) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Badge(R.drawable.ic_check)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.medium))
             Label(
                 if (HomePlace.isPoint(saved)) stringResource(R.string.home_point, saved.replace(",", ", ")) else saved,
                 stringResource(R.string.home_address_saved),
                 Modifier.weight(1f),
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.medium))
             PillButton(stringResource(R.string.home_change), {
                 enter(saved)
                 editing = true
@@ -124,7 +123,7 @@ internal fun HomeAddress(saved: String, onSave: (String) -> Unit) {
         )
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
         OutlinedTextField(
             value = draft,
             onValueChange = { enter(it) },
@@ -164,12 +163,12 @@ internal fun HomeAddress(saved: String, onSave: (String) -> Unit) {
 /** What to do with a short link, in place of the field, so nobody takes it for saved. */
 @Composable
 private fun LinkSteps(onOpen: () -> Unit, onPaste: () -> Unit, onType: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
         Label(stringResource(R.string.home_link), stringResource(R.string.home_link_desc), icon = R.drawable.ic_info)
         PillButton(
             stringResource(R.string.home_link_open), onOpen, Modifier.fillMaxWidth(), main = true, icon = R.drawable.ic_navigation,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             PillButton(stringResource(R.string.home_paste), onPaste, Modifier.weight(1f))
             PillButton(stringResource(R.string.home_link_type), onType, Modifier.weight(1f))
         }

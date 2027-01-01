@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -25,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.settings.AppSettings
 import java.util.Calendar
@@ -39,13 +37,13 @@ internal fun HoursChoice(settings: AppSettings) {
     var choosingFrom by remember { mutableStateOf(false) }
     var choosingUntil by remember { mutableStateOf(false) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
         ToggleRow(stringResource(R.string.hours_title), stringResource(R.string.hours_desc), on, R.drawable.ic_moon) {
             on = it
             settings.hoursOn = it
         }
         AnimatedVisibility(on) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.small), modifier = Modifier.fillMaxWidth()) {
                 PillButton(stringResource(R.string.hours_from, clock(from)), { choosingFrom = true })
                 PillButton(stringResource(R.string.hours_until, clock(until)), { choosingUntil = true })
             }
@@ -71,13 +69,13 @@ internal fun IdleChoice(settings: AppSettings) {
     var on by remember { mutableStateOf(settings.idlePause) }
     var minutes by remember { mutableIntStateOf(settings.idleMinutes) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
         ToggleRow(stringResource(R.string.idle_title), stringResource(R.string.idle_desc), on, R.drawable.ic_battery) {
             on = it
             settings.idlePause = it
         }
         AnimatedVisibility(on) {
-            Column(Modifier.padding(bottom = 7.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
                 Text(stringResource(R.string.idle_label, minutes), style = MaterialTheme.typography.titleSmall)
                 NumberSlider(
                     AppSettings.IDLE_STOPS, minutes,

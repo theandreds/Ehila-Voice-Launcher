@@ -19,6 +19,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Quieter settings: each group is one card with a line for every section, and the sections have new icons drawn in thin lines. The short descriptions below the names are gone, and "Quick Settings and notifications" is now just "Notifications". An open section lies set into its card, with a line between its options. What scrolls up fades out below the status bar.
 - Share, Support and the new Feedback are buttons of their own at the end of the settings, outside the categories. Feedback opens the forms for problems and ideas on GitHub, in the browser; the app adds nothing to them.
 - Whatever is opened on a page moves to the middle of the screen, or with its title to the top if it is taller than that.
+- Even spacing everywhere: the same kinds of elements are equally far apart on every page, in every open menu, in the guide and in the voice training. Headings, text and icons line up from one card to the next.
 - In English, the voice command for the phone app is now called "Open phone". A phrase trained before keeps working.
 
 ## 0.7.0

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,7 +56,7 @@ internal fun LookPanel() {
     val presets = ThemePreset.entries.filter { it != ThemePreset.PHONE || LookChoice.phoneAvailable }
 
     Panel {
-        Entry(tall = true) {
+        Entry {
             Box(Modifier.findable(Option.MODE)) {
                 Segmented(
                     options = listOf(
@@ -71,8 +70,8 @@ internal fun LookPanel() {
                 )
             }
         }
-        Entry(tall = true) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.findable(Option.THEME)) {
+        Entry {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.large), modifier = Modifier.findable(Option.THEME)) {
                 presets.chunked(PER_ROW).forEach { row ->
                     Row {
                         row.forEachIndexed { index, item ->
@@ -114,7 +113,7 @@ private fun Swatch(name: String, colors: List<Color>, selected: Boolean, modifie
     )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.tiny),
         modifier = modifier
             .pressable(source)
             .selectable(
@@ -122,8 +121,7 @@ private fun Swatch(name: String, colors: List<Color>, selected: Boolean, modifie
             ) {
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()
-            }
-            .padding(vertical = 4.dp),
+            },
     ) {
         Canvas(Modifier.size(52.dp)) {
             val outer = size.minDimension / 2
@@ -154,7 +152,7 @@ private fun CustomColors(saved: Accent, onChange: (Accent) -> Unit) {
         draft = if (side == 0) draft.copy(start = value) else draft.copy(end = value)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -195,7 +193,7 @@ private fun ColorSlider(
     onValue: (Float) -> Unit,
     onFinished: () -> Unit,
 ) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
         Text(stringResource(title), style = MaterialTheme.typography.labelLarge)
         GradientSlider(
             value = value.coerceIn(range),

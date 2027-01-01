@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -47,7 +48,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.serifdrms.heyclaude.R
@@ -73,18 +73,28 @@ internal enum class Section(@DrawableRes val icon: Int, @StringRes val title: In
 }
 
 private val GroupShape = RoundedCornerShape(28.dp)
-private val WellShape = RoundedCornerShape(20.dp)
+
+/** A part set into a card. */
+internal val WellShape = RoundedCornerShape(20.dp)
+
+private val IconSize = 24.dp
 
 /** True inside an open section, where a [Panel] is a part of the section and not a card of its own. */
 internal val LocalInSection = staticCompositionLocalOf { false }
 
-/** Sections that belong together: a small heading, and below it one card with a line for each. */
+/** Cards that belong together, below a small heading. */
+@Composable
+internal fun Group(@StringRes title: Int, content: @Composable ColumnScope.() -> Unit) {
+    Column {
+        GroupTitle(title)
+        Column(verticalArrangement = Arrangement.spacedBy(Space.large), content = content)
+    }
+}
+
+/** Sections that belong together: one card with a line for each. */
 @Composable
 internal fun SettingsGroup(@StringRes title: Int, content: @Composable () -> Unit) {
-    Column {
-        GroupTitle(title, top = 2.dp)
-        SettingsCard { content() }
-    }
+    Group(title) { SettingsCard { content() } }
 }
 
 @Composable
@@ -103,15 +113,15 @@ private fun SettingsCard(modifier: Modifier = Modifier, content: @Composable Col
     }
 }
 
-/** The small heading above cards that belong together. */
+/** Lines up with the text in the cards, and is closer to them than to what comes before. */
 @Composable
-internal fun GroupTitle(@StringRes title: Int, top: Dp = 12.dp) {
+private fun GroupTitle(@StringRes title: Int) {
     Text(
         stringResource(title),
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier
             .enter(Entrance.RISE)
-            .padding(start = 20.dp, top = top, bottom = 5.dp)
+            .padding(start = Space.card, top = Space.small, bottom = Space.small)
             .semantics { heading() },
     )
 }
@@ -130,7 +140,7 @@ internal fun SettingsSection(section: Section, first: Boolean = false, content: 
 
     Column(Modifier.centredOnOpening(section.takeIf { open })) {
         // Starts below the names, so the icons form a column of their own.
-        if (!first) Box(Modifier.padding(start = 58.dp, end = 20.dp)) { Hairline() }
+        if (!first) Box(Modifier.padding(start = Space.card + IconSize + Space.medium, end = Space.card)) { Hairline() }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -140,15 +150,15 @@ internal fun SettingsSection(section: Section, first: Boolean = false, content: 
                     finder.toggle(section)
                 }
                 .heightIn(min = 48.dp)
-                .padding(horizontal = 20.dp, vertical = 10.dp),
+                .padding(horizontal = Space.card, vertical = Space.medium),
         ) {
             Icon(
                 painterResource(section.icon),
                 contentDescription = null,
                 tint = scheme.primary,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(IconSize),
             )
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(Space.medium))
             Text(
                 stringResource(section.title),
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp, lineHeight = 24.sp),
@@ -157,7 +167,7 @@ internal fun SettingsSection(section: Section, first: Boolean = false, content: 
                     .weight(1f)
                     .semantics { heading() },
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.medium))
             Chevron(open)
         }
         Unfolded(open, content)
@@ -175,7 +185,7 @@ private fun Unfolded(open: Boolean, content: @Composable () -> Unit) {
         CompositionLocalProvider(LocalInSection provides true) {
             Column(
                 Modifier
-                    .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+                    .padding(start = Space.small, end = Space.small, bottom = Space.small)
                     .clip(WellShape)
                     .background(MaterialTheme.colorScheme.background.copy(alpha = 0.5f))
                     .inset(WellShape)
@@ -215,13 +225,13 @@ private fun ShortcutButton(section: Section, open: Boolean, modifier: Modifier, 
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()
             }
-            .padding(horizontal = 4.dp, vertical = 14.dp),
+            .padding(horizontal = Space.tiny, vertical = Space.large),
     ) {
         Icon(
             painterResource(section.icon),
             contentDescription = null,
             tint = scheme.primary,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(IconSize),
         )
         Text(
             stringResource(section.title),
@@ -230,7 +240,7 @@ private fun ShortcutButton(section: Section, open: Boolean, modifier: Modifier, 
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp),
+            modifier = Modifier.padding(top = Space.tiny),
         )
     }
 }

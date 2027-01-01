@@ -47,7 +47,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,26 +55,20 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 
-private val RowInset = 12.dp
-
 /**
  * Gives a tappable row rounded corners without cutting into its text: the touch area reaches a
- * little past the content on both sides, while the content stays aligned with its neighbours.
+ * little past the content on all sides, while the content stays aligned with its neighbours and
+ * as far from them as anything else.
  * Follow it with the click modifier and then [rowPadding].
  */
 internal fun Modifier.rowShape(): Modifier = this
-    .layout { measurable, constraints ->
-        val inset = RowInset.roundToPx()
-        val placeable = measurable.measure(constraints.offset(horizontal = inset * 2))
-        layout(placeable.width - inset * 2, placeable.height) { placeable.place(-inset, 0) }
-    }
+    .outset(horizontal = Space.medium, top = TouchReach, bottom = TouchReach)
     .clip(RoundedCornerShape(18.dp))
 
-internal fun Modifier.rowPadding(): Modifier = padding(horizontal = RowInset, vertical = 8.dp)
+internal fun Modifier.rowPadding(): Modifier = padding(horizontal = Space.medium, vertical = TouchReach)
 
 /** The large thin title of a page. */
 @Composable
@@ -85,15 +78,15 @@ internal fun PageTitle(text: String) {
         style = MaterialTheme.typography.displaySmall,
         modifier = Modifier
             .enter(Entrance.RISE)
-            .padding(start = 6.dp, top = 8.dp, bottom = 6.dp)
+            .padding(start = Space.small)
             .semantics { heading() },
     )
 }
 
-/** The question or statement at the top of a step, with an explanation below. */
+/** The question or statement at the top of a step, with an explanation below. Lines up with [PageTitle]. */
 @Composable
 internal fun Heading(title: String, text: String, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.padding(horizontal = Space.small), verticalArrangement = Arrangement.spacedBy(Space.small)) {
         Text(title, style = MaterialTheme.typography.headlineLarge)
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
@@ -129,8 +122,8 @@ internal fun Panel(
             Modifier
                 .sheen()
                 .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(Space.card),
+            verticalArrangement = Arrangement.spacedBy(Space.large),
             content = content,
         )
     }
@@ -138,12 +131,11 @@ internal fun Panel(
 
 /**
  * One option with everything that belongs to it, such as the hours below their switch. In an open
- * settings section a line above sets it apart; elsewhere it adds nothing. Tappable rows bring some
- * height of their own; [tall] makes up for it where there are none.
+ * settings section a line above sets it apart; elsewhere it adds nothing.
  */
 @Composable
-internal fun Entry(modifier: Modifier = Modifier, tall: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    val arrangement = Arrangement.spacedBy(14.dp)
+internal fun Entry(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val arrangement = Arrangement.spacedBy(Space.large)
     if (!LocalInSection.current) {
         Column(modifier, verticalArrangement = arrangement, content = content)
         return
@@ -152,13 +144,13 @@ internal fun Entry(modifier: Modifier = Modifier, tall: Boolean = false, content
         // Stronger than a usual hairline, which is hard to see on the dark ground of a section.
         HorizontalDivider(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f),
-            modifier = Modifier.padding(horizontal = 14.dp),
+            modifier = Modifier.padding(horizontal = Space.medium),
         )
         Column(
             verticalArrangement = arrangement,
             modifier = Modifier
                 .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
-                .padding(horizontal = 14.dp, vertical = if (tall) 16.dp else 9.dp),
+                .padding(horizontal = Space.medium, vertical = Space.large),
             content = content,
         )
     }
@@ -167,7 +159,7 @@ internal fun Entry(modifier: Modifier = Modifier, tall: Boolean = false, content
 /** What a panel is about, above its entries. In an open section it lines up with their text. */
 @Composable
 internal fun Explanation(title: String, text: String) {
-    val inset = if (LocalInSection.current) Modifier.padding(horizontal = 14.dp, vertical = 14.dp) else Modifier
+    val inset = if (LocalInSection.current) Modifier.padding(horizontal = Space.medium, vertical = Space.large) else Modifier
     Label(title, text, inset)
 }
 
@@ -226,7 +218,7 @@ internal fun PillButton(
     ) {
         if (icon != null) {
             Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Space.small))
         }
         Text(
             text,
@@ -242,12 +234,12 @@ internal fun Label(title: String, description: String?, modifier: Modifier = Mod
     if (icon != null) {
         Row(modifier, verticalAlignment = Alignment.CenterVertically) {
             SettingIcon(icon)
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(Space.medium))
             Label(title, description, Modifier.weight(1f))
         }
         return
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         if (description != null) {
             Text(
@@ -281,7 +273,7 @@ internal fun ToggleRow(
             .rowPadding(),
     ) {
         Label(title, description, Modifier.weight(1f), icon)
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Space.medium))
         GradientSwitch(checked)
     }
 }
@@ -309,10 +301,10 @@ internal fun ChoiceRow(
                 .rowPadding(),
         ) {
             GradientRadio(selected)
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(Space.medium))
             Label(title, description, Modifier.weight(1f))
             if (icon != null) {
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Space.medium))
                 SettingIcon(icon)
             }
         }
@@ -347,6 +339,8 @@ internal fun ActionRow(
     }
 }
 
+internal val SettingIconSize = 40.dp
+
 /** What a setting is about, at a glance. Quieter than [Badge], which marks something as done. */
 @Composable
 internal fun SettingIcon(@DrawableRes icon: Int) {
@@ -354,7 +348,7 @@ internal fun SettingIcon(@DrawableRes icon: Int) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(40.dp)
+            .size(SettingIconSize)
             .background(color.copy(alpha = 0.13f), CircleShape),
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(21.dp))
@@ -379,6 +373,15 @@ internal fun Badge(@DrawableRes icon: Int, size: Int = 32) {
             tint = look.onAccent,
             modifier = Modifier.size((size * 0.56f).dp),
         )
+    }
+}
+
+/** A [MeterBar] with what it shows written above. */
+@Composable
+internal fun Meter(@StringRes caption: Int, value: Float) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        Text(stringResource(caption), style = MaterialTheme.typography.labelMedium)
+        MeterBar(value)
     }
 }
 

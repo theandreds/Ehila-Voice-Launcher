@@ -86,7 +86,8 @@ internal fun GradientSlider(
         valueRange = valueRange,
         steps = steps,
         interactionSource = source,
-        modifier = modifier,
+        // Taller than the knob, so that it is easy to grab. That isn't a distance to the neighbours.
+        modifier = Modifier.outset(top = TouchReach, bottom = TouchReach).then(modifier),
         thumb = {
             Box(
                 contentAlignment = Alignment.Center,
@@ -278,7 +279,7 @@ internal fun Segmented(
             ) {
                 if (icons != null) {
                     Icon(painterResource(icons[index]), contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.height(3.dp))
+                    Spacer(Modifier.height(Space.tiny))
                 }
                 Text(text, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }

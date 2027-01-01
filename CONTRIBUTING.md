@@ -50,6 +50,7 @@ The service and the screens don't know each other. They meet in `ListenerState`,
 | `HomePage`, `VoicePage`, `SettingsPage` | One page each. Larger parts have their own `…Panel` or `…Card` file; `VoicePage` holds the phrase and the voice commands |
 | `Guide`, `Tour`, `TrainScreen`, `Intro` | First start, quick tour, voice training, opening animation |
 | `Components`, `Controls`, `Section`, `Motion`, `Entrance` | Building blocks. Look here before writing a new button, slider or animation |
+| `Spacing` | `Space`: every distance between elements |
 | `Relief` | Depth: the shadows, lit edges and sunken tracks that cards and controls share |
 | `Hero`, `Ambient` | The microphone's light and the lava lamp behind every page |
 | `Options`, `OptionSearch`, `SettingsSearch` | The list of searchable options, the matching, and the search bar |
@@ -72,6 +73,7 @@ The service and the screens don't know each other. They meet in `ListenerState`,
 ## Style
 
 - Texts always go into `strings.xml`, in every language and under the same heading. A text that exists only in a translation stops the build.
+- Distances between elements come from `Space`, by what the neighbours are and not by what looks right in one place. The touch area of a row reaches past its content (`rowShape`, `outset`) and doesn't count as distance. Only the inside of a control, such as the padding of a button, has numbers of its own.
 - Comments say *why*, not *what*. One line above a function is usually enough.
 - Animated values are read while drawing (`graphicsLayer`, `drawBehind`, `Canvas`), not while composing, so that an animation doesn't rebuild the page on every frame.
 - Classes that don't need Android, such as `HomePlace` or `PersonalModel`, stay free of it, so that they can be tested without a phone. Tests of what is saved use Robolectric, which brings Android along.

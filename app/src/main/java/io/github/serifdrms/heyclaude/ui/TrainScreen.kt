@@ -205,8 +205,8 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+                .padding(start = Space.large, end = Space.large, top = Space.small, bottom = Space.large),
+            verticalArrangement = Arrangement.spacedBy(Space.large),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { onDone(false) }) {
@@ -218,13 +218,14 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
             Text(
                 stringResource(R.string.train_step, step.ordinal + 1, Step.entries.size),
                 style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(horizontal = Space.small),
             )
             AnimatedContent(
                 targetState = step,
                 transitionSpec = { slide(forward = targetState >= initialState) },
                 label = "step",
             ) { shown ->
-                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
                     when (shown) {
                         Step.PHRASE -> {
                             Heading(stringResource(R.string.train_phrase_title), stringResource(R.string.train_phrase_desc))
@@ -240,7 +241,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(Space.small),
                                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                             ) {
                                 val suggestions = if (command != null) {
@@ -323,6 +324,7 @@ internal fun TrainScreen(command: VoiceCommand? = null, onDone: (saved: Boolean)
             Text(
                 stringResource(R.string.train_privacy),
                 style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = Space.small),
             )
         }
     }
@@ -350,7 +352,7 @@ private fun SampleDots(done: Int) {
     val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     val description = stringResource(R.string.train_samples_count, done, SAMPLES)
     Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(Space.medium, Alignment.CenterHorizontally),
         modifier = Modifier
             .fillMaxWidth()
             .clearAndSetSemantics { contentDescription = description },
@@ -386,11 +388,7 @@ private fun RecorderPanel(activity: Activity, level: Float, prompt: String, prog
                 style = MaterialTheme.typography.headlineSmall,
             )
         }
-        Text(stringResource(R.string.train_level), style = MaterialTheme.typography.labelMedium)
-        MeterBar(level)
-        if (progress != null) {
-            Text(stringResource(R.string.train_time), style = MaterialTheme.typography.labelMedium)
-            MeterBar(progress)
-        }
+        Meter(R.string.train_level, level)
+        if (progress != null) Meter(R.string.train_time, progress)
     }
 }

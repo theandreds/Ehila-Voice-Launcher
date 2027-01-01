@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.settings.AppSettings
@@ -48,7 +47,7 @@ internal fun ResetPanel(onReset: () -> Unit) {
             icon = { Icon(painterResource(R.drawable.ic_reset), contentDescription = null) },
             title = { Text(stringResource(R.string.reset_question)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
                     Text(stringResource(R.string.reset_explain), style = MaterialTheme.typography.bodyMedium)
                     ToggleRow(
                         stringResource(R.string.reset_phrases), stringResource(R.string.reset_phrases_desc),

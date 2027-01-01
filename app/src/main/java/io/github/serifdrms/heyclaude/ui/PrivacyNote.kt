@@ -45,14 +45,14 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
                 onClickLabel = stringResource(if (open) R.string.collapse else R.string.expand),
                 role = Role.Button,
             ) { open = !open }
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = Space.large),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.small),
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .padding(vertical = 8.dp),
+                .padding(vertical = Space.small),
         ) {
             Icon(
                 painterResource(R.drawable.ic_lock),
@@ -75,7 +75,7 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp),
+                    .padding(bottom = Space.large),
             )
         }
     }

@@ -117,7 +117,7 @@ internal fun FeedbackPanel() {
                 onClick = { context.openPage("$issues/new?template=idea.yml") },
             )
         }
-        Entry(tall = true) { Label(stringResource(R.string.feedback_public), stringResource(R.string.feedback_public_desc)) }
+        Entry { Label(stringResource(R.string.feedback_public), stringResource(R.string.feedback_public_desc)) }
     }
 }
 
@@ -139,7 +139,7 @@ private fun QrRow(link: String) {
             Chevron(open)
         }
         AnimatedVisibility(open) {
-            Box(Modifier.fillMaxWidth().padding(top = 14.dp), contentAlignment = Alignment.Center) { QrCode(link) }
+            Box(Modifier.fillMaxWidth().padding(top = Space.large), contentAlignment = Alignment.Center) { QrCode(link) }
         }
     }
 }

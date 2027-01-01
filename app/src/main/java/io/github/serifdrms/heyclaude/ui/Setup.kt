@@ -141,8 +141,8 @@ internal fun SetupCard(
                     .rowPadding(),
             ) {
                 StatusBadge(missing.size)
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
+                Spacer(Modifier.width(Space.medium))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
                     Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleMedium)
                     Text(
                         setupSummary(missing.size),
@@ -168,11 +168,11 @@ internal fun SetupSteps(steps: List<SetupStep>, setup: SetupState, shizuku: Shiz
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { onChanged() }
-    Column(verticalArrangement = Arrangement.spacedBy(if (LocalInSection.current) 0.dp else 14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (LocalInSection.current) 0.dp else Space.large)) {
         // Older Android versions show notifications without asking.
         val asked = steps.filter { it != SetupStep.NOTIFICATIONS || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
         asked.forEach { step ->
-            Entry(tall = true) {
+            Entry {
                 when (step) {
                     SetupStep.MICROPHONE -> SetupRow(
                         R.drawable.ic_mic, R.string.setup_mic, stringResource(R.string.setup_mic_desc),
@@ -254,7 +254,7 @@ internal fun SetupRow(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Label(stringResource(title), description, Modifier.weight(1f), icon)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.medium))
         if (done) {
             Badge(R.drawable.ic_check)
         } else {

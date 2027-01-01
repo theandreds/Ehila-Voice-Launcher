@@ -255,7 +255,7 @@ internal fun MainPages(
             Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(bottom = 14.dp),
+                .padding(bottom = Space.large),
         ) { page ->
             scope.launch {
                 pager.animateScrollToPage(
@@ -314,15 +314,14 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
     val view = remember(scroll, top, bottom) { PageView(scroll, top, bottom) }
     CompositionLocalProvider(LocalPageView provides view) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.large),
             modifier = Modifier
                 .fillMaxSize()
                 .fadeUnderStatusBar(scroll)
                 .verticalScroll(scroll)
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 18.dp)
-                .padding(top = 12.dp, bottom = PILL_ROOM),
+                .padding(start = Space.large, end = Space.large, top = Space.large, bottom = PILL_ROOM),
             content = content,
         )
     }

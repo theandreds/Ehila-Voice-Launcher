@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.service.ListenerService
@@ -105,7 +104,7 @@ internal fun PhraseTester(phrase: String, enabled: Boolean) {
                 TestStep.MISSED, TestStep.UNAVAILABLE -> SettingIcon(R.drawable.ic_mic_off)
                 else -> SettingIcon(R.drawable.ic_mic)
             }
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(Space.medium))
             Label(
                 if (shown == TestStep.SPEAK) stringResource(title, phrase) else stringResource(title),
                 stringResource(text),
@@ -113,10 +112,7 @@ internal fun PhraseTester(phrase: String, enabled: Boolean) {
             )
         }
     }
-    if (step == TestStep.SPEAK) {
-        Text(stringResource(R.string.train_level), style = MaterialTheme.typography.labelMedium)
-        MeterBar(loudness)
-    }
+    if (step == TestStep.SPEAK) Meter(R.string.train_level, loudness)
     PillButton(
         stringResource(if (step == TestStep.IDLE || busy) R.string.test_start else R.string.test_again),
         { run() },
