@@ -40,11 +40,12 @@ internal fun VoicePage(
     PhraseHero(phrase, bundled, saved, active, canTrain, loudness, onChooseBundled, onChoose, onDelete, onTrain, onSetupChanged)
     Column {
         BranchStart()
-        VoiceCommand.entries.forEach { command ->
+        VoiceCommand.Included.forEach { command ->
             Box(Modifier.findable(command.texts.option)) {
-                CommandBranch(commands, command, last = command == VoiceCommand.entries.last(), canTrain) { onTrainCommand(command) }
+                CommandBranch(commands, command, last = false, canTrain) { onTrainCommand(command) }
             }
         }
+        OwnCommands(commands, canTrain, onTrainCommand)
     }
     CommandPermission()
 }

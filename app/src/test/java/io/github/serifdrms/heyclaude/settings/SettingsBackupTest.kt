@@ -171,6 +171,37 @@ class SettingsBackupTest {
     }
 
     @Test
+    fun bringsOwnCommandsToAnotherPhone() {
+        VoiceCommands.setOwn(context, VoiceCommand.OWN_2, OwnApp("com.whatsapp", "WhatsApp"))
+        VoiceCommands.save(context, VoiceCommand.OWN_2, phrase("Apri WhatsApp"))
+        val backup = save()
+        startOver()
+        assertNull(settings.ownApp(VoiceCommand.OWN_2))
+
+        restore(backup)
+        assertEquals(OwnApp("com.whatsapp", "WhatsApp"), settings.ownApp(VoiceCommand.OWN_2))
+        assertEquals("Apri WhatsApp", VoiceCommands.phrase(context, VoiceCommand.OWN_2))
+        assertEquals(setOf("own2"), VoiceCommands.models(context).keys)
+    }
+
+    @Test
+    fun aFreedPlaceForgetsWhatWasRecorded() {
+        VoiceCommands.setOwn(context, VoiceCommand.OWN_1, OwnApp("com.whatsapp", "WhatsApp"))
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Apri WhatsApp"))
+        VoiceCommands.setOwn(context, VoiceCommand.OWN_1, OwnApp("org.telegram", "Telegram"))
+        assertNull(VoiceCommands.phrase(context, VoiceCommand.OWN_1))
+        assertTrue(VoiceCommands.models(context).isEmpty())
+    }
+
+    @Test
+    fun ignoresAnAppThatIsNoPackage() {
+        val backup = save()
+        backup.getJSONObject("settings").put("own1_app", "../nope")
+        restore(backup)
+        assertNull(settings.ownApp(VoiceCommand.OWN_1))
+    }
+
+    @Test
     fun theHomeAddressStaysOnThePhone() {
         settings.homeAddress = "Via Segreta 12, Roma"
         settings.carMode = true

@@ -276,6 +276,21 @@
     <string name="phone_opening">正在打开电话…</string>
     <string name="phone_started">已打开电话应用。</string>
     <string name="phone_waiting">解锁后即打开电话应用。</string>
+    <string name="own_phrase">打开%1$s</string>
+    <string name="own_brief">打开%1$s</string>
+    <string name="own_desc">说“%1$s”，%2$s就会打开，仅此而已。</string>
+    <string name="own_opening">正在打开%1$s…</string>
+    <string name="own_started">已打开%1$s。</string>
+    <string name="own_waiting">解锁后即打开%1$s。</string>
+    <string name="own_add">添加指令</string>
+    <string name="own_add_desc">选择一个应用和打开它的语句</string>
+    <string name="own_pick">要我打开哪个应用？</string>
+    <string name="own_search">搜索应用</string>
+    <string name="own_none">未找到应用</string>
+    <string name="own_remove">移除指令</string>
+    <string name="own_remove_question">移除“%1$s”？</string>
+    <string name="own_remove_text">你的录音也会一并删除。</string>
+    <string name="own_remove_confirm">移除</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">聆听</string>

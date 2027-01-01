@@ -277,6 +277,21 @@
     <string name="phone_opening">Telefon wird geöffnet…</string>
     <string name="phone_started">Telefon-App geöffnet.</string>
     <string name="phone_waiting">Entsperre, dann öffnet die Telefon-App.</string>
+    <string name="own_phrase">Öffne %1$s</string>
+    <string name="own_brief">Öffnet %1$s</string>
+    <string name="own_desc">Sag „%1$s“ und %2$s öffnet sich. Mehr passiert nicht.</string>
+    <string name="own_opening">%1$s wird geöffnet…</string>
+    <string name="own_started">%1$s geöffnet.</string>
+    <string name="own_waiting">Entsperre, dann öffnet sich %1$s.</string>
+    <string name="own_add">Befehl hinzufügen</string>
+    <string name="own_add_desc">Wähle eine App und den Satz, der sie öffnet</string>
+    <string name="own_pick">Welche App soll ich öffnen?</string>
+    <string name="own_search">Apps suchen</string>
+    <string name="own_none">Keine App gefunden</string>
+    <string name="own_remove">Befehl entfernen</string>
+    <string name="own_remove_question">„%1$s“ entfernen?</string>
+    <string name="own_remove_text">Deine Aufnahme davon wird auch gelöscht.</string>
+    <string name="own_remove_confirm">Entfernen</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">Zuhören</string>

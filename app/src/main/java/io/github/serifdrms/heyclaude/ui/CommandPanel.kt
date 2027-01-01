@@ -94,6 +94,8 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     val scope = rememberCoroutineScope()
     val texts = command.texts
     val phrase = states.phrase(command)
+    val name = states.app(command)?.name.orEmpty()
+    val said = phrase ?: stringResource(texts.phrase, name)
     var installed by remember { mutableStateOf(VoiceCommands.isAppInstalled(context, command)) }
     var result by remember { mutableStateOf<LaunchResult?>(null) }
     val ready = states.isReady(command) && installed
@@ -101,7 +103,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     val on = wanted && ready
     // Opens by itself when the switch is tapped while something is missing, or when it was searched for.
     var details by rememberSaveable { mutableStateOf(false) }
-    val sought = LocalOptionFinder.current.highlighted == texts.option
+    val sought = !command.isOwn && LocalOptionFinder.current.highlighted == texts.option
     LaunchedEffect(sought) { if (sought) details = true }
     // What to do next, one thing at a time.
     val next = when {
@@ -115,7 +117,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
         onPauseOrDispose { }
     }
 
-    val title = stringResource(texts.title)
+    val title = stringResource(texts.title, name)
     val line = branchColor()
     val scheme = MaterialTheme.colorScheme
     val ink by animateColorAsState(
@@ -157,8 +159,8 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                 CommandIcon(texts.icon, on)
                 Spacer(Modifier.width(Space.medium))
                 Column(Modifier.weight(1f)) {
-                    Text("“${phrase ?: stringResource(texts.phrase)}”", style = MaterialTheme.typography.titleSmall)
-                    Swap(stringResource(next ?: texts.brief)) {
+                    Text("“$said”", style = MaterialTheme.typography.titleSmall)
+                    Swap(stringResource(next ?: texts.brief, name)) {
                         Text(it, style = MaterialTheme.typography.labelMedium, color = ink)
                     }
                 }
@@ -182,7 +184,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
             Box(Modifier.padding(bottom = Space.small)) {
                 Panel {
                     Text(
-                        stringResource(texts.description, phrase ?: stringResource(texts.phrase)),
+                        stringResource(texts.description, said, name),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -192,12 +194,14 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                             result = null
                         }
                     }
-                    Segmented(
-                        options = texts.modes.map { (_, name) -> stringResource(name) },
-                        selected = states.mode(command),
-                        onSelect = { states.choose(command, it) },
-                        icons = texts.modes.map { (icon, _) -> icon },
-                    )
+                    if (texts.modes.isNotEmpty()) {
+                        Segmented(
+                            options = texts.modes.map { (_, mode) -> stringResource(mode) },
+                            selected = states.mode(command),
+                            onSelect = { states.choose(command, it) },
+                            icons = texts.modes.map { (icon, _) -> icon },
+                        )
+                    }
                     LabelAndAction({
                         Label(
                             phrase ?: stringResource(R.string.command_voice),
@@ -214,8 +218,14 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                         )
                     }
                     if (!installed) {
-                        SetupRow(texts.icon, texts.app, stringResource(R.string.command_no_app), false, R.string.open_store) {
-                            command.app?.let(context::openStore)
+                        LabelAndAction({
+                            Label(stringResource(texts.app, name), stringResource(R.string.command_no_app), it, texts.icon)
+                        }) {
+                            PillButton(
+                                stringResource(R.string.open_store),
+                                { VoiceCommands.app(context, command)?.let(context::openStore) },
+                                it,
+                            )
                         }
                     } else if (command != VoiceCommand.HOME || states.address.isNotBlank()) {
                         PillButton(
@@ -231,6 +241,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                         )
                     }
                     Outcome(result?.let { resultText(it, command) })
+                    if (command.isOwn) RemoveCommand(said) { states.remove(command) }
                 }
             }
         }
@@ -239,7 +250,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
 
 /** Lit while the command is on. */
 @Composable
-private fun CommandIcon(@DrawableRes icon: Int, on: Boolean) {
+internal fun CommandIcon(@DrawableRes icon: Int, on: Boolean) {
     val look = LocalLook.current
     val scheme = MaterialTheme.colorScheme
     val fill = animateFloatAsState(if (on) 1f else 0f, tween(Pace.CHANGE), label = "command")

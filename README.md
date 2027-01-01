@@ -16,7 +16,7 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - 🗣️ **Your own phrase.** Teach it any phrase in your voice and language in about a minute.
 - ✨ **You see that it heard you.** The edge of the screen lights up, above any app, and can stay lit while you speak to Claude.
 - 🔔 **You hear it too.** A short sound in car mode, when you can't look at the screen. Always or never, if you prefer.
-- 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app.
+- 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app. Add up to three of your own, each opening an app you choose.
 - 🚗 **Car mode.** Hears you over loud music. One tap on the home page, or by itself while Google Maps navigates by car.
 - 🕙 **Listens when you want.** Only at certain hours, or only while the phone is in use.
 - 🔋 **Light.** The neural networks rest while the room is quiet, and the app steps aside whenever another app needs the microphone.
@@ -159,6 +159,7 @@ Each command is switched on and set up on the **Voice** page, where you also tea
 | Take me home | Starts navigation in Google Maps from wherever you are | Google Maps and your address |
 | Play music | Opens Spotify and presses play | Spotify |
 | Open phone | Opens the phone app or its keypad. Never calls anyone | – |
+| Your own, up to three | Opens the app you choose, and nothing more | That app |
 
 They also need **Display over other apps**, because Android otherwise keeps an app in the background from opening another one. Your address stays on the phone: it isn't logged and isn't part of a backup.
 
@@ -234,7 +235,7 @@ Unit tests run on the plain JVM:
 Not promises, but good places to help:
 
 - **When to listen.** Only while charging, or not with a low battery.
-- **Commands of your own.** A phrase of your choice, followed by one or more actions.
+- **More than one step.** A command of your own that does several things in a row.
 - **A diary of what was heard.** Mark mistakes, so that the app adjusts its sensitivity.
 - **A desk clock** that keeps listening while the phone charges.
 

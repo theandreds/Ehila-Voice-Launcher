@@ -281,6 +281,21 @@
     <string name="phone_opening">Opening the phone app…</string>
     <string name="phone_started">Phone app opened.</string>
     <string name="phone_waiting">Unlock the phone and the phone app opens.</string>
+    <string name="own_phrase">Open %1$s</string>
+    <string name="own_brief">Opens %1$s</string>
+    <string name="own_desc">Say “%1$s” and %2$s opens. That is all it does.</string>
+    <string name="own_opening">Opening %1$s…</string>
+    <string name="own_started">%1$s opened.</string>
+    <string name="own_waiting">Unlock the phone and %1$s opens.</string>
+    <string name="own_add">Add a command</string>
+    <string name="own_add_desc">Choose an app and the words that open it</string>
+    <string name="own_pick">Which app should I open?</string>
+    <string name="own_search">Search apps</string>
+    <string name="own_none">No app found</string>
+    <string name="own_remove">Remove command</string>
+    <string name="own_remove_question">Remove “%1$s”?</string>
+    <string name="own_remove_text">Your recording of it is deleted too.</string>
+    <string name="own_remove_confirm">Remove</string>
     <string name="app_maps" translatable="false">Google Maps</string>
     <string name="app_spotify" translatable="false">Spotify</string>
 
@@ -477,4 +492,5 @@
     <string name="words_home" translatable="false">home address navigate navigation google maps directions car command casa indirizzo navigatore navigazione mappe strada portami comando auto dirección navegación domicile adresse trajet nach hause endereço 回家 导航 地址 地图</string>
     <string name="words_music" translatable="false">spotify music play song listen command musica canzone ascoltare suona riproduci comando música canción musique chanson musik lied abspielen 音乐 播放</string>
     <string name="words_phone" translatable="false">phone dialer call keypad command telefono chiamare chiamata tastierino comando teléfono llamar téléphone appeler telefon anrufen telefone ligar 电话 拨号</string>
+    <string name="words_own" translatable="false">own custom command shortcut app open launch whatsapp add comando personale proprio scorciatoia aggiungi apri app personalizzato atajo propio abrir añadir raccourci commande perso ouvrir ajouter eigener befehl verknüpfung öffnen hinzufügen atalho próprio adicionar 自定义 指令 快捷 打开 应用</string>
 </resources>

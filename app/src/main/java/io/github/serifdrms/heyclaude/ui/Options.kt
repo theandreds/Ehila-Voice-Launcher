@@ -61,6 +61,7 @@ internal enum class Option(
     WAY_HOME(VOICE, R.drawable.ic_navigation, R.string.home_title, R.string.words_home),
     MUSIC(VOICE, R.drawable.ic_music, R.string.music_title, R.string.words_music),
     PHONE(VOICE, R.drawable.ic_call, R.string.phone_title, R.string.words_phone),
+    OWN(VOICE, R.drawable.ic_add, R.string.own_add, R.string.words_own),
     LOCKED(SETTINGS, R.drawable.ic_lock, R.string.locked_title, R.string.words_locked, Section.BEHAVIOUR),
     HOURS(SETTINGS, R.drawable.ic_moon, R.string.hours_title, R.string.words_hours, Section.BEHAVIOUR),
     IDLE(SETTINGS, R.drawable.ic_battery, R.string.idle_title, R.string.words_idle, Section.BEHAVIOUR),
