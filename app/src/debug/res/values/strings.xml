@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Ehilà Test</string>
+    <!-- For trying out a second navigation bar; see StyleSwitch. -->
+    <string name="bar_of_keys" translatable="false">Barra a tasti</string>
 </resources>

@@ -29,12 +29,24 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 import io.github.serifdrms.heyclaude.ui.theme.Look
+import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.sin
 import kotlinx.coroutines.flow.collectLatest
 
 /** How fast the lava flows, and how much faster a loud voice makes it. */
 private const val FLOW = 1f
 private const val FLOW_VOICE = 1.2f
+
+/**
+ * Swiping between pages stirs the lava: each page passed gives it a push that fades within about a
+ * second. At full push it flows this much faster, is carried along this far a second, and is
+ * twisted by this angle.
+ */
+private const val STIR_FLOW = 24f
+private const val STIR_DRIFT = 7f
+private const val STIR_TWIST = 2.2f
+private const val STIR_FADE_SECONDS = 0.75f
 
 /** Broad soft shapes look just as smooth with half the frames, and cost half the battery. */
 private const val FRAME_SECONDS = 0.03f
@@ -50,7 +62,8 @@ internal class Lamp(val strength: Float, val source: () -> Offset?)
  * On the home page, of which [home] is in view, the zones get their light from the [microphone]:
  * they gather and glow around it while the app listens, and are dim when it doesn't. With [quiet]
  * no zone gets very bright, for pages with text all over the background instead of on cards.
- * [shown] fades it all in.
+ * [stirred] is the place of the finger or pages in the direction of swiping, in pages: as it
+ * changes, the lava is stirred that way, and then calms down. [shown] fades it all in.
  */
 @Composable
 internal fun LavaLight(
@@ -58,29 +71,40 @@ internal fun LavaLight(
     quiet: Boolean = false,
     microphone: Lamp? = null,
     home: () -> Float = { 0f },
+    stirred: () -> Float = { 0f },
     shown: () -> Float = { 1f },
 ) {
     val look = LocalLook.current
     val wax = remember(look) { Wax(look) }
     val loud by rememberUpdatedState(loudness)
     val visible by rememberUpdatedState(shown)
+    val place by rememberUpdatedState(stirred)
     val shader = remember { createLamp() }
     val power = animateFloatAsState(microphone?.strength ?: 0f, tween(900, easing = FastOutSlowInEasing), label = "power")
 
     // Time runs faster with the voice. Adding it up step by step avoids any jump in position.
     // Frames only come while the app is on screen, so it costs nothing in the background.
     var time by remember { mutableFloatStateOf(160f) }
+    var push by remember { mutableFloatStateOf(0f) }
+    var drift by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         snapshotFlow { visible() > 0f }.collectLatest { seen ->
             var last = 0L
+            var before = place()
             while (seen) {
                 withFrameNanos { now ->
                     val passed = (now - last) / 1e9f
                     if (last == 0L) {
                         last = now
-                    } else if (passed >= FRAME_SECONDS) {
+                    } else if (passed >= FRAME_SECONDS || push != 0f || place() != before) {
                         last = now
-                        time += passed.coerceAtMost(0.1f) * (FLOW + FLOW_VOICE * loud())
+                        val step = passed.coerceAtMost(0.1f)
+                        val here = place()
+                        push = ((push + here - before) * exp(-step / STIR_FADE_SECONDS)).coerceIn(-1.5f, 1.5f)
+                        if (abs(push) < 0.01f) push = 0f
+                        before = here
+                        drift += step * STIR_DRIFT * push
+                        time += step * (FLOW + FLOW_VOICE * loud() + STIR_FLOW * abs(push))
                     }
                 }
             }
@@ -97,7 +121,7 @@ internal fun LavaLight(
         if (shader == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             simpleLava(wax, time, amount, quiet, near, power.value)
         } else {
-            drawLava(shader as RuntimeShader, wax, time, amount, voice, quiet, near, from ?: Offset.Zero, power.value)
+            drawLava(shader as RuntimeShader, wax, time, amount, voice, quiet, near, from ?: Offset.Zero, power.value, drift, push * STIR_TWIST)
         }
         if (from != null && near > 0f) {
             val light = amount * near * power.value
@@ -154,7 +178,7 @@ private fun createLamp(): Any? {
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun DrawScope.drawLava(
     lamp: RuntimeShader, wax: Wax, time: Float, share: Float, voice: Float, quiet: Boolean,
-    home: Float, source: Offset, power: Float,
+    home: Float, source: Offset, power: Float, drift: Float, twist: Float,
 ) {
     lamp.setFloatUniform("size", size.width, size.height)
     lamp.setFloatUniform("time", time)
@@ -165,6 +189,8 @@ private fun DrawScope.drawLava(
     lamp.setFloatUniform("home", home)
     lamp.setFloatUniform("source", source.x, source.y)
     lamp.setFloatUniform("power", power)
+    lamp.setFloatUniform("drift", drift)
+    lamp.setFloatUniform("twist", twist)
     lamp.setColorUniform("ground", wax.ground.toArgb())
     lamp.setColorUniform("first", wax.first.toArgb())
     lamp.setColorUniform("second", wax.second.toArgb())
@@ -199,6 +225,8 @@ uniform float full;
 uniform float home;
 uniform float2 source;
 uniform float power;
+uniform float drift;
+uniform float twist;
 layout(color) uniform half4 ground;
 layout(color) uniform half4 first;
 layout(color) uniform half4 second;
@@ -207,11 +235,16 @@ layout(color) uniform half4 pale;
 half4 main(float2 p) {
     float2 at = p / size.x;
     // Bending the page twice turns plain waves into zones that flow around each other.
-    float2 q = at;
-    q += 0.26 * sin(q.yx * float2(1.7, 1.5) + float2(0.13, -0.10) * time + float2(0.4, 1.3));
-    q += 0.13 * sin(q.yx * float2(2.9, 2.3) + float2(-0.11, 0.15) * time + float2(2.0, 0.6));
-    float broad = sin(1.5 * q.x + 2.5 * q.y + 0.16 * time);
-    float cross = sin(2.2 * q.x - 1.7 * q.y - 0.12 * time + 1.1);
+    // Stirring twists the middle of the page and carries the zones along, each layer differently.
+    float2 arm = at - float2(0.5, 0.5 * size.y / size.x);
+    float angle = twist * exp(-1.6 * dot(arm, arm));
+    float2 q = at - arm + float2(
+        arm.x * cos(angle) - arm.y * sin(angle),
+        arm.x * sin(angle) + arm.y * cos(angle));
+    q += 0.26 * sin(q.yx * float2(1.7, 1.5) + float2(0.13, -0.10) * time + float2(0.4 + 0.5 * drift, 1.3));
+    q += 0.13 * sin(q.yx * float2(2.9, 2.3) + float2(-0.11, 0.15) * time + float2(2.0, 0.6 - 0.6 * drift));
+    float broad = sin(1.5 * q.x + 2.5 * q.y + 0.16 * time + drift);
+    float cross = sin(2.2 * q.x - 1.7 * q.y - 0.12 * time + 1.1 + 1.4 * drift);
     // On the home page the microphone draws the zones together and lights them.
     float2 away = at - source / size.x;
     float halo = home * power * exp(-3.5 * dot(away, away));
