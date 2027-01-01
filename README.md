@@ -22,7 +22,7 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - 🎨 **Your colours.** Five themes, the colours of your phone or your own, light or dark.
 - 🌍 **Seven languages.** English, Italian, Spanish, French, German, Portuguese and Chinese.
 
-![The three pages of the app in dark mode: Voice, with a phrase trained in your own voice, the home page while it listens, and the settings](docs/images/screens.jpg)
+![The three pages of the app in dark mode: Voice, with a phrase trained in your own voice and the voice commands, the home page while it listens, and the settings](docs/images/screens.jpg)
 
 ![The app in light mode: listening hours in the settings, the home page with car mode on, and the choice of colours](docs/images/options.jpg)
 
@@ -163,9 +163,9 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 
 ## Tuning
 
-- **Sensitivity** (Home page). Slide the ruler below the microphone towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try your phrase**, on the Voice page, shows whether you were understood, without opening Claude.
+- **Sensitivity** (Home page). Slide the ruler below the microphone towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try it**, on the Voice page, shows whether you were understood, without opening Claude.
 - **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. With Shizuku it comes on by itself while Google Maps navigates by car, not on foot or by bicycle, and goes off when the navigation ends; **Settings → Car mode** turns that off. Switched on by hand, it stays on until you switch it off.
-- **Training** (Voice). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
+- **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
 - **Pause after opening Claude** (Settings → Behaviour). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
 
 ## Privacy and security
