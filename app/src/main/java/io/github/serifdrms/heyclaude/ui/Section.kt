@@ -54,7 +54,7 @@ import io.github.serifdrms.heyclaude.R
 
 /**
  * The parts of the settings page, with an icon drawn in thin lines. Each is one line until it is
- * opened; a [shortcut] is a button above the groups instead.
+ * opened; a [shortcut] is a button below the groups instead.
  */
 internal enum class Section(@DrawableRes val icon: Int, @StringRes val title: Int, val shortcut: Boolean = false) {
     OPENING(R.drawable.ic_line_voice, R.string.group_opening),
@@ -88,13 +88,13 @@ internal fun SettingsGroup(@StringRes title: Int, content: @Composable () -> Uni
 }
 
 @Composable
-private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         color = cardColor(),
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = GroupShape,
         border = litEdge(),
-        modifier = Modifier
+        modifier = modifier
             .enter(Entrance.RISE)
             .fillMaxWidth()
             .lifted(GroupShape),
@@ -128,7 +128,7 @@ internal fun SettingsSection(section: Section, first: Boolean = false, content: 
     val open = section in finder.open
     val name by animateColorAsState(if (open) scheme.primary else scheme.onSurface, tween(260), label = "name")
 
-    Column {
+    Column(Modifier.centredOnOpening(section.takeIf { open })) {
         // Starts below the names, so the icons form a column of their own.
         if (!first) Box(Modifier.padding(start = 58.dp, end = 20.dp)) { Hairline() }
         Row(
@@ -193,7 +193,7 @@ private fun Unfolded(open: Boolean, content: @Composable () -> Unit) {
 @Composable
 internal fun Shortcuts(sections: List<Section>, content: @Composable (Section) -> Unit) {
     val finder = LocalOptionFinder.current
-    SettingsCard {
+    SettingsCard(Modifier.centredOnOpening(sections.firstOrNull { it in finder.open })) {
         Row {
             sections.forEach { section ->
                 ShortcutButton(section, open = section in finder.open, Modifier.weight(1f)) { finder.toggle(section) }

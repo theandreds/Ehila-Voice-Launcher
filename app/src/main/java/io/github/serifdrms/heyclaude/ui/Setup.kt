@@ -131,7 +131,7 @@ internal fun SetupCard(
         enter = fadeIn(tween(350)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
         exit = fadeOut(tween(250)) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow)),
     ) {
-        Panel(modifier) {
+        Panel(modifier.centredOnOpening(expanded.takeIf { it })) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier

@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -128,16 +129,18 @@ private fun Context.openPage(address: String) {
 @Composable
 private fun QrRow(link: String) {
     var open by remember { mutableStateOf(false) }
-    ActionRow(
-        R.drawable.ic_qr,
-        stringResource(R.string.share_qr),
-        stringResource(R.string.share_qr_desc),
-        onClick = { open = !open },
-    ) {
-        Chevron(open)
-    }
-    AnimatedVisibility(open) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { QrCode(link) }
+    Column(Modifier.centredOnOpening(link.takeIf { open })) {
+        ActionRow(
+            R.drawable.ic_qr,
+            stringResource(R.string.share_qr),
+            stringResource(R.string.share_qr_desc),
+            onClick = { open = !open },
+        ) {
+            Chevron(open)
+        }
+        AnimatedVisibility(open) {
+            Box(Modifier.fillMaxWidth().padding(top = 14.dp), contentAlignment = Alignment.Center) { QrCode(link) }
+        }
     }
 }
 

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -80,6 +81,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val NEIGHBOUR_DELAY_MS = 700L
+
+/** Below the status bar, where scrolled content fades out. */
+private val FADE = 20.dp
+
+/** What the navigation pill takes up at the bottom. */
+private val PILL_ROOM = 104.dp
 
 private val Pages = listOf(
     R.drawable.ic_home to R.string.tab_home,
@@ -287,7 +294,7 @@ private fun Modifier.fadeUnderStatusBar(scroll: ScrollState): Modifier {
         .drawWithContent {
             drawContent()
             if (scroll.value > 0) {
-                val end = bar + 20.dp.toPx()
+                val end = bar + FADE.toPx()
                 drawRect(
                     Brush.verticalGradient(0f to Color.Transparent, bar / end to Color.Transparent, 1f to Color.Black, endY = end),
                     size = Size(size.width, end),
@@ -301,18 +308,24 @@ private fun Modifier.fadeUnderStatusBar(scroll: ScrollState): Modifier {
 @Composable
 private fun Page(content: @Composable ColumnScope.() -> Unit) {
     val scroll = rememberScrollState()
-    Column(
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-        modifier = Modifier
-            .fillMaxSize()
-            .fadeUnderStatusBar(scroll)
-            .verticalScroll(scroll)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 18.dp)
-            .padding(top = 12.dp, bottom = 104.dp),
-        content = content,
-    )
+    val density = LocalDensity.current
+    val top = WindowInsets.statusBars.getTop(density) + with(density) { FADE.toPx() }
+    val bottom = WindowInsets.navigationBars.getBottom(density) + with(density) { PILL_ROOM.toPx() }
+    val view = remember(scroll, top, bottom) { PageView(scroll, top, bottom) }
+    CompositionLocalProvider(LocalPageView provides view) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .fadeUnderStatusBar(scroll)
+                .verticalScroll(scroll)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp)
+                .padding(top = 12.dp, bottom = PILL_ROOM),
+            content = content,
+        )
+    }
 }
 
 /**

@@ -58,16 +58,6 @@ internal fun SettingsPage(
 ) {
     PageTitle(stringResource(R.string.tab_settings))
     SettingsSearch(onFind)
-    val shortcuts = listOf(Option.SHARE, Option.SUPPORT, Option.FEEDBACK).filter { it.available }
-    if (shortcuts.isNotEmpty()) {
-        Shortcuts(shortcuts.mapNotNull { it.section }) { section ->
-            when (section) {
-                Section.SHARE -> Box(Modifier.findable(Option.SHARE)) { SharePanel() }
-                Section.SUPPORT -> Box(Modifier.findable(Option.SUPPORT)) { SupportPanel() }
-                else -> Box(Modifier.findable(Option.FEEDBACK)) { FeedbackPanel() }
-            }
-        }
-    }
     SettingsGroup(R.string.category_listening) {
         SettingsSection(Section.OPENING, first = true) {
             Box(Modifier.findable(Option.OPENING)) { OpeningPanel(method, shizuku, onMethod) }
@@ -105,6 +95,16 @@ internal fun SettingsPage(
         }
         SettingsSection(Section.ABOUT) {
             Box(Modifier.findable(Option.ABOUT)) { AboutPanel() }
+        }
+    }
+    val shortcuts = listOf(Option.SHARE, Option.SUPPORT, Option.FEEDBACK).filter { it.available }
+    if (shortcuts.isNotEmpty()) {
+        Shortcuts(shortcuts.mapNotNull { it.section }) { section ->
+            when (section) {
+                Section.SHARE -> Box(Modifier.findable(Option.SHARE)) { SharePanel() }
+                Section.SUPPORT -> Box(Modifier.findable(Option.SUPPORT)) { SupportPanel() }
+                else -> Box(Modifier.findable(Option.FEEDBACK)) { FeedbackPanel() }
+            }
         }
     }
 }
