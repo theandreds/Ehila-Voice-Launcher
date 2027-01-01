@@ -54,7 +54,7 @@ internal fun CarButton(on: Boolean, description: String, modifier: Modifier = Mo
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.medium),
         modifier = modifier
-            .enter(Entrance.RISE)
+            .enter(Entrance.RISE, 3)
             .fillMaxWidth()
             .toggleable(on, source, indication = null, role = Role.Switch) {
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
