@@ -301,6 +301,37 @@
     <string name="own_pick">Quelle appli dois-je ouvrir ?</string>
     <string name="own_search">Rechercher une appli</string>
     <string name="own_none">Aucune appli trouvée</string>
+    <string name="own_icon">Icône</string>
+    <string name="own_icon_desc">À côté de la commande</string>
+    <string name="own_icon_change">Changer</string>
+    <string name="own_icon_done">Terminé</string>
+    <string name="own_icon_app">L\'icône de %1$s</string>
+    <string-array name="own_icon_names">
+        <item>Discussion</item>
+        <item>E-mail</item>
+        <item>Personnes</item>
+        <item>Calendrier</item>
+        <item>Appareil photo</item>
+        <item>Image</item>
+        <item>Musique</item>
+        <item>Vidéo</item>
+        <item>Actualités</item>
+        <item>Livre</item>
+        <item>Portefeuille</item>
+        <item>Courses</item>
+        <item>Travail</item>
+        <item>Repas</item>
+        <item>Sport</item>
+        <item>Jeu</item>
+        <item>Avion</item>
+        <item>Train</item>
+        <item>Carte</item>
+        <item>Météo</item>
+        <item>Web</item>
+        <item>Maison</item>
+        <item>Cœur</item>
+        <item>Étoile</item>
+    </string-array>
     <string name="own_remove">Retirer la commande</string>
     <string name="own_remove_question">Retirer « %1$s » ?</string>
     <string name="own_remove_text">Votre enregistrement est supprimé aussi.</string>

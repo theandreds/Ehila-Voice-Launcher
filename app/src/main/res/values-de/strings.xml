@@ -300,6 +300,37 @@
     <string name="own_pick">Welche App soll ich öffnen?</string>
     <string name="own_search">Apps suchen</string>
     <string name="own_none">Keine App gefunden</string>
+    <string name="own_icon">Symbol</string>
+    <string name="own_icon_desc">Steht neben dem Befehl</string>
+    <string name="own_icon_change">Ändern</string>
+    <string name="own_icon_done">Fertig</string>
+    <string name="own_icon_app">Das Symbol von %1$s</string>
+    <string-array name="own_icon_names">
+        <item>Chat</item>
+        <item>E-Mail</item>
+        <item>Personen</item>
+        <item>Kalender</item>
+        <item>Kamera</item>
+        <item>Bild</item>
+        <item>Musik</item>
+        <item>Video</item>
+        <item>Nachrichten</item>
+        <item>Buch</item>
+        <item>Geldbörse</item>
+        <item>Einkauf</item>
+        <item>Arbeit</item>
+        <item>Essen</item>
+        <item>Sport</item>
+        <item>Spiel</item>
+        <item>Flugzeug</item>
+        <item>Zug</item>
+        <item>Karte</item>
+        <item>Wetter</item>
+        <item>Web</item>
+        <item>Haus</item>
+        <item>Herz</item>
+        <item>Stern</item>
+    </string-array>
     <string name="own_remove">Befehl entfernen</string>
     <string name="own_remove_question">„%1$s“ entfernen?</string>
     <string name="own_remove_text">Deine Aufnahme davon wird auch gelöscht.</string>

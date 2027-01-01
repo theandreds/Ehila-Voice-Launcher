@@ -185,6 +185,18 @@ class SettingsBackupTest {
     }
 
     @Test
+    fun theIconOfAnOwnCommandIsPartOfTheBackup() {
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Apri WhatsApp"), OwnApp("com.whatsapp", "WhatsApp", "chat"))
+        val backup = save()
+        startOver()
+        restore(backup)
+        assertEquals("chat", settings.ownApp(VoiceCommand.OWN_1)?.icon)
+        // The next command in the same place starts with the icon of its own app.
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Apri Telegram"), OwnApp("org.telegram", "Telegram"))
+        assertEquals(OwnApp("org.telegram", "Telegram"), settings.ownApp(VoiceCommand.OWN_1))
+    }
+
+    @Test
     fun aFreedPlaceForgetsWhatWasRecorded() {
         VoiceCommands.setOwn(context, VoiceCommand.OWN_1, OwnApp("com.whatsapp", "WhatsApp"))
         VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Apri WhatsApp"))

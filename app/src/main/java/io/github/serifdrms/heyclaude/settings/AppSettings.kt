@@ -34,8 +34,11 @@ enum class SoundMode {
     ALWAYS,
 }
 
-/** An app the user chose for a command of their own, with the name it had then. */
-data class OwnApp(val packageName: String, val name: String)
+/**
+ * An app the user chose for a command of their own, with the name it had then. [icon] is the id of
+ * the icon they picked for it, or null for the app's own.
+ */
+data class OwnApp(val packageName: String, val name: String, val icon: String? = null)
 
 /**
  * Everything the user can choose. Cheap to create, so make one wherever it is needed; all of them
@@ -207,12 +210,13 @@ class AppSettings(context: Context) {
     /** The app a command of the user's own opens, or null while that place is free. */
     fun ownApp(command: VoiceCommand): OwnApp? {
         val app = prefs.getString(appKey(command), null) ?: return null
-        return OwnApp(app, prefs.getString(nameKey(command), null) ?: app)
+        return OwnApp(app, prefs.getString(nameKey(command), null) ?: app, prefs.getString(iconKey(command), null))
     }
 
     fun setOwnApp(command: VoiceCommand, app: OwnApp?) = prefs.edit {
         putString(appKey(command), app?.packageName)
         putString(nameKey(command), app?.name)
+        putString(iconKey(command), app?.icon)
     }
 
     /** Where home is. Never leaves the phone with a backup, so it is not in [PORTABLE]. */
@@ -233,10 +237,11 @@ class AppSettings(context: Context) {
 
     private fun appKey(command: VoiceCommand) = command.id + "_app"
     private fun nameKey(command: VoiceCommand) = command.id + "_app_name"
+    private fun iconKey(command: VoiceCommand) = command.id + "_app_icon"
 
     private val commandKeys
         get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) } +
-            VoiceCommand.Own.flatMap { listOf(appKey(it), nameKey(it)) }
+            VoiceCommand.Own.flatMap { listOf(appKey(it), nameKey(it), iconKey(it)) }
 
     // Backup and reset
 
@@ -278,6 +283,7 @@ class AppSettings(context: Context) {
             if (!PackageName.matches(app)) continue
             putString(appKey(command), app)
             putString(nameKey(command), (json.opt(nameKey(command)) as? String)?.take(LONGEST_NAME))
+            putString(iconKey(command), (json.opt(iconKey(command)) as? String)?.take(LONGEST_NAME))
         }
     }
 

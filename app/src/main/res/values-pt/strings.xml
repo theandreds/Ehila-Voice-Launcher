@@ -301,6 +301,37 @@
     <string name="own_pick">Qual app devo abrir?</string>
     <string name="own_search">Buscar apps</string>
     <string name="own_none">Nenhum app encontrado</string>
+    <string name="own_icon">Ícone</string>
+    <string name="own_icon_desc">Fica ao lado do comando</string>
+    <string name="own_icon_change">Mudar</string>
+    <string name="own_icon_done">Pronto</string>
+    <string name="own_icon_app">O ícone de %1$s</string>
+    <string-array name="own_icon_names">
+        <item>Chat</item>
+        <item>E-mail</item>
+        <item>Pessoas</item>
+        <item>Calendário</item>
+        <item>Câmera</item>
+        <item>Imagem</item>
+        <item>Música</item>
+        <item>Vídeo</item>
+        <item>Notícias</item>
+        <item>Livro</item>
+        <item>Carteira</item>
+        <item>Compras</item>
+        <item>Trabalho</item>
+        <item>Comida</item>
+        <item>Esporte</item>
+        <item>Jogo</item>
+        <item>Avião</item>
+        <item>Trem</item>
+        <item>Mapa</item>
+        <item>Clima</item>
+        <item>Web</item>
+        <item>Casa</item>
+        <item>Coração</item>
+        <item>Estrela</item>
+    </string-array>
     <string name="own_remove">Remover o comando</string>
     <string name="own_remove_question">Remover “%1$s”?</string>
     <string name="own_remove_text">A sua gravação também é excluída.</string>

@@ -301,6 +301,37 @@
     <string name="own_pick">Quale app devo aprire?</string>
     <string name="own_search">Cerca tra le app</string>
     <string name="own_none">Nessuna app trovata</string>
+    <string name="own_icon">Icona</string>
+    <string name="own_icon_desc">Sta accanto al comando</string>
+    <string name="own_icon_change">Cambia</string>
+    <string name="own_icon_done">Fatto</string>
+    <string name="own_icon_app">L\'icona di %1$s</string>
+    <string-array name="own_icon_names">
+        <item>Chat</item>
+        <item>Posta</item>
+        <item>Persone</item>
+        <item>Calendario</item>
+        <item>Fotocamera</item>
+        <item>Immagine</item>
+        <item>Musica</item>
+        <item>Video</item>
+        <item>Notizie</item>
+        <item>Libro</item>
+        <item>Portafoglio</item>
+        <item>Spesa</item>
+        <item>Lavoro</item>
+        <item>Cibo</item>
+        <item>Sport</item>
+        <item>Gioco</item>
+        <item>Aereo</item>
+        <item>Treno</item>
+        <item>Mappa</item>
+        <item>Meteo</item>
+        <item>Web</item>
+        <item>Casa</item>
+        <item>Cuore</item>
+        <item>Stella</item>
+    </string-array>
     <string name="own_remove">Rimuovi il comando</string>
     <string name="own_remove_question">Rimuovere “%1$s”?</string>
     <string name="own_remove_text">Si elimina anche la tua registrazione.</string>
