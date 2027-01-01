@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,8 +95,15 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     val scope = rememberCoroutineScope()
     val texts = command.texts
     val phrase = states.phrase(command)
-    val name = states.app(command)?.name.orEmpty()
-    val said = phrase ?: stringResource(texts.phrase, name)
+    val app = states.app(command)
+    // A removed command keeps its words while it folds away.
+    val kept = remember { arrayOf("", "") }
+    val name = app?.name ?: kept[0]
+    val said = if (command.isOwn && app == null) kept[1] else phrase ?: stringResource(texts.phrase, name)
+    SideEffect {
+        kept[0] = name
+        kept[1] = said
+    }
     var installed by remember { mutableStateOf(VoiceCommands.isAppInstalled(context, command)) }
     var result by remember { mutableStateOf<LaunchResult?>(null) }
     val ready = states.isReady(command) && installed
@@ -272,4 +280,4 @@ internal fun CommandIcon(@DrawableRes icon: Int, on: Boolean) {
     }
 }
 
-private val RowHeight = 56.dp
+internal val RowHeight = 56.dp
