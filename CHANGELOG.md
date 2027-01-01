@@ -4,7 +4,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 
 ## Unreleased
 
-- Car mode, on the home page: hears the phrase and the voice commands over loud music by accepting a less exact match. Switched on and off by hand, or by itself while Google Maps navigates by car (needs Shizuku; not on foot or by bicycle). A notification says so and can switch it off for that trip.
+- Car mode, on the home page: hears the phrase and the voice commands over loud music by accepting a less exact match. Switched on and off by hand, or by itself while Google Maps navigates by car (needs Shizuku; not on foot or by bicycle). A notification pops up to say so and can switch it off for that trip.
 - Listening hours: outside them the microphone stays off. They can run past midnight.
 - Pause when not in use: with the screen off, listening stops some minutes after the phone was last used, 15 unless changed, and comes back when it is unlocked. Both are off by default and don't apply in car mode.
 - The `debug` variant is now a separate app, Ehilà Test, with its own name and icon. It installs next to the real one.
