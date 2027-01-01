@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -42,14 +41,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.service.ListenerState
 import io.github.serifdrms.heyclaude.service.ListenerStatus
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
@@ -90,21 +84,6 @@ internal fun Modifier.handover(
     return this
         .onGloballyPositioned { place(handover, Rect(it.positionInRoot(), it.size.toSize())) }
         .graphicsLayer { alpha = shown(handover) }
-}
-
-/** The app's name as the title of the home page, or [scale] times as large but otherwise identical. */
-@Composable
-internal fun appNameStyle(scale: Float = 1f): TextStyle {
-    val title = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal)
-    if (scale == 1f) return title
-    // By way of pixels, because Android enlarges big text less than small text.
-    return with(LocalDensity.current) {
-        title.copy(
-            fontSize = (title.fontSize.toPx() * scale).toSp(),
-            lineHeight = (title.lineHeight.toPx() * scale).toSp(),
-            letterSpacing = (title.letterSpacing.toPx() * scale).toSp(),
-        )
-    }
 }
 
 private const val NAME_SCALE = 1.9f
@@ -209,10 +188,8 @@ internal fun Intro(handover: Handover, onReveal: () -> Unit, onDone: () -> Unit)
             )
         }
 
-        Text(
-            stringResource(R.string.app_name),
-            style = appNameStyle(NAME_SCALE),
-            color = scheme.onBackground,
+        Wordmark(
+            scale = NAME_SCALE,
             modifier = Modifier
                 .offset(y = 150.dp)
                 .onGloballyPositioned { name = it.boundsInRoot() }

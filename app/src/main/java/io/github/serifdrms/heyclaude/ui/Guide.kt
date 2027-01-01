@@ -98,11 +98,7 @@ internal fun Guide(
                 .padding(start = Space.large, end = Space.large, top = Space.small, bottom = Space.large),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = Space.small)) {
-                Text(
-                    stringResource(R.string.app_name),
-                    style = appNameStyle(),
-                    modifier = Modifier.handover(shown = { if (it.named) 1f else 0f }) { place, bounds -> place.title = bounds },
-                )
+                Wordmark(Modifier.handover(shown = { if (it.named) 1f else 0f }) { place, bounds -> place.title = bounds })
                 Spacer(Modifier.weight(1f))
                 if (step != GuideStep.READY) {
                     TextButton(

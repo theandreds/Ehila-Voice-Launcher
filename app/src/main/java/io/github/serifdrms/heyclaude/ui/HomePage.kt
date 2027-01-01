@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -95,14 +94,7 @@ internal fun HomePage(
     val hint = stringResource(if (running) R.string.orb_stop else R.string.orb_start)
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(R.string.app_name),
-            style = appNameStyle(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = Space.small)
-                .handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds },
-        )
+        Wordmark(Modifier.handover(shown = { if (it.named) 1f else 0f }) { handover, bounds -> handover.title = bounds })
         Box(contentAlignment = Alignment.Center, modifier = Modifier.mark(LocalTourMarks.current, TourStop.MICROPHONE)) {
             Orb(
                 state = when {

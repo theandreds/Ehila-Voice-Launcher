@@ -152,7 +152,7 @@ private class Wax(look: Look) {
 }
 
 /** Darkens or lightens a colour until its luminance lies within the limits, so text stays readable on it. */
-private fun Color.within(least: Float, most: Float): Color {
+internal fun Color.within(least: Float, most: Float): Color {
     var color = this
     repeat(40) {
         color = when {
