@@ -86,7 +86,7 @@ private const val NEIGHBOUR_DELAY_MS = 700L
 private val FADE = 20.dp
 
 /** What the navigation pill takes up at the bottom. */
-private val PILL_ROOM = 104.dp
+internal val PILL_ROOM = 104.dp
 
 private val Pages = listOf(
     R.drawable.ic_home to R.string.tab_home,

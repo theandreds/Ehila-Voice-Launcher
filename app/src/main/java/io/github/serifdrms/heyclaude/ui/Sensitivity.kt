@@ -11,9 +11,13 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,7 +33,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -63,6 +69,9 @@ import kotlinx.coroutines.launch
 /** Distance between two levels on the ruler. */
 private val LEVEL = 64.dp
 private const val TICKS = 8
+
+/** Width of the row of dots below the ruler. */
+private val DOTS = 96.dp
 
 /** The square of the microphone is empty at the bottom; the ruler moves up into it, close to the light. */
 private val CLOSER = 28.dp
@@ -222,11 +231,48 @@ internal fun Sensitivity(
         ) {
             ruler(shown, last, level, grip.value, start, end, ink)
         }
-        Text(
-            "$title · $state",
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
+        Canvas(Modifier.size(DOTS, 6.dp).graphicsLayer { alpha = strength.value }) {
+            levels(shown.coerceIn(0f, last.toFloat()), last, start, end, ink)
+        }
+        // While the finger is on the ruler the name makes way for what its two directions mean.
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(top = Space.small).widthIn(max = 300.dp).fillMaxWidth()) {
+            val style = MaterialTheme.typography.labelMedium
+            Text(
+                if (carMode) "$title · $state" else title,
+                style = style,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.graphicsLayer { alpha = 1f - grip.value },
+            )
+            Row(Modifier.graphicsLayer { alpha = grip.value }) {
+                Text(stringResource(R.string.sensitivity_low), style = style, modifier = Modifier.weight(1f))
+                Text(
+                    stringResource(R.string.sensitivity_high),
+                    style = style,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+/** All levels at a glance, since the ruler only shows those near the needle: a dot each, the current one long. */
+private fun DrawScope.levels(shown: Float, last: Int, start: Color, end: Color, ink: Color) {
+    val dot = size.height
+    val long = dot * 3
+    val gap = (size.width - dot * last - long) / last
+    var x = 0f
+    for (i in 0..last) {
+        val near = (1f - abs(i - shown)).coerceIn(0f, 1f)
+        val width = dot + (long - dot) * near
+        val lit = (shown - i + 1f).coerceIn(0f, 1f)
+        drawRoundRect(
+            lerp(ink.copy(alpha = 0.3f), lerp(start, end, i / last.toFloat()), lit),
+            Offset(x, 0f),
+            Size(width, dot),
+            CornerRadius(dot / 2),
         )
+        x += width + gap
     }
 }
 
