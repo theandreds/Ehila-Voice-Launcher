@@ -163,7 +163,7 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 
 ## Tuning
 
-- **Sensitivity** (Home page). Press and hold the ruler below the microphone, then slide it towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. A tap beside the needle moves it by one level, and a dot marks the recommended one. **Try it**, on the Voice page, shows whether you were understood, without opening Claude.
+- **Sensitivity** (Home page). Slide the ruler below the microphone towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. A tap beside the needle moves it by one level, and a dot marks the recommended one. **Try it**, on the Voice page, shows whether you were understood, without opening Claude.
 - **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. With Shizuku it comes on by itself while Google Maps navigates by car, not on foot or by bicycle, and goes off when the navigation ends; **Settings → Car mode** turns that off. Switched on by hand, it stays on until you switch it off.
 - **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
 - **Pause after opening Claude** (Settings → Behaviour). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.

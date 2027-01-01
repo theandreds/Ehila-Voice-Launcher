@@ -390,7 +390,7 @@
     <string name="help_unheard_desc">可以依次尝试的方法。</string>
     <string name="unheard_mic">主页上应显示“%1$s”。如果没有，下面一行会说明该怎么做。</string>
     <string name="unheard_test">测试我能否听懂你，不会打开 Claude。</string>
-    <string name="unheard_sensitivity">按住标尺，然后滑向“%1$s”。</string>
+    <string name="unheard_sensitivity">将标尺滑向“%1$s”。</string>
     <string name="unheard_training">最有帮助，尤其是带口音时。</string>
     <string name="unheard_car">适合周围音乐声较大时。</string>
 
