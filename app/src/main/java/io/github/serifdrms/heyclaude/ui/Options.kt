@@ -52,6 +52,8 @@ internal enum class Option(
     THEME(SETTINGS, R.drawable.ic_palette, R.string.search_theme, R.string.words_theme, Section.LOOK),
     TILE(SETTINGS, R.drawable.ic_tiles, R.string.tile_title, R.string.words_tile, Section.SHADE),
     SENSITIVITY(VOICE, R.drawable.ic_waves, R.string.sensitivity_title, R.string.words_sensitivity),
+    CAR(HOME, R.drawable.ic_car, R.string.car_title, R.string.words_car),
+    CAR_AUTO(HOME, R.drawable.ic_navigation, R.string.car_auto_title, R.string.words_car_auto),
     BACKUP(SETTINGS, R.drawable.ic_cloud, R.string.group_backup, R.string.words_backup, Section.BACKUP),
     MODE(SETTINGS, R.drawable.ic_sun, R.string.search_mode, R.string.words_mode, Section.LOOK),
     OPENING(SETTINGS, R.drawable.ic_spark, R.string.group_opening, R.string.words_opening, Section.OPENING),

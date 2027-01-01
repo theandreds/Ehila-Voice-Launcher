@@ -35,6 +35,7 @@ import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.settings.AppSettings
 import io.github.serifdrms.heyclaude.settings.GlowMode
 import io.github.serifdrms.heyclaude.shizuku.ShizukuBridge
+import io.github.serifdrms.heyclaude.wakeword.WakeWordDetector
 import io.github.serifdrms.heyclaude.wakeword.WakeWordEngine
 import java.util.concurrent.Executors
 
@@ -63,6 +64,7 @@ class ListenerService : Service() {
     private val background = Executors.newSingleThreadExecutor()
 
     private lateinit var audio: AudioManager
+    private lateinit var mapsWatch: MapsWatch
 
     // Without this the CPU may sleep with the screen off and detection would stall.
     private val wakeLock by lazy {
@@ -110,7 +112,10 @@ class ListenerService : Service() {
                     glow.remove()
                     if (settings.listenWhenLocked) resumeIfAllowed() else pause(ListenerStatus.PausedLocked)
                 }
-                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> watchForUnlock()
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                    watchForUnlock()
+                    mapsWatch.look()
+                }
             }
         }
     }
@@ -120,7 +125,11 @@ class ListenerService : Service() {
     override fun onCreate() {
         super.onCreate()
         settings = AppSettings(this)
-        settings.onThresholdChanged { engine?.detector?.threshold = it }
+        mapsWatch = MapsWatch(this, settings, ::onCarChanged)
+        settings.onSensitivityChanged {
+            onCarChanged()
+            if (started) mapsWatch.look()
+        }
         audio = getSystemService(AudioManager::class.java)
         audio.registerAudioRecordingCallback(recordingWatch, main)
         Notifications.createChannels(this)
@@ -132,6 +141,7 @@ class ListenerService : Service() {
                 settings.listeningWanted = false
                 stopSelf()
             }
+            ACTION_SKIP_CAR -> if (started) mapsWatch.skip() else stopSelf()
             // The UI is on screen, so the phone is certainly unlocked.
             ACTION_RECHECK -> if (started) watchForUnlock() else stopSelf()
             else -> start()
@@ -161,7 +171,7 @@ class ListenerService : Service() {
      */
     private fun loadEngine() {
         try {
-            engine = WakeWordEngine.load(this, settings.threshold, settings.activePhrase, VoiceCommands.models(this))
+            engine = WakeWordEngine.load(this, settings.listeningThreshold(inCarMode()), settings.activePhrase, VoiceCommands.models(this))
             main.post { if (!destroyed) listen() }
         } catch (e: Exception) {
             Log.e(TAG, "Could not load models", e)
@@ -174,7 +184,7 @@ class ListenerService : Service() {
         val loaded = engine ?: return
         if (mic == null) mic = MicCapture(this, ::onChunk) { error -> main.post { fail(ErrorReason.MICROPHONE, error) } }
         ListenerState.setPhrases(loaded.phrases)
-        loaded.detector.threshold = settings.threshold
+        applySensitivity(loaded.detector)
         settings.listeningWanted = true
         Notifications.hideReminder(this)
         enterForeground() // Again, because the phrase to show is known only now.
@@ -198,6 +208,20 @@ class ListenerService : Service() {
         }
 
         if (mayListen()) resumeIfAllowed() else pause(ListenerStatus.PausedLocked)
+        mapsWatch.look()
+    }
+
+    private fun applySensitivity(detector: WakeWordDetector) {
+        val inCar = inCarMode()
+        detector.threshold = settings.listeningThreshold(inCar)
+        detector.inCar = inCar
+    }
+
+    /** Switched on by hand, or by itself because Google Maps navigates. */
+    private fun inCarMode(): Boolean = settings.carMode || ListenerState.driving.value
+
+    private fun onCarChanged() {
+        engine?.detector?.let(::applySensitivity)
     }
 
     /** Gives up. If listening was on, [onDestroy] offers to start it again. */
@@ -211,7 +235,8 @@ class ListenerService : Service() {
     override fun onDestroy() {
         destroyed = true
         main.removeCallbacksAndMessages(null)
-        settings.onThresholdChanged(null)
+        settings.onSensitivityChanged(null)
+        mapsWatch.stop()
         audio.unregisterAudioRecordingCallback(recordingWatch)
         if (receiverRegistered) unregisterReceiver(screenReceiver)
         mic?.shutdown()
@@ -396,7 +421,7 @@ class ListenerService : Service() {
             return
         }
         engine?.detector?.apply {
-            threshold = settings.threshold
+            applySensitivity(this)
             reset()
         }
         gate.reset()
@@ -427,6 +452,7 @@ class ListenerService : Service() {
         @Volatile private var pausedByApp = false
 
         private const val ACTION_STOP = "io.github.serifdrms.heyclaude.action.STOP"
+        private const val ACTION_SKIP_CAR = "io.github.serifdrms.heyclaude.action.SKIP_CAR"
         private const val ACTION_RECHECK = "io.github.serifdrms.heyclaude.action.RECHECK"
         private const val UNLOCK_CHECK_INTERVAL_MS = 500L
         private const val UNLOCK_CHECK_LIMIT = 120 // one minute of polling at most
@@ -440,6 +466,9 @@ class ListenerService : Service() {
 
         /** For the notification's stop button. */
         fun stopIntent(context: Context): Intent = intent(context, ACTION_STOP)
+
+        /** Leaves the car mode off for the rest of this trip. */
+        fun skipCarIntent(context: Context): Intent = intent(context, ACTION_SKIP_CAR)
 
         /** Must be called while the app is on screen. */
         fun start(context: Context) = ContextCompat.startForegroundService(context, intent(context))

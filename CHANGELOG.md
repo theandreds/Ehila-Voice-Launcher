@@ -4,6 +4,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 
 ## Unreleased
 
+- Car mode, on the home page: hears the phrase and the voice commands over loud music by accepting a less exact match. Switched on and off by hand, or by itself while Google Maps navigates by car (needs Shizuku; not on foot or by bicycle). A notification pops up to say so and can switch it off for that trip.
 - The `debug` variant is now a separate app, Ehilà Test, with its own name and icon. It installs next to the real one.
 
 ## 0.7.0

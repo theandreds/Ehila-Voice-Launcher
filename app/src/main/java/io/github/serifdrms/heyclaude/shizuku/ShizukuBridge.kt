@@ -11,6 +11,7 @@ import android.os.RemoteException
 import android.util.Log
 import io.github.serifdrms.heyclaude.BuildConfig
 import io.github.serifdrms.heyclaude.isInstalled
+import io.github.serifdrms.heyclaude.launch.MapsTrip
 import io.github.serifdrms.heyclaude.service.AutoStart
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -167,6 +168,16 @@ object ShizukuBridge {
             true
         }
         return busy
+    }
+
+    /** What Google Maps is doing, or null if there is no way to tell. Call off the main thread. */
+    fun mapsTrip(): MapsTrip? {
+        var trip: MapsTrip? = null
+        withHelper {
+            trip = MapsTrip.entries.getOrNull(it.mapsTrip())
+            true
+        }
+        return trip
     }
 
     private fun withHelper(call: (IAssistKeyService) -> Boolean): Boolean {

@@ -101,6 +101,9 @@ internal fun MainPages(
     var active by remember { mutableStateOf(settings.activePhrase) }
     var saved by remember { mutableStateOf(store.list()) }
     var threshold by remember(active) { mutableFloatStateOf(settings.threshold) }
+    var carMode by remember { mutableStateOf(settings.carMode) }
+    var carAuto by remember { mutableStateOf(settings.carAuto) }
+    val driving by ListenerState.driving.collectAsStateWithLifecycle()
     var method by remember { mutableStateOf(settings.launchMethod) }
     val bundled = ModelCatalog.wakeWords.first()
     val phrase = saved.firstOrNull { it.id == active }?.phrase ?: bundled.phrase
@@ -174,7 +177,20 @@ internal fun MainPages(
             HorizontalPager(state = pager, beyondViewportPageCount = neighbours, modifier = Modifier.fillMaxSize()) { page ->
                 Page {
                     when (page) {
-                        0 -> HomePage(status, phrase, loudness, setup, shizuku, method, commands, { find(it.texts.option) }) {
+                        0 -> HomePage(
+                            status, phrase, loudness, setup, shizuku, method, commands,
+                            carMode = carMode,
+                            onCarMode = {
+                                carMode = it
+                                settings.carMode = it
+                            },
+                            carAuto = carAuto,
+                            onCarAuto = {
+                                carAuto = it
+                                settings.carAuto = it
+                            },
+                            onCommandSettings = { find(it.texts.option) },
+                        ) {
                             setup = readSetup(context)
                         }
                         1 -> VoicePage(
@@ -185,6 +201,7 @@ internal fun MainPages(
                             canTrain = setup.microphone,
                             threshold = threshold,
                             stops = remember(active) { settings.sensitivityStops },
+                            carMode = carMode || driving,
                             onChooseBundled = { choose(bundled.id) },
                             onChoose = { choose(it) },
                             onDelete = {

@@ -130,6 +130,15 @@
     <string name="sensitivity_desc">Augmentez-la si Claude ne vous entend pas, baissez-la s\'il s\'ouvre tout seul.</string>
     <string name="sensitivity_low">Plus stricte</string>
     <string name="sensitivity_high">Réagit plus facilement</string>
+    <string name="sensitivity_car">Le mode voiture est activé : je réagis le plus facilement possible, quel que soit votre choix ici.</string>
+    <string name="car_title">Mode voiture</string>
+    <string name="car_desc">Vous entend même avec la musique forte. Claude peut s\'ouvrir tout seul plus souvent : désactivez-le en descendant.</string>
+    <string name="car_auto_title">Automatique avec Google Maps</string>
+    <string name="car_auto_desc">S\'active quand Maps navigue en voiture, pas à pied ni à vélo, et s\'arrête à la fin.</string>
+    <string name="car_auto_needs_shizuku">Nécessite Shizuku, pour voir quand Maps navigue.</string>
+    <string name="car_notification_title">Mode voiture activé</string>
+    <string name="car_notification_text">Google Maps navigue. Il s\'arrête tout seul à la fin du trajet.</string>
+    <string name="car_turn_off">Désactiver</string>
 
     <!-- Voice page: trying the phrase. -->
     <string name="test_title">Testez votre phrase</string>

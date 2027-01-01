@@ -21,15 +21,19 @@ object Notifications {
     const val LISTENING_CHANNEL = "listening"
     private const val OLD_CHANNEL = "listening_visible" // Until version 0.6.0.
     private const val EVENT_CHANNEL = "events"
+    private const val CAR_CHANNEL = "car_popup"
+    private const val OLD_CAR_CHANNEL = "car" // Too quiet to pop up, and Android never raises a channel again.
     private const val RESUME_CHANNEL = "resume"
 
     const val LISTENING_ID = 1
     private const val RESUME_ID = 2
     private const val EVENT_ID = 3
+    private const val CAR_ID = 4
     private const val EVENT_VISIBLE_MS = 6_000L
 
     fun createChannels(context: Context) {
         context.notifications.deleteNotificationChannel(OLD_CHANNEL)
+        context.notifications.deleteNotificationChannel(OLD_CAR_CHANNEL)
         fun quiet(id: String, name: Int) =
             NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_LOW)
                 .apply { setShowBadge(false) }
@@ -37,6 +41,12 @@ object Notifications {
             listOf(
                 quiet(LISTENING_CHANNEL, R.string.notification_channel),
                 quiet(EVENT_CHANNEL, R.string.event_channel),
+                // Pops up over other apps, without a sound: the microphone is listening.
+                NotificationChannel(CAR_CHANNEL, context.getString(R.string.car_title), NotificationManager.IMPORTANCE_HIGH)
+                    .apply {
+                        setShowBadge(false)
+                        setSound(null, null)
+                    },
                 NotificationChannel(
                     RESUME_CHANNEL, context.getString(R.string.resume_channel), NotificationManager.IMPORTANCE_DEFAULT,
                 ),
@@ -89,6 +99,22 @@ object Notifications {
     }
 
     fun hideReminder(context: Context) = context.notifications.cancel(RESUME_ID)
+
+    /** The car mode is on because of Google Maps. Swiping this away leaves it on; the button doesn't. */
+    fun showCar(context: Context) = context.notifications.notify(
+        CAR_ID,
+        builder(context, CAR_CHANNEL)
+            .setContentTitle(context.getString(R.string.car_notification_title))
+            .setContentText(context.getString(R.string.car_notification_text))
+            .setContentIntent(openApp(context, 0, Intent(context, MainActivity::class.java)))
+            .addAction(
+                0, context.getString(R.string.car_turn_off),
+                PendingIntent.getService(context, 4, ListenerService.skipCarIntent(context), PENDING_FLAGS),
+            )
+            .build(),
+    )
+
+    fun hideCar(context: Context) = context.notifications.cancel(CAR_ID)
 
     private fun builder(context: Context, channel: String) = NotificationCompat.Builder(context, channel)
         .setSmallIcon(R.drawable.ic_logo)

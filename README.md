@@ -90,8 +90,8 @@ Regular apps aren't allowed to inject key events, though. That's where **[Shizuk
 How this app uses it:
 
 - **Where:** [`shizuku/AssistKeyService.kt`](app/src/main/java/io/github/serifdrms/heyclaude/shizuku/AssistKeyService.kt) runs in a separate process that Shizuku starts. [`shizuku/ShizukuBridge.kt`](app/src/main/java/io/github/serifdrms/heyclaude/shizuku/ShizukuBridge.kt) tracks Shizuku's state, asks for permission and talks to that process.
-- **What:** a short list of fixed actions, all in [`IAssistKeyService.aidl`](app/src/main/aidl/io/github/serifdrms/heyclaude/shizuku/IAssistKeyService.aidl): press the assistant key, turn the screen on, show the unlock prompt, start the app's own listening service, add or remove its own Quick Settings tile, and tell whether Google Maps is navigating. None of them takes a command or any text, so the helper can't be used to run anything else.
-- **When:** at the moment a phrase is recognised, when you use the test button or the tile, and once after a reboot.
+- **What:** a short list of fixed actions, all in [`IAssistKeyService.aidl`](app/src/main/aidl/io/github/serifdrms/heyclaude/shizuku/IAssistKeyService.aidl): press the assistant key, turn the screen on, show the unlock prompt, start the app's own listening service, add or remove its own Quick Settings tile, tell whether Google Maps is navigating, and whether by car. For the last one it searches Maps' own status report, only while Maps navigates. That report also describes Maps' screen and position; the helper passes on nothing but the answer. None of them takes a command or any text, so the helper can't be used to run anything else.
+- **When:** at the moment a phrase is recognised, every ten seconds while listening with the screen on, or every half minute during a trip, if the car mode is automatic, when you use the test button or the tile, and once after a reboot.
 
 Integration follows the official [Shizuku-API](https://github.com/RikkaApps/Shizuku-API) guide, using a `UserService` rather than the deprecated `newProcess`.
 
@@ -159,6 +159,7 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 ## Tuning
 
 - **Sensitivity** (Voice page). Move it towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. **Try your phrase** shows whether you were understood, without opening Claude.
+- **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. With Shizuku it comes on by itself while Google Maps navigates by car, not on foot or by bicycle, and goes off when the navigation ends. Switched on by hand, it stays on until you switch it off.
 - **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
 - **Pause after opening Claude** (Settings). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
 
@@ -168,7 +169,7 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 - **Nothing is recorded.** At most the last second of audio is kept in memory. It is never written to disk or logged. Training keeps only the embeddings of your phrase, not the recordings.
 - **Never unlocks the phone.** Heard while locked, it shows Android's own unlock prompt and waits for you.
 - **Steps aside for other apps.** The app doesn't reopen the microphone while any other app is recording. Android only reports that some recording is active; the app never learns which app it is or what it hears.
-- **No screen access.** No accessibility service. The edge light only draws above other apps; touches go through it. The app can't see what's on screen.
+- **No screen access.** No accessibility service. The edge light only draws above other apps; touches go through it. The app can't see what's on screen. The one exception is the automatic car mode: to learn whether Maps navigates by car, the Shizuku helper searches a status report that also describes Maps' screen, and keeps only that answer. Switch it off on the home page to avoid it.
 - **Narrow privileged code.** The only code running with Shizuku's rights is the list of fixed actions described above.
 - **Pinned models.** Every bundled model is checked against a SHA-256 hash before it's loaded.
 - **Minimal surface.** Apart from the launcher screen, everything exported is behind a permission that only the system or `adb` holds: the listening service (`DUMP`), the tile and Shizuku's provider. Android's automatic backups are disabled; the backup in the settings is a file you save yourself.

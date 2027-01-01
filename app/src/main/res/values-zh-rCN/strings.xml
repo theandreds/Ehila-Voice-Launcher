@@ -128,6 +128,15 @@
     <string name="sensitivity_desc">听不到你时调高，自行打开时调低。</string>
     <string name="sensitivity_low">更严格</string>
     <string name="sensitivity_high">更易触发</string>
+    <string name="sensitivity_car">车载模式已开启：无论这里如何选择，都会以最高灵敏度响应。</string>
+    <string name="car_title">车载模式</string>
+    <string name="car_desc">音乐声大时也能听到你。Claude 可能更常自行打开，下车后请关闭。</string>
+    <string name="car_auto_title">随 Google 地图自动开启</string>
+    <string name="car_auto_desc">地图驾车导航时开启，步行或骑行时不开启，导航结束后关闭。</string>
+    <string name="car_auto_needs_shizuku">需要 Shizuku 才能得知地图是否在导航。</string>
+    <string name="car_notification_title">车载模式已开启</string>
+    <string name="car_notification_text">Google 地图正在导航，行程结束后会自动关闭。</string>
+    <string name="car_turn_off">关闭</string>
 
     <!-- Voice page: trying the phrase. -->
     <string name="test_title">测试你的唤醒词</string>

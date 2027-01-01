@@ -29,6 +29,7 @@ import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.service.ListenerState
 import io.github.serifdrms.heyclaude.service.ListenerStatus
 import io.github.serifdrms.heyclaude.service.PhraseTest
+import io.github.serifdrms.heyclaude.settings.AppSettings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -41,7 +42,7 @@ private enum class TestStep { IDLE, PREPARING, SPEAK, RECOGNISED, CLOSE, MISSED,
 
 /** Lets the user say the phrase once and says plainly whether it was recognised. */
 @Composable
-internal fun PhraseTester(phrase: String, threshold: Float, enabled: Boolean) {
+internal fun PhraseTester(phrase: String, enabled: Boolean) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf(TestStep.IDLE) }
@@ -66,9 +67,11 @@ internal fun PhraseTester(phrase: String, threshold: Float, enabled: Boolean) {
                 }
                 step = TestStep.SPEAK
                 withTimeoutOrNull(SPEAK_MS) { while (!test.recognised) delay(60) }
+                val settings = AppSettings(context)
+                val limit = settings.listeningThreshold(settings.carMode || ListenerState.driving.value)
                 step = when {
                     test.recognised -> TestStep.RECOGNISED
-                    test.peak >= threshold * 0.75f -> TestStep.CLOSE
+                    test.peak >= limit * 0.75f -> TestStep.CLOSE
                     else -> TestStep.MISSED
                 }
             } finally {

@@ -31,6 +31,9 @@ class WakeWordEngine private constructor(
         // Fixed, from simulated speech: higher misses it too often, lower also hears similar sentences.
         private const val COMMAND_THRESHOLD = 0.6f
 
+        // Over music more commands are missed; any lower and similar sentences set them off too often.
+        private const val COMMAND_CAR_THRESHOLD = 0.5f
+
         /**
          * [activeId] picks a trained phrase; anything unknown falls back to the bundled model.
          * [commands] are the trained voice commands in use, by id.
@@ -69,7 +72,8 @@ class WakeWordEngine private constructor(
 
                 for ((id, command) in commands) {
                     wakeWords += WakeWord(
-                        id, command.inputFrames, patience = 1, threshold = COMMAND_THRESHOLD, classify = command::score,
+                        id, command.inputFrames, patience = 1, threshold = COMMAND_THRESHOLD,
+                        carThreshold = COMMAND_CAR_THRESHOLD, classify = command::score,
                     )
                 }
 
