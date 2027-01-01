@@ -253,7 +253,7 @@ class ListenerService : Service() {
     private fun fail(reason: ErrorReason, cause: Throwable? = null) {
         if (cause != null) Log.e(TAG, "Stopping: $reason", cause)
         wakeLock.release()
-        ListenerState.setStatus(ListenerStatus.Error(reason, cause?.message))
+        ListenerState.setStatus(ListenerStatus.Error(reason))
         stopSelf()
     }
 
@@ -313,13 +313,13 @@ class ListenerService : Service() {
                 test.peak = maxOf(test.peak, detector.lastScore)
                 if (hit != null && VoiceCommand.of(hit.wakeWordId) == null) test.recognised = true
             } else if (hit != null && !ListenerState.ignoresMatches) {
-                main.post { onWakeWord(hit.score, VoiceCommand.of(hit.wakeWordId)) }
+                main.post { onWakeWord(VoiceCommand.of(hit.wakeWordId)) }
                 break
             }
         }
     }
 
-    private fun onWakeWord(score: Float, command: VoiceCommand?) {
+    private fun onWakeWord(command: VoiceCommand?) {
         if (inCooldown || ListenerState.ignoresMatches) return
         Log.i(TAG, "Wake word detected")
         lastUse = SystemClock.elapsedRealtime()
@@ -327,7 +327,7 @@ class ListenerService : Service() {
         startCooldown()
         if (settings.vibrate) vibrate()
         if (isUnlocked()) lightUp(command)
-        val event = WakeEvent(System.currentTimeMillis(), score, result = null, command = command)
+        val event = WakeEvent(System.currentTimeMillis(), result = null, command = command)
         ListenerState.setLastEvent(event)
         main.removeCallbacks(openAfterUnlock)
         if ((command != null || settings.launchMethod == LaunchMethod.ASSIST_KEY) && !isUnlocked()) {

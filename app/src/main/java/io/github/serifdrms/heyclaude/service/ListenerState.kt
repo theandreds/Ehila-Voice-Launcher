@@ -23,7 +23,7 @@ sealed interface ListenerStatus {
 
     /** The phone hasn't been used for a while. */
     data object PausedIdle : ListenerStatus
-    data class Error(val reason: ErrorReason, val detail: String? = null) : ListenerStatus
+    data class Error(val reason: ErrorReason) : ListenerStatus
 
     /** Switched on, even if it is pausing at the moment. */
     val isActive: Boolean get() = this != Stopped && this !is Error
@@ -34,7 +34,6 @@ enum class ErrorReason { MODELS, MICROPHONE, PERMISSION }
 /** The last time the phrase was recognised. [result] is null while Claude is being opened. */
 data class WakeEvent(
     val timeMillis: Long,
-    val score: Float,
     val result: LaunchResult?,
     /** The voice command that was heard, or null if it was the phrase for Claude. */
     val command: VoiceCommand? = null,

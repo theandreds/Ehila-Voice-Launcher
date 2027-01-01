@@ -13,7 +13,7 @@
 
     <!-- Notifications and the Quick Settings tile. -->
     <string name="notification_channel">Notificação fixa de escuta</string>
-    <string name="notification_title">Aguardando a frase de ativação</string>
+    <string name="notification_title">Aguardando a sua frase</string>
     <string name="notification_title_phrase">Aguardando “%1$s”</string>
     <string name="notification_text">O áudio não sai deste celular.</string>
     <string name="event_channel">Início e parada</string>
@@ -40,18 +40,18 @@
     <string name="status_paused_mic_busy">Outro app (ex.: Claude) está usando o microfone.</string>
     <string name="status_paused_hours">Fora do horário de escuta.</string>
     <string name="status_paused_idle">Desbloqueie o celular para voltar a ouvir.</string>
-    <string name="status_error_models">Não foi possível carregar os modelos de voz.</string>
-    <string name="status_error_mic">Não foi possível abrir o microfone.</string>
-    <string name="status_error_permission">Falta a permissão do microfone.</string>
+    <string name="status_error_models">Não consegui começar a ouvir. Toque no microfone para tentar de novo.</string>
+    <string name="status_error_mic">Não consigo usar o microfone. Feche os apps que o estão usando e toque para tentar de novo.</string>
+    <string name="status_error_permission">Permita o microfone para que eu possa ouvir você.</string>
     <string name="status_listening_desc">Diga “%1$s”</string>
     <string name="status_paused">Em pausa</string>
     <string name="status_error">Algo deu errado</string>
     <string name="status_stopped_desc">Não estou ouvindo agora.</string>
     <string name="heard_title">Ouvi você</string>
-    <string name="event_heard">Ouvi você às %1$s (%2$d%%)</string>
+    <string name="event_heard">Ouvi você às %1$s</string>
     <string name="result_opening">Abrindo o Claude…</string>
-    <string name="result_voice">Tecla do assistente enviada. Se o Claude não abriu, confira o assistente padrão em Configuração inicial.</string>
-    <string name="result_text">O Shizuku não foi usado: pedi ao Android para abrir o chat de texto.</string>
+    <string name="result_voice">Abrindo o Claude… Se nada acontecer, confira em Configuração inicial se o Claude é o assistente padrão.</string>
+    <string name="result_text">Abrindo o chat de texto. O modo de voz precisa do Shizuku.</string>
     <string name="result_failed">Não foi possível abrir o Claude. Confira a configuração inicial.</string>
     <string name="result_waiting">Desbloqueie o celular e o Claude abre.</string>
     <string name="result_not_unlocked">O celular não foi desbloqueado a tempo.</string>
@@ -60,29 +60,29 @@
     <!-- What the app needs. -->
     <string name="setup_title">Configuração inicial</string>
     <string name="setup_mic">Microfone</string>
-    <string name="setup_mic_desc">Necessário para ouvir a frase de ativação.</string>
+    <string name="setup_mic_desc">Para que eu possa ouvir a sua frase.</string>
     <string name="setup_notifications">Notificações</string>
     <string name="setup_notifications_desc">Mostra que a escuta está ativa e permite pará-la.</string>
     <string name="setup_overlay">Sobrepor a outros apps</string>
     <string name="setup_overlay_desc">Para os comandos de voz, a luz da borda e o chat de texto.</string>
-    <string name="setup_battery">Otimização de bateria desativada</string>
-    <string name="setup_battery_desc">Evita que o celular suspenda o app.</string>
+    <string name="setup_battery">Continuar ativo em segundo plano</string>
+    <string name="setup_battery_desc">Assim continuo ouvindo enquanto você faz outra coisa.</string>
     <string name="setup_claude">App Claude</string>
-    <string name="setup_claude_desc">Precisa estar instalado.</string>
+    <string name="setup_claude_desc">Instale pela Play Store.</string>
     <string name="setup_shizuku">Shizuku</string>
     <string name="setup_assistant">Assistente padrão</string>
     <string name="setup_assistant_desc">O Claude precisa ser o assistente digital do celular.</string>
-    <string name="setup_assistant_unknown">Confira se o Claude é o assistente digital: o Android não informa isso ao app.</string>
+    <string name="setup_assistant_unknown">Toque em Ajustes e confira se o Claude é o assistente digital.</string>
     <string name="setup_complete">Tudo pronto. Não há mais nada a fazer aqui.</string>
     <plurals name="setup_missing">
-        <item quantity="one">Falta %d etapa</item>
-        <item quantity="many">Faltam %d etapas</item>
-        <item quantity="other">Faltam %d etapas</item>
+        <item quantity="one">Só mais %d etapa</item>
+        <item quantity="many">Só mais %d etapas</item>
+        <item quantity="other">Só mais %d etapas</item>
     </plurals>
-    <string name="shizuku_not_installed">Permite acionar a tecla do assistente para o Claude abrir no modo de voz.</string>
-    <string name="shizuku_not_running">Não está ativo. Inicie no app Shizuku (necessário após cada reinicialização).</string>
+    <string name="shizuku_not_installed">Um app gratuito que faz o Claude abrir já ouvindo você.</string>
+    <string name="shizuku_not_running">O Shizuku está desligado. Abra-o e inicie-o. É preciso fazer isso sempre que o celular reinicia.</string>
     <string name="shizuku_unsupported">Esta versão do Shizuku é antiga demais. Atualize-a.</string>
-    <string name="shizuku_no_permission">Ativo. Permita que este app o use.</string>
+    <string name="shizuku_no_permission">Quase lá: permita que o Ehilà use o Shizuku.</string>
     <string name="shizuku_ready">Pronto. O Claude abrirá no modo de voz.</string>
     <string name="shizuku_open">Abrir</string>
     <string name="shizuku_grant_in_app">Permita o Ehilà na lista do app Shizuku.</string>
@@ -119,7 +119,7 @@
     <string name="tour_done">Entendi</string>
 
     <!-- Voice page: phrases; sensitivity (home page). -->
-    <string name="group_phrase">Frase de ativação</string>
+    <string name="group_phrase">Sua frase</string>
     <string name="phrase_bundled_desc">Incluída. Funciona melhor com sotaque inglês.</string>
     <string name="phrase_personal_desc">Treinada com a sua voz</string>
     <string name="phrase_delete">Excluir “%1$s”</string>
@@ -151,7 +151,7 @@
     <string name="test_good_desc">Assim funciona bem.</string>
     <string name="test_close">Quase</string>
     <string name="test_close_desc">Aumente um pouco a sensibilidade na página Início ou tente mais perto do celular.</string>
-    <string name="test_miss">Não reconhecida</string>
+    <string name="test_miss">Não entendi</string>
     <string name="test_miss_desc">Tente de novo. Se continuar, treine a frase com a sua voz.</string>
     <string name="test_busy">Microfone ocupado</string>
     <string name="test_busy_desc">Talvez outro app esteja usando. Tente daqui a pouco.</string>
@@ -161,14 +161,14 @@
     <string name="train_step">Etapa %1$d de %2$d</string>
     <string name="train_phrase_title">O que você quer dizer?</string>
     <string name="train_phrase_desc">Escolha uma frase ou escreva a sua. O ideal são três sílabas ou mais: uma palavra curta ativa por engano com mais facilidade.</string>
-    <string name="train_phrase_label">Frase de ativação</string>
+    <string name="train_phrase_label">Sua frase</string>
     <string name="train_samples_title">Diga “%1$s” cinco vezes</string>
-    <string name="train_samples_desc">Toque em Começar uma única vez e diga a frase cinco vezes, com uma breve pausa entre elas. Eu percebo quando você fala e quando terminou. Varie um pouco a distância e o tom.</string>
+    <string name="train_samples_desc">Toque em Começar uma vez e diga a frase cinco vezes, com uma breve pausa entre elas. Varie um pouco a distância e o tom.</string>
     <string name="train_samples_count">%1$d de %2$d gravadas</string>
     <string name="train_say_now">Agora diga “%1$s”</string>
     <string name="train_record">Começar</string>
     <string name="train_ordinary_title">Agora fale normalmente</string>
-    <string name="train_ordinary_desc">Leia o texto abaixo em voz alta, no seu ritmo e sem dizer “%1$s”. Eu paro quando você terminar. Assim o app aprende a diferenciar a frase da fala normal.</string>
+    <string name="train_ordinary_desc">Leia o texto abaixo em voz alta, no seu ritmo e sem dizer “%1$s”. Eu paro quando você terminar. Assim eu aprendo a diferenciar a frase da fala normal.</string>
     <!-- One of these is picked for each reading. They must not contain any phrase or command. -->
     <string-array name="train_ordinary_texts">
         <item>Hoje de manhã tomei café e depois saí para fazer compras. O tempo estava bom e as ruas estavam cheias de gente. Amanhã eu gostaria de ver um amigo, assistir a um filme e talvez preparar algo gostoso para o jantar.</item>
@@ -197,15 +197,15 @@
     <string name="train_error_quiet">Não ouvi você. Tente de novo, um pouco mais alto ou mais perto do celular.</string>
     <string name="train_error_short">Curto demais. Diga a frase inteira.</string>
     <string name="train_error_long">Longo demais. Diga só a frase, sem pausas.</string>
-    <string name="train_privacy">As gravações ficam só na memória e são descartadas. O app guarda neste celular uma impressão numérica da frase.</string>
+    <string name="train_privacy">As suas gravações nunca são salvas. O Ehilà guarda só uma impressão de voz da frase, neste celular.</string>
 
     <!-- Voice commands. -->
     <string name="command_voice">Sua voz</string>
     <string name="command_redo">Refazer</string>
     <string name="command_voice_desc">Grave o comando uma vez para eu reconhecê-lo.</string>
     <string name="command_overlay_desc">Permite que eu abra o app enquanto você usa outro ou com a tela desligada.</string>
-    <string name="command_no_app">O app necessário não está instalado ou está desativado.</string>
-    <string name="command_not_allowed">Ouvi você, mas o Android não me deixou abrir o app. Permita “Sobrepor a outros apps” no Início, em Configuração inicial.</string>
+    <string name="command_no_app">Instale o app para este comando ou ative-o de novo.</string>
+    <string name="command_not_allowed">Ouvi você, mas preciso da sua permissão para abrir o app. Permita “Sobrepor a outros apps” em Configuração inicial, no Início.</string>
     <string name="command_customise">Personalizar</string>
     <string name="todo_address">Adicione seu endereço</string>
     <string name="todo_voice">Grave sua voz</string>
@@ -305,11 +305,11 @@
     <string name="glow_listening">Claude ouvindo</string>
     <string name="glow_overlay_desc">O Android pede isso antes de me deixar mostrar a luz por cima de outros apps.</string>
     <string name="cooldown_label">Pausa depois de abrir o Claude: %1$d s</string>
-    <string name="cooldown_desc">A escuta fica pausada pelo menos esse tempo e espera nenhum outro app usar o microfone.</string>
+    <string name="cooldown_desc">Volto a ouvir depois desse tempo, quando o microfone estiver livre.</string>
 
     <!-- Settings: notification and tile. -->
     <string name="notification_toggle">Notificação permanente</string>
-    <string name="notification_toggle_desc">O Android a exige e só você pode ocultá-la. Um toque abre as configurações dela: desative só esta. A escuta funciona do mesmo jeito.</string>
+    <string name="notification_toggle_desc">O Android a mostra enquanto ouço. Para ocultá-la, toque aqui e desative só esta notificação. Eu continuo ouvindo.</string>
     <string name="tile_title">Bloco de configurações rápidas</string>
     <string name="tile_desc">Mostra o bloco no painel para ligar e desligar a escuta deslizando para baixo.</string>
     <string name="tile_look_on">Aceso: ouvindo</string>
@@ -380,16 +380,16 @@
     <string name="feedback_problem">Relatar um problema</string>
     <string name="feedback_problem_desc">Algo não funciona, ou não como você espera.</string>
     <string name="feedback_idea">Sugerir uma ideia</string>
-    <string name="feedback_idea_desc">Algo que o app poderia fazer, ou fazer melhor.</string>
+    <string name="feedback_idea_desc">Algo que o Ehilà poderia fazer, ou fazer melhor.</string>
     <string name="feedback_public">O GitHub abre no navegador</string>
-    <string name="feedback_public_desc">É preciso uma conta gratuita do GitHub, e o que você escreve lá é público. O app não acrescenta nada por conta própria.</string>
+    <string name="feedback_public_desc">É preciso uma conta gratuita do GitHub, e o que você escreve lá é público. O Ehilà não acrescenta nada por conta própria.</string>
 
     <!-- Settings: about. -->
     <string name="about_version">Versão %1$s</string>
     <string name="about_privacy">Sua voz fica aqui</string>
     <string name="about_unofficial">Projeto independente</string>
     <string name="about_source">Código aberto</string>
-    <string name="footer_privacy">Este app não tem acesso à internet. O áudio é processado no celular em trechos de 80 ms e nunca é salvo.</string>
+    <string name="footer_privacy">O Ehilà não pode acessar a internet. A sua voz é processada neste celular e o áudio nunca é salvo.</string>
     <string name="footer_unofficial">Projeto não oficial, sem vínculo com a Anthropic nem aprovado por ela.</string>
     <string name="footer_credit">Baseado no projeto de código aberto hey-claude-android, de serifdrms.</string>
     <string name="footer_author">Criado por %1$s</string>
