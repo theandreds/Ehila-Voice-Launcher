@@ -285,19 +285,18 @@ internal fun TrainScreen(
                                 stringResource(R.string.train_phrase_title), stringResource(R.string.train_phrase_desc),
                                 Modifier.appear(0),
                             )
-                            OutlinedTextField(
-                                value = phrase,
-                                onValueChange = { phrase = it.take(40) },
-                                label = { Text(stringResource(R.string.train_phrase_label)) },
-                                singleLine = true,
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                ),
-                                modifier = Modifier
-                                    .appear(1)
-                                    .fillMaxWidth(),
-                            )
+                            LabelledField(stringResource(R.string.train_phrase_label), Modifier.appear(1), indent = Space.small) {
+                                OutlinedTextField(
+                                    value = phrase,
+                                    onValueChange = { phrase = it.take(40) },
+                                    singleLine = true,
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    ),
+                                    modifier = it,
+                                )
+                            }
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(Space.small),
                                 modifier = Modifier

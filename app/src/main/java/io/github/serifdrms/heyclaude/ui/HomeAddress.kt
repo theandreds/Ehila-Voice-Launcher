@@ -131,33 +131,34 @@ internal fun HomeAddress(saved: String, onSave: (String) -> Unit) {
                 onType = { enter("") },
             )
             AddressFace.FIELD -> Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { enter(it) },
-                    isError = unclear,
-                    trailingIcon = {
-                        IconButton(onClick = { clipboard()?.let { enter(it) } }) {
-                            Icon(painterResource(R.drawable.ic_paste), contentDescription = stringResource(R.string.home_paste))
-                        }
-                    },
-                    label = { Text(stringResource(R.string.home_address)) },
-                    placeholder = { Text(stringResource(R.string.home_address_example)) },
-                    supportingText = {
-                        Text(
-                            stringResource(
-                                when {
-                                    unclear -> R.string.home_bad_link
-                                    found -> R.string.home_link_found
-                                    else -> R.string.home_address_note
-                                },
-                            ),
-                        )
-                    },
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { save() }),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                LabelledField(stringResource(R.string.home_address)) {
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = ::enter,
+                        isError = unclear,
+                        trailingIcon = {
+                            IconButton(onClick = { clipboard()?.let { enter(it) } }) {
+                                Icon(painterResource(R.drawable.ic_paste), contentDescription = stringResource(R.string.home_paste))
+                            }
+                        },
+                        placeholder = { Text(stringResource(R.string.home_address_example)) },
+                        supportingText = {
+                            Text(
+                                stringResource(
+                                    when {
+                                        unclear -> R.string.home_bad_link
+                                        found -> R.string.home_link_found
+                                        else -> R.string.home_address_note
+                                    },
+                                ),
+                            )
+                        },
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { save() }),
+                        singleLine = true,
+                        modifier = it,
+                    )
+                }
                 PillButton(
                     stringResource(R.string.home_save), { save() }, Modifier.fillMaxWidth(), main = true, enabled = draft.isNotBlank(),
                 )
