@@ -221,6 +221,7 @@ internal fun MainPages(
                             saved = saved,
                             active = active,
                             canTrain = setup.microphone,
+                            loudness = loudness,
                             onChooseBundled = { choose(bundled.id) },
                             onChoose = { choose(it) },
                             onDelete = {

@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -57,7 +56,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
-import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.pow
@@ -94,12 +92,8 @@ internal fun Sensitivity(
     modifier: Modifier = Modifier,
     onChange: (Float) -> Unit,
 ) {
-    val look = LocalLook.current
     val ink = MaterialTheme.colorScheme.onBackground
-    // On a light page the accent alone is too pale for lines this thin.
-    val dark = look.background.luminance() < 0.5f
-    val start = if (dark) look.accentStart else lerp(look.accentStart, ink, 0.3f)
-    val end = if (dark) look.accentEnd else lerp(look.accentStart, ink, 0.1f)
+    val (start, end) = lineAccent()
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val level = with(LocalDensity.current) { LEVEL.toPx() }

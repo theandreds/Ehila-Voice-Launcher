@@ -56,8 +56,6 @@
     <string name="result_waiting">解锁手机后 Claude 即会打开。</string>
     <string name="result_not_unlocked">手机未及时解锁。</string>
     <string name="privacy_short">一切都留在本机，无需联网</string>
-    <string name="advice_title">用你的声音训练</string>
-    <string name="advice_desc">内置唤醒词主要识别英语口音。只需训练一分钟，无论你说哪种语言，Ehilà 都能学会你的声音。</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">初始设置</string>
@@ -123,7 +121,9 @@
     <string name="phrase_bundled_desc">内置。英语口音效果最佳。</string>
     <string name="phrase_personal_desc">已用你的声音训练</string>
     <string name="phrase_delete">删除“%1$s”</string>
-    <string name="train_open">用我的声音训练唤醒词</string>
+    <string name="train_open">用我的声音训练</string>
+    <string name="train_open_again">重新训练</string>
+    <string name="phrase_change">更换唤醒词</string>
     <string name="sensitivity_title">灵敏度</string>
     <string name="sensitivity_low">更严格</string>
     <string name="sensitivity_high">更易触发</string>
@@ -198,7 +198,6 @@
     <string name="train_privacy">录音仅存在于内存中并会被丢弃。应用只在本机保留该短语的数字声纹。</string>
 
     <!-- Voice commands. -->
-    <string name="group_commands">语音命令</string>
     <string name="command_voice">你的声音</string>
     <string name="command_redo">重录</string>
     <string name="command_voice_desc">录制一次命令，我就能识别它。</string>
@@ -212,6 +211,7 @@
     <string name="command_less">收起</string>
     <string name="home_title">带我回家</string>
     <string name="home_phrase">带我回家</string>
+    <string name="home_brief">Google 地图带你回家</string>
     <string name="home_desc">说“%1$s”，Google 地图就会开始导航回家。无需先说“Hey Claude”。</string>
     <string name="home_address">地址或 Google 地图链接</string>
     <string name="home_address_example">街道、门牌号、城市</string>
@@ -238,6 +238,7 @@
     <string name="music_short">音乐</string>
     <string name="music_title">播放音乐</string>
     <string name="music_phrase">打开 Spotify</string>
+    <string name="music_brief">播放音乐</string>
     <string name="music_desc">说“%1$s”，Spotify 就会打开并从上次的位置继续播放。</string>
     <string name="music_play">立即播放</string>
     <string name="music_open">仅打开</string>
@@ -247,6 +248,7 @@
     <string name="phone_short">电话</string>
     <string name="phone_title">打开电话</string>
     <string name="phone_phrase">打开电话</string>
+    <string name="phone_brief">打开电话应用</string>
     <string name="phone_desc">说“%1$s”，电话应用就会打开。绝不会自行拨打电话。</string>
     <string name="phone_app">电话应用</string>
     <string name="phone_keypad">拨号键盘</string>

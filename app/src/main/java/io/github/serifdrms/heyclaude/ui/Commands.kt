@@ -20,6 +20,8 @@ internal class CommandTexts(
     @StringRes val short: Int,
     @StringRes val title: Int,
     @StringRes val phrase: Int,
+    /** What it does, in a few words; [description] says it in full. */
+    @StringRes val brief: Int,
     @StringRes val description: Int,
     @StringRes val opening: Int,
     @StringRes val done: Int,
@@ -35,7 +37,7 @@ internal val VoiceCommand.texts: CommandTexts
     get() = when (this) {
         VoiceCommand.HOME -> CommandTexts(
             Option.WAY_HOME, R.drawable.ic_navigation, R.string.home_short, R.string.home_title, R.string.home_phrase,
-            R.string.home_desc, R.string.home_opening, R.string.home_started, R.string.home_waiting, R.string.app_maps,
+            R.string.home_brief, R.string.home_desc, R.string.home_opening, R.string.home_started, R.string.home_waiting, R.string.app_maps,
             listOf("Portami a casa"),
             listOf(
                 R.drawable.ic_car to R.string.home_car,
@@ -45,13 +47,13 @@ internal val VoiceCommand.texts: CommandTexts
         )
         VoiceCommand.MUSIC -> CommandTexts(
             Option.MUSIC, R.drawable.ic_music, R.string.music_short, R.string.music_title, R.string.music_phrase,
-            R.string.music_desc, R.string.music_opening, R.string.music_started, R.string.music_waiting, R.string.app_spotify,
+            R.string.music_brief, R.string.music_desc, R.string.music_opening, R.string.music_started, R.string.music_waiting, R.string.app_spotify,
             listOf("Apri Spotify", "Metti la musica"),
             listOf(R.drawable.ic_play to R.string.music_play, R.drawable.ic_music to R.string.music_open),
         )
         VoiceCommand.PHONE -> CommandTexts(
             Option.PHONE, R.drawable.ic_call, R.string.phone_short, R.string.phone_title, R.string.phone_phrase,
-            R.string.phone_desc, R.string.phone_opening, R.string.phone_started, R.string.phone_waiting, R.string.phone_short,
+            R.string.phone_brief, R.string.phone_desc, R.string.phone_opening, R.string.phone_started, R.string.phone_waiting, R.string.phone_short,
             listOf("Apri il telefono"),
             listOf(R.drawable.ic_call to R.string.phone_app, R.drawable.ic_keypad to R.string.phone_keypad),
         )

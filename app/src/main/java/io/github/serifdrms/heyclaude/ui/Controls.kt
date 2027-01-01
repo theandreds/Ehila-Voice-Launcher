@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -53,6 +55,15 @@ import kotlin.math.roundToInt
 internal fun accentBrush(): Brush {
     val look = LocalLook.current
     return remember(look) { Brush.linearGradient(listOf(look.accentStart, look.accentEnd)) }
+}
+
+/** The two ends of the accent for thin lines. On a light page the accent alone is too pale for them. */
+@Composable
+internal fun lineAccent(): Pair<Color, Color> {
+    val look = LocalLook.current
+    val ink = MaterialTheme.colorScheme.onBackground
+    if (look.background.luminance() < 0.5f) return look.accentStart to look.accentEnd
+    return lerp(look.accentStart, ink, 0.3f) to lerp(look.accentStart, ink, 0.1f)
 }
 
 /** Slider whose filled part is a gradient, with a white knob that grows while held. */

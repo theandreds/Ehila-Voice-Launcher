@@ -56,8 +56,6 @@
     <string name="result_waiting">Desbloquea el teléfono y Claude se abre.</string>
     <string name="result_not_unlocked">El teléfono no se desbloqueó a tiempo.</string>
     <string name="privacy_short">Todo queda en el teléfono, sin internet</string>
-    <string name="advice_title">Entrénala con tu voz</string>
-    <string name="advice_desc">La frase incluida reconoce sobre todo el acento inglés. Con un minuto de entrenamiento, Ehilà aprende tu voz, sea cual sea tu idioma.</string>
 
     <!-- What the app needs. -->
     <string name="setup_title">Configuración inicial</string>
@@ -125,7 +123,9 @@
     <string name="phrase_bundled_desc">Incluida. Funciona mejor con acento inglés.</string>
     <string name="phrase_personal_desc">Entrenada con tu voz</string>
     <string name="phrase_delete">Eliminar «%1$s»</string>
-    <string name="train_open">Entrenar una frase con mi voz</string>
+    <string name="train_open">Entrenar con mi voz</string>
+    <string name="train_open_again">Entrenar de nuevo</string>
+    <string name="phrase_change">Cambiar frase</string>
     <string name="sensitivity_title">Sensibilidad</string>
     <string name="sensitivity_low">Más estricta</string>
     <string name="sensitivity_high">Se activa más fácil</string>
@@ -200,7 +200,6 @@
     <string name="train_privacy">Las grabaciones solo están en la memoria y se descartan. La app guarda en este teléfono una huella numérica de la frase.</string>
 
     <!-- Voice commands. -->
-    <string name="group_commands">Comandos de voz</string>
     <string name="command_voice">Tu voz</string>
     <string name="command_redo">Repetir</string>
     <string name="command_voice_desc">Graba el comando una vez para que lo reconozca.</string>
@@ -214,6 +213,7 @@
     <string name="command_less">Mostrar menos</string>
     <string name="home_title">Llévame a casa</string>
     <string name="home_phrase">Llévame a casa</string>
+    <string name="home_brief">Google Maps te lleva a casa</string>
     <string name="home_desc">Di «%1$s» y Google Maps inicia la navegación a casa. No hace falta decir antes «Hey Claude».</string>
     <string name="home_address">Dirección o enlace de Google Maps</string>
     <string name="home_address_example">Calle, número, ciudad</string>
@@ -240,6 +240,7 @@
     <string name="music_short">Música</string>
     <string name="music_title">Poner música</string>
     <string name="music_phrase">Abre Spotify</string>
+    <string name="music_brief">Pone la música</string>
     <string name="music_desc">Di «%1$s» y Spotify se abre y sigue donde lo dejaste.</string>
     <string name="music_play">Reproducir ya</string>
     <string name="music_open">Solo abrir</string>
@@ -249,6 +250,7 @@
     <string name="phone_short">Teléfono</string>
     <string name="phone_title">Abrir el teléfono</string>
     <string name="phone_phrase">Abre el teléfono</string>
+    <string name="phone_brief">Abre la app Teléfono</string>
     <string name="phone_desc">Di «%1$s» y se abre la app Teléfono. Nunca llama a nadie por su cuenta.</string>
     <string name="phone_app">App Teléfono</string>
     <string name="phone_keypad">Teclado</string>
