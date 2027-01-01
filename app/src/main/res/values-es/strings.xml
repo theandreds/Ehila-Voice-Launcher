@@ -289,6 +289,21 @@
     <string name="phone_opening">Abriendo el teléfono…</string>
     <string name="phone_started">App Teléfono abierta.</string>
     <string name="phone_waiting">Desbloquea y se abre la app Teléfono.</string>
+    <string name="own_phrase">Abre %1$s</string>
+    <string name="own_brief">Abre %1$s</string>
+    <string name="own_desc">Di «%1$s» y se abre %2$s. No hace nada más.</string>
+    <string name="own_opening">Abriendo %1$s…</string>
+    <string name="own_started">%1$s se ha abierto.</string>
+    <string name="own_waiting">Desbloquea y se abre %1$s.</string>
+    <string name="own_add">Añadir un comando</string>
+    <string name="own_add_desc">Elige una app y la frase que la abre</string>
+    <string name="own_pick">¿Qué app debo abrir?</string>
+    <string name="own_search">Buscar apps</string>
+    <string name="own_none">No se encontró ninguna app</string>
+    <string name="own_remove">Quitar el comando</string>
+    <string name="own_remove_question">¿Quitar «%1$s»?</string>
+    <string name="own_remove_text">También se elimina tu grabación.</string>
+    <string name="own_remove_confirm">Quitar</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">Escucha</string>

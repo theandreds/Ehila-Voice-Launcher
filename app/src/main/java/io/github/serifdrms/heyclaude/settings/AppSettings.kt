@@ -34,6 +34,9 @@ enum class SoundMode {
     ALWAYS,
 }
 
+/** An app the user chose for a command of their own, with the name it had then. */
+data class OwnApp(val packageName: String, val name: String)
+
 /**
  * Everything the user can choose. Cheap to create, so make one wherever it is needed; all of them
  * share the same values. To add a setting, add a key and a property, and list the key under
@@ -201,6 +204,17 @@ class AppSettings(context: Context) {
         if (command == VoiceCommand.HOME) remove(KEY_HOME_STARTED)
     }
 
+    /** The app a command of the user's own opens, or null while that place is free. */
+    fun ownApp(command: VoiceCommand): OwnApp? {
+        val app = prefs.getString(appKey(command), null) ?: return null
+        return OwnApp(app, prefs.getString(nameKey(command), null) ?: app)
+    }
+
+    fun setOwnApp(command: VoiceCommand, app: OwnApp?) = prefs.edit {
+        putString(appKey(command), app?.packageName)
+        putString(nameKey(command), app?.name)
+    }
+
     /** Where home is. Never leaves the phone with a backup, so it is not in [PORTABLE]. */
     var homeAddress: String
         get() = prefs.getString(KEY_HOME_ADDRESS, null).orEmpty()
@@ -217,7 +231,12 @@ class AppSettings(context: Context) {
     private fun switchKey(command: VoiceCommand) = command.id + "_command"
     private fun modeKey(command: VoiceCommand) = command.id + "_mode"
 
-    private val commandKeys get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) }
+    private fun appKey(command: VoiceCommand) = command.id + "_app"
+    private fun nameKey(command: VoiceCommand) = command.id + "_app_name"
+
+    private val commandKeys
+        get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) } +
+            VoiceCommand.Own.flatMap { listOf(appKey(it), nameKey(it)) }
 
     // Backup and reset
 
@@ -253,6 +272,12 @@ class AppSettings(context: Context) {
         for (command in VoiceCommand.entries) {
             (json.opt(switchKey(command)) as? Boolean)?.let { putBoolean(switchKey(command), it) }
             (json.opt(modeKey(command)) as? Number)?.let { putInt(modeKey(command), it.toInt().coerceAtLeast(0)) }
+        }
+        for (command in VoiceCommand.Own) {
+            val app = json.opt(appKey(command)) as? String ?: continue
+            if (!PackageName.matches(app)) continue
+            putString(appKey(command), app)
+            putString(nameKey(command), (json.opt(nameKey(command)) as? String)?.take(LONGEST_NAME))
         }
     }
 
@@ -326,6 +351,9 @@ class AppSettings(context: Context) {
 
         // Not in a backup: another phone is paired with its own devices.
         private val CAR_KEYS = setOf(KEY_CAR_MUSIC, KEY_CAR_ADDRESS, KEY_CAR_NAME)
+
+        private val PackageName = Regex("""[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+""")
+        private const val LONGEST_NAME = 80
 
         // The model's author found that real voices need a low threshold.
         private const val BUNDLED_THRESHOLD = 0.25f

@@ -297,4 +297,5 @@ internal fun resultText(result: LaunchResult?, command: VoiceCommand? = null): S
         LaunchResult.COMMAND_NO_APP -> R.string.command_no_app
         LaunchResult.COMMAND_NOT_ALLOWED -> R.string.command_not_allowed
     },
+    command?.appName().orEmpty(),
 )

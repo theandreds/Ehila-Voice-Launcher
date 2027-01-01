@@ -46,6 +46,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
   - The search knows many more everyday words, and Help has a list of what to try when the phrase isn't heard.
   - The home page says how to start while it is stopped, and the navigation shows the name of the open page.
 - A short sound when the phrase is heard, for when you can't look at the screen. Only in car mode unless changed; it can also play always or never, in the settings under "Behaviour". Outside car mode, a phone on silent stays silent.
+- Voice commands of your own, up to three: choose an app on the Voice page and record the words that open it. They are part of the backup. The app only opens; nothing happens inside it.
 
 ## 0.7.0
 

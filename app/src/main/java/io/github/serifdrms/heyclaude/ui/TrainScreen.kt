@@ -107,7 +107,7 @@ private enum class Activity { IDLE, LISTENING, WORKING }
  */
 @Composable
 internal fun TrainScreen(command: VoiceCommand?, startsListening: Boolean, onDone: (saved: Boolean) -> Unit) {
-    val proposal = if (command != null) stringResource(command.texts.phrase) else "Hey Claude"
+    val proposal = if (command != null) stringResource(command.texts.phrase, command.appName()) else "Hey Claude"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf(Step.PHRASE) }
