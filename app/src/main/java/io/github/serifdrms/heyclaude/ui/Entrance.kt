@@ -49,7 +49,6 @@ private const val FAST_DP_PER_SECOND = 1_000
 @Composable
 internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
     if (!LocalEntrances.current) return this
-    val strategy = fading
     val density = LocalDensity.current
     // Starts just before the element comes into view, rows a little earlier than their card.
     val early = with(density) { (if (kind == Entrance.RISE) 24.dp else 64.dp).toPx() }
@@ -111,7 +110,6 @@ internal fun Modifier.enter(kind: Entrance, order: Int = 0): Modifier {
             }
         }
         .graphicsLayer {
-            compositingStrategy = strategy
             val value = if (inside && scroll.hurried) 1f else shown.value
             val left = 1f - value
             alpha = value.coerceIn(0f, 1f)

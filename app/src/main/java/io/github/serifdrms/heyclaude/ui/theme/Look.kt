@@ -26,8 +26,6 @@ data class Look(
     val action: Color,
     val onAction: Color,
     val hairline: Color,
-    /** Shadows instead of lines; only in the new style. */
-    val relief: Relief? = null,
 )
 
 val LocalLook = staticCompositionLocalOf<Look> { error("No look provided") }
@@ -67,7 +65,6 @@ object LookChoice {
                 ?: ThemePreset.VIOLET,
         )
         var mode by mutableStateOf(ThemeMode.entries.firstOrNull { it.name == settings.themeMode } ?: ThemeMode.SYSTEM)
-        var newStyle by mutableStateOf(settings.newStyle)
         var custom by mutableStateOf(parse(settings.customColors) ?: DEFAULT_CUSTOM)
     }
 
@@ -78,14 +75,6 @@ object LookChoice {
     fun preset(context: Context): ThemePreset = get(context).preset
     fun mode(context: Context): ThemeMode = get(context).mode
     fun custom(context: Context): Accent = get(context).custom
-
-    /** Whether to show the style that is being tried out. Only Ehilà Test can switch it on. */
-    fun newStyle(context: Context): Boolean = get(context).newStyle
-
-    fun setNewStyle(context: Context, value: Boolean) {
-        AppSettings(context).newStyle = value
-        get(context).newStyle = value
-    }
 
     fun setPreset(context: Context, value: ThemePreset) {
         AppSettings(context).themeName = value.name

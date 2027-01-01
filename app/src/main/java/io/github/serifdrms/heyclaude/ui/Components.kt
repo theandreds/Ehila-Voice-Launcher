@@ -128,8 +128,7 @@ internal fun Panel(
         border = BorderStroke(1.dp, LocalLook.current.hairline),
         modifier = modifier
             .enter(Entrance.RISE)
-            .fillMaxWidth()
-            .raised(RoundedCornerShape(28.dp)),
+            .fillMaxWidth(),
     ) {
         Column(
             Modifier
@@ -183,15 +182,8 @@ internal fun PillButton(
         modifier = modifier
             .pressable(source)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
-            .then(if (enabled) Modifier.raised(CircleShape, 4.dp) else Modifier)
             .clip(CircleShape)
-            .background(
-                when {
-                    main -> look.action
-                    calmStyle -> MaterialTheme.colorScheme.surfaceContainer
-                    else -> MaterialTheme.colorScheme.surfaceContainerHighest
-                },
-            )
+            .background(if (main) look.action else MaterialTheme.colorScheme.surfaceContainerHighest)
             .clickable(source, ripple(), enabled = enabled, role = Role.Button) {
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()
@@ -343,19 +335,12 @@ internal fun Badge(@DrawableRes icon: Int, size: Int = 32) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(size.dp)
-            .raised(CircleShape, 3.dp)
-            .then(
-                if (calmStyle) {
-                    Modifier.background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
-                } else {
-                    Modifier.background(accentBrush(), CircleShape)
-                },
-            ),
+            .background(accentBrush(), CircleShape),
     ) {
         Icon(
             painterResource(icon),
             contentDescription = null,
-            tint = if (calmStyle) MaterialTheme.colorScheme.onSurface else LocalLook.current.onAccent,
+            tint = LocalLook.current.onAccent,
             modifier = Modifier.size((size * 0.56f).dp),
         )
     }

@@ -70,7 +70,7 @@ internal val LocalInSection = staticCompositionLocalOf { false }
 /** Sections that belong together: a small heading, and close below it the sections as one block. */
 @Composable
 internal fun SettingsGroup(@StringRes title: Int, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(if (calmStyle) 16.dp else 3.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         GroupTitle(title)
         content()
     }
@@ -107,25 +107,20 @@ internal fun SettingsSection(
     val haptics = LocalHapticFeedback.current
     val open = section in finder.open
     // An open section steps out of its block.
-    // Raised cards need room for their shadows, so there each stands alone.
-    val alone = open || calmStyle
-    val top by animateDpAsState(if (alone || standing == Standing.FIRST) 28.dp else 8.dp, tween(260), label = "top")
-    val bottom by animateDpAsState(if (alone || standing == Standing.LAST) 28.dp else 8.dp, tween(260), label = "bottom")
+    val top by animateDpAsState(if (open || standing == Standing.FIRST) 28.dp else 8.dp, tween(260), label = "top")
+    val bottom by animateDpAsState(if (open || standing == Standing.LAST) 28.dp else 8.dp, tween(260), label = "bottom")
     val gap by animateDpAsState(if (open) 7.dp else 0.dp, tween(260), label = "gap")
     val tint = animateFloatAsState(if (open) 1f else 0f, tween(260), label = "tint")
-
-    val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 
     Surface(
         color = scheme.surfaceContainer.copy(alpha = if (open) 0.92f else 0.8f),
         contentColor = scheme.onSurface,
-        shape = shape,
+        shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
         border = BorderStroke(1.dp, if (open) look.accentStart.copy(alpha = 0.45f) else look.hairline),
         modifier = Modifier
             .enter(Entrance.RISE)
             .padding(vertical = gap)
-            .fillMaxWidth()
-            .raised(shape),
+            .fillMaxWidth(),
     ) {
         Column {
             Row(

@@ -46,7 +46,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -245,12 +244,6 @@ internal fun MainPages(
                 )
             }
         }
-        StyleSwitch(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(end = 10.dp, bottom = 21.dp),
-        )
         if (touring) {
             // Decided once, so that the tour doesn't change under way.
             val complete = remember { missingSteps(setup, shizuku, method).isEmpty() }
@@ -303,10 +296,8 @@ private fun NavigationPill(
     val haptics = LocalHapticFeedback.current
     val cell = 76.dp
     val inset = 6.dp
-    val calm = calmStyle
 
     fun DrawScope.shine(edge: Float, amount: Float) {
-        if (calm) return
         val x = edge + (pager.currentPage + pager.currentPageOffsetFraction + 0.5f) * cell.toPx()
         val voice = loudness.value
         val center = Offset(x, size.height / 2)
@@ -317,7 +308,6 @@ private fun NavigationPill(
     Row(
         modifier = modifier
             .drawBehind { shine(inset.toPx(), 0.5f) }
-            .raised(CircleShape)
             .clip(CircleShape)
             .background(scheme.surfaceContainerHigh.copy(alpha = 0.96f))
             .border(1.dp, look.hairline, CircleShape)
@@ -326,11 +316,7 @@ private fun NavigationPill(
                 shine(0f, 0.42f)
                 val x = (pager.currentPage + pager.currentPageOffsetFraction) * cell.toPx()
                 drawRoundRect(
-                    if (calm) {
-                        SolidColor(look.action)
-                    } else {
-                        Brush.horizontalGradient(listOf(look.accentStart, look.accentEnd), x, x + cell.toPx())
-                    },
+                    Brush.horizontalGradient(listOf(look.accentStart, look.accentEnd), x, x + cell.toPx()),
                     topLeft = Offset(x, 0f),
                     size = Size(cell.toPx(), size.height),
                     cornerRadius = CornerRadius(size.height / 2),
@@ -340,13 +326,7 @@ private fun NavigationPill(
         Pages.forEachIndexed { index, (icon, label) ->
             val selected = pager.targetPage == index
             val tint by animateColorAsState(
-                when {
-                    !selected -> scheme.onSurfaceVariant
-                    calm -> look.onAction
-                    else -> look.onAccent
-                },
-                tween(260),
-                label = "tab",
+                if (selected) look.onAccent else scheme.onSurfaceVariant, tween(260), label = "tab",
             )
             Box(
                 contentAlignment = Alignment.Center,
