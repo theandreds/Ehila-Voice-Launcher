@@ -71,6 +71,13 @@ private const val TICKS = 8
 /** Width of the row of dots below the ruler. */
 private val DOTS = 96.dp
 
+/** How far down the middle of the ruler is, and the dot that marks the recommended level. */
+private val MIDDLE = 28.dp
+private val MARK = 61.dp
+
+/** The ruler with its mark, which stays clear of the needle above, also when it grows, and of the dots below. */
+private val RULER = 68.dp
+
 /** The square of the microphone is empty at the bottom; the ruler moves up into it, close to the light. */
 private val CLOSER = 28.dp
 
@@ -187,7 +194,7 @@ internal fun Sensitivity(
             Modifier
                 .widthIn(max = 380.dp)
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(RULER)
                 .graphicsLayer {
                     alpha = strength.value
                     translationX = shake.value
@@ -235,11 +242,12 @@ internal fun Sensitivity(
         Canvas(Modifier.size(DOTS, 6.dp).graphicsLayer { alpha = strength.value }) {
             levels(shown.coerceIn(0f, last.toFloat()), last, start, end, ink)
         }
-        // While the finger is on the ruler the name makes way for what its two directions mean.
+        // Empty at rest. While the finger is on the ruler it says what the two directions mean, and in
+        // car mode why the ruler stays where it is.
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(top = Space.small).widthIn(max = 300.dp).fillMaxWidth()) {
             val style = MaterialTheme.typography.labelMedium
             Text(
-                if (carMode || step == advised) "$title · $state" else title,
+                if (carMode) state else "",
                 style = style,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.graphicsLayer { alpha = 1f - grip.value },
@@ -290,7 +298,7 @@ internal fun give(raw: Float, last: Int): Float = when {
 
 /** Marks that rise towards the needle in the middle and fade out at the sides; those already passed are lit. */
 private fun DrawScope.ruler(shown: Float, last: Int, advised: Int, level: Float, grip: Float, start: Color, end: Color, ink: Color) {
-    val middle = center
+    val middle = Offset(center.x, MIDDLE.toPx())
     for (i in 0..last * TICKS) {
         val at = i / TICKS.toFloat()
         val x = (at - shown) * level
@@ -307,7 +315,7 @@ private fun DrawScope.ruler(shown: Float, last: Int, advised: Int, level: Float,
             strokeWidth = ((if (main) 2.6f else 1.6f) + near * 0.5f).dp.toPx(),
             cap = StrokeCap.Round,
         )
-        if (i == advised * TICKS) drawCircle(ink.copy(alpha = fade), 2.dp.toPx(), middle + Offset(x, 26.dp.toPx()))
+        if (i == advised * TICKS) drawCircle(ink.copy(alpha = fade), 2.dp.toPx(), Offset(middle.x + x, MARK.toPx()))
     }
     val needle = Offset(0f, (20f + 5f * grip).dp.toPx())
     softLight(end, 0.45f + 0.3f * grip, middle, needle.y * 1.3f)

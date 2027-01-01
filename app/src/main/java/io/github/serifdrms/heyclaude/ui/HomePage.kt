@@ -239,7 +239,7 @@ private fun roomForOrb(): Dp {
 }
 
 /** What the home page needs besides the microphone, and how much of that is text. */
-private val REST = 344.dp
+private val REST = 356.dp
 private val TEXT = 190.dp
 
 /** What to say about [status]: a title and one line below it. */
