@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ic_logo_mic crossed out, with a gap on both sides of the line. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group>
+        <clip-path android:pathData="M7.72,0H48V40.28zM0,5.72V48H42.28z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M18.5,9.5a5.5,5.5 0,0 1,11 0v10a5.5,5.5 0,0 1,-11 0z" />
+        <path
+            android:pathData="M13,20A11,11 0,0 0,35 20M6,20A18,18 0,0 0,42 20M24,38V44.5"
+            android:strokeWidth="3.4"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+    </group>
+    <path
+        android:pathData="M5,4L43,42"
+        android:strokeWidth="3.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+</vector>

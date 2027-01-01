@@ -21,6 +21,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - Whatever is opened on a page moves to the middle of the screen, or with its title to the top if it is taller than that.
 - Even spacing everywhere: the same kinds of elements are equally far apart on every page, in every open menu, in the guide and in the voice training. Headings, text and icons line up from one card to the next.
 - The home page, the opening and the guide show the name as a logo of its own, in round letters drawn with the same even line as the waves of the icon. Its dot and accent take the colour of the theme. On the home page it stands in the middle.
+- The large button on the home page shows a microphone held by the two sound waves of the logo. Switched off, it is crossed out as before.
 - In English, the voice command for the phone app is now called "Open phone". A phrase trained before keeps working.
 
 ## 0.7.0

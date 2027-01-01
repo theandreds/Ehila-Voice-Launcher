@@ -202,13 +202,13 @@ internal fun Orb(state: OrbState, loudness: State<Float>, actionLabel: String, o
                 Symbol(
                     icon = when (shown) {
                         OrbState.HEARD -> R.drawable.ic_check
-                        OrbState.OFF -> R.drawable.ic_mic_off
-                        else -> R.drawable.ic_mic
+                        OrbState.OFF -> R.drawable.ic_logo_mic_off
+                        else -> R.drawable.ic_logo_mic
                     },
                     description = actionLabel,
                     tint = if (shown == OrbState.OFF) scheme.onSurfaceVariant else Color.White,
                     shadow = shown != OrbState.OFF,
-                    size = if (shown == OrbState.HEARD) 60.dp else 48.dp,
+                    size = if (shown == OrbState.HEARD) 60.dp else 64.dp,
                 )
             }
         }
