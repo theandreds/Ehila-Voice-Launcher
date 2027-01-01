@@ -43,9 +43,9 @@ private const val FLOW_VOICE = 1.2f
  * second. At full push it flows this much faster, is carried along this far a second, and is
  * twisted by this angle.
  */
-private const val STIR_FLOW = 24f
-private const val STIR_DRIFT = 7f
-private const val STIR_TWIST = 2.2f
+private const val STIR_FLOW = 17f
+private const val STIR_DRIFT = 5f
+private const val STIR_TWIST = 1.7f
 private const val STIR_FADE_SECONDS = 0.75f
 
 /** Broad soft shapes look just as smooth with half the frames, and cost half the battery. */
