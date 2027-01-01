@@ -262,21 +262,15 @@
     <string name="category_more">数据与帮助</string>
     <string name="group_opening">打开 Claude</string>
     <string name="group_behaviour">行为</string>
-    <string name="group_shade">快捷设置与通知</string>
+    <string name="group_shade">通知</string>
     <string name="group_look">外观</string>
     <string name="group_backup">备份与转移</string>
-    <string name="group_support">分享与支持</string>
+    <string name="group_share">分享</string>
+    <string name="group_support">支持</string>
+    <string name="group_feedback">反馈</string>
     <string name="group_language">语言</string>
     <string name="group_about">关于</string>
     <string name="group_help">帮助</string>
-    <string name="summary_opening">语音模式或文字聊天</string>
-    <string name="summary_behaviour">锁屏、重启、振动、暂停</string>
-    <string name="summary_shade">磁贴与常驻通知</string>
-    <string name="summary_look">颜色、浅色或深色</string>
-    <string name="summary_backup">保存、恢复、重置</string>
-    <string name="summary_help">引导设置与快速导览</string>
-    <string name="summary_support">告诉朋友，请我喝咖啡</string>
-    <string name="summary_about">隐私、版本、致谢</string>
 
     <!-- Settings: opening Claude. -->
     <string name="launch_voice">语音模式</string>
@@ -382,6 +376,12 @@
     <string name="share_message">我只需说“Hey Claude”就能打开 Claude。你也试试：%1$s</string>
     <string name="donate_with">通过 %1$s 捐赠</string>
     <string name="donate_desc">请我喝杯咖啡。页面将在浏览器中打开。</string>
+    <string name="feedback_problem">报告问题</string>
+    <string name="feedback_problem_desc">某些功能无法使用，或与预期不符。</string>
+    <string name="feedback_idea">提出想法</string>
+    <string name="feedback_idea_desc">应用可以新增或改进的地方。</string>
+    <string name="feedback_public">将在浏览器中打开 GitHub</string>
+    <string name="feedback_public_desc">需要免费的 GitHub 账号，您在那里写的内容是公开的。应用不会自动附加任何信息。</string>
 
     <!-- Settings: about. -->
     <string name="about_version">版本 %1$s</string>

@@ -111,17 +111,8 @@ internal fun Panel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalInSection.current) {
-        // Part of an open section: only a line sets it apart from what is above.
-        Column(modifier.fillMaxWidth()) {
-            Hairline()
-            Column(
-                Modifier
-                    .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                content = content,
-            )
-        }
+        // Part of an open section: lines set its entries apart, see [Entry].
+        Column(modifier.fillMaxWidth(), content = content)
         return
     }
     Surface(
@@ -143,6 +134,41 @@ internal fun Panel(
             content = content,
         )
     }
+}
+
+/**
+ * One option with everything that belongs to it, such as the hours below their switch. In an open
+ * settings section a line above sets it apart; elsewhere it adds nothing. Tappable rows bring some
+ * height of their own; [tall] makes up for it where there are none.
+ */
+@Composable
+internal fun Entry(modifier: Modifier = Modifier, tall: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val arrangement = Arrangement.spacedBy(14.dp)
+    if (!LocalInSection.current) {
+        Column(modifier, verticalArrangement = arrangement, content = content)
+        return
+    }
+    Column(modifier.fillMaxWidth()) {
+        // Stronger than a usual hairline, which is hard to see on the dark ground of a section.
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f),
+            modifier = Modifier.padding(horizontal = 14.dp),
+        )
+        Column(
+            verticalArrangement = arrangement,
+            modifier = Modifier
+                .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
+                .padding(horizontal = 14.dp, vertical = if (tall) 16.dp else 9.dp),
+            content = content,
+        )
+    }
+}
+
+/** What a panel is about, above its entries. In an open section it lines up with their text. */
+@Composable
+internal fun Explanation(title: String, text: String) {
+    val inset = if (LocalInSection.current) Modifier.padding(horizontal = 14.dp, vertical = 14.dp) else Modifier
+    Label(title, text, inset)
 }
 
 /** Asks before something is skipped, and says where to find it again. */

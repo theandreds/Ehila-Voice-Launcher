@@ -54,9 +54,9 @@ internal enum class Option(
     SENSITIVITY(VOICE, R.drawable.ic_waves, R.string.sensitivity_title, R.string.words_sensitivity),
     CAR(HOME, R.drawable.ic_car, R.string.car_title, R.string.words_car),
     CAR_AUTO(SETTINGS, R.drawable.ic_navigation, R.string.car_auto_title, R.string.words_car_auto, Section.CAR),
-    BACKUP(SETTINGS, R.drawable.ic_cloud, R.string.group_backup, R.string.words_backup, Section.BACKUP),
+    BACKUP(SETTINGS, R.drawable.ic_line_save, R.string.group_backup, R.string.words_backup, Section.BACKUP),
     MODE(SETTINGS, R.drawable.ic_sun, R.string.search_mode, R.string.words_mode, Section.LOOK),
-    OPENING(SETTINGS, R.drawable.ic_spark, R.string.group_opening, R.string.words_opening, Section.OPENING),
+    OPENING(SETTINGS, R.drawable.ic_line_voice, R.string.group_opening, R.string.words_opening, Section.OPENING),
     OPENING_TEST(SETTINGS, R.drawable.ic_flask, R.string.launch_test_title, R.string.words_opening_test, Section.OPENING),
     WAY_HOME(VOICE, R.drawable.ic_navigation, R.string.home_title, R.string.words_home),
     MUSIC(VOICE, R.drawable.ic_music, R.string.music_title, R.string.words_music),
@@ -72,12 +72,14 @@ internal enum class Option(
     PHRASE(VOICE, R.drawable.ic_chat, R.string.group_phrase, R.string.words_phrase),
     TRAINING(VOICE, R.drawable.ic_mic, R.string.train_title, R.string.words_training),
     PHRASE_TEST(VOICE, R.drawable.ic_mic, R.string.test_title, R.string.words_phrase_test),
-    SETUP(SETTINGS, R.drawable.ic_list, R.string.setup_title, R.string.words_setup, Section.SETUP),
+    SETUP(SETTINGS, R.drawable.ic_line_book, R.string.setup_title, R.string.words_setup, Section.SETUP),
     RESET(SETTINGS, R.drawable.ic_reset, R.string.reset_title, R.string.words_reset, Section.BACKUP),
-    LANGUAGE(SETTINGS, R.drawable.ic_language, R.string.group_language, R.string.words_language, Section.LANGUAGE),
-    HELP(SETTINGS, R.drawable.ic_compass, R.string.group_help, R.string.words_help, Section.HELP),
-    ABOUT(SETTINGS, R.drawable.ic_info, R.string.group_about, R.string.words_about, Section.ABOUT),
-    SUPPORT(SETTINGS, R.drawable.ic_heart, R.string.group_support, R.string.words_support, Section.SUPPORT),
+    LANGUAGE(SETTINGS, R.drawable.ic_line_letters, R.string.group_language, R.string.words_language, Section.LANGUAGE),
+    HELP(SETTINGS, R.drawable.ic_line_question, R.string.group_help, R.string.words_help, Section.HELP),
+    ABOUT(SETTINGS, R.drawable.ic_line_info, R.string.group_about, R.string.words_about, Section.ABOUT),
+    SHARE(SETTINGS, R.drawable.ic_line_share, R.string.group_share, R.string.words_share, Section.SHARE),
+    SUPPORT(SETTINGS, R.drawable.ic_line_cup, R.string.group_support, R.string.words_support, Section.SUPPORT),
+    FEEDBACK(SETTINGS, R.drawable.ic_line_chat, R.string.group_feedback, R.string.words_feedback, Section.FEEDBACK),
     ;
 
     /** Where it is, as shown below a search result. */
@@ -94,7 +96,9 @@ internal enum class Option(
     val available: Boolean
         get() = when (this) {
             LANGUAGE -> languageChoiceAvailable
-            SUPPORT -> Support.available
+            SHARE -> Support.install != null
+            SUPPORT -> Support.donations.isNotEmpty()
+            FEEDBACK -> Support.issues != null
             else -> true
         }
 }
@@ -114,11 +118,18 @@ internal class OptionFinder {
     /** The sections of the settings page that are open. */
     val open = mutableStateListOf<Section>()
 
+    /** Opens or closes a section. Only one shortcut is open at a time. */
+    fun toggle(section: Section) {
+        if (open.remove(section)) return
+        if (section.shortcut) open.removeAll { it.shortcut }
+        open.add(section)
+    }
+
     /** Opens the section [option] is in and waits until there is something to scroll to. */
     suspend fun unfold(option: Option) {
         val section = option.section ?: return
         if (section in open) return
-        open.add(section)
+        toggle(section)
         delay(420)
     }
 

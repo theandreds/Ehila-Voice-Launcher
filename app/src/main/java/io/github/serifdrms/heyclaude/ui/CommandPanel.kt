@@ -84,7 +84,7 @@ internal fun CommandPanel(states: CommandStates, command: VoiceCommand, onTrain:
         onPauseOrDispose { }
     }
 
-    Panel {
+    Panel(Modifier.centredOnOpening(command.takeIf { details })) {
         ToggleRow(
             stringResource(texts.title), stringResource(texts.description, phrase ?: stringResource(texts.phrase)),
             on, texts.icon,

@@ -1,11 +1,13 @@
 package io.github.serifdrms.heyclaude.ui
 
+import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,32 +37,31 @@ import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.open
 
 /**
- * Where friends get the app and where donations go. INSTALL_LINK is a whole address, the others are
- * user names from paypal.me and revolut.me. An empty one hides its rows; with all three empty the
- * whole section stays away.
+ * Where friends get the app, where donations go and where feedback is collected. The links are whole
+ * addresses, the others are user names from paypal.me and revolut.me. What is empty isn't shown.
  */
 internal object Support {
     private const val INSTALL_LINK = "https://github.com/theandreds/Ehila-Voice-Launcher"
+    private const val ISSUES_LINK = "https://github.com/theandreds/Ehila-Voice-Launcher/issues"
     private const val PAYPAL_USER = "andrearossi0014"
     private const val REVOLUT_USER = "rossiandrea00"
 
     val install: String? = INSTALL_LINK.takeIf { it.isNotBlank() }
+    val issues: String? = ISSUES_LINK.takeIf { it.isNotBlank() }
     val donations: List<Pair<String, String>> = listOfNotNull(
         PAYPAL_USER.takeIf { it.isNotBlank() }?.let { "PayPal" to "https://paypal.me/$it" },
         REVOLUT_USER.takeIf { it.isNotBlank() }?.let { "Revolut" to "https://revolut.me/$it" },
     )
-
-    val available: Boolean get() = install != null || donations.isNotEmpty()
 }
 
-/** Passing the app on, and donations. Pages open in the browser; the app itself stays offline. */
+/** Passing the app on, by link or QR code. */
 @Composable
-internal fun SupportPanel() {
+internal fun SharePanel() {
     val context = LocalContext.current
+    val link = Support.install ?: return
+    val message = stringResource(R.string.share_message, link)
     Panel {
-        Label(stringResource(R.string.support_title), stringResource(R.string.support_desc))
-        Support.install?.let { link ->
-            val message = stringResource(R.string.share_message, link)
+        Entry {
             ActionRow(
                 R.drawable.ic_share,
                 stringResource(R.string.share_send),
@@ -70,37 +71,76 @@ internal fun SupportPanel() {
                     context.startActivity(Intent.createChooser(send, null))
                 },
             )
-            QrRow(link)
         }
-        if (Support.install != null && Support.donations.isNotEmpty()) {
-            Hairline()
-        }
+        Entry { QrRow(link) }
+    }
+}
+
+/** Donations. */
+@Composable
+internal fun SupportPanel() {
+    val context = LocalContext.current
+    Panel {
+        Explanation(stringResource(R.string.support_title), stringResource(R.string.support_desc))
         Support.donations.forEach { (name, address) ->
-            ActionRow(
-                R.drawable.ic_heart,
-                stringResource(R.string.donate_with, name),
-                stringResource(R.string.donate_desc),
-                onClick = {
-                    if (!context.open(Intent.ACTION_VIEW, address)) Toast.makeText(context, address, Toast.LENGTH_LONG).show()
-                },
-            )
+            Entry {
+                ActionRow(
+                    R.drawable.ic_heart,
+                    stringResource(R.string.donate_with, name),
+                    stringResource(R.string.donate_desc),
+                    onClick = { context.openPage(address) },
+                )
+            }
         }
     }
+}
+
+/** Opens the forms of the public repository. The app adds nothing to them, no log and no details of the phone. */
+@Composable
+internal fun FeedbackPanel() {
+    val context = LocalContext.current
+    val issues = Support.issues ?: return
+    Panel {
+        Entry {
+            ActionRow(
+                R.drawable.ic_flask,
+                stringResource(R.string.feedback_problem),
+                stringResource(R.string.feedback_problem_desc),
+                onClick = { context.openPage("$issues/new?template=bug_report.yml") },
+            )
+        }
+        Entry {
+            ActionRow(
+                R.drawable.ic_spark,
+                stringResource(R.string.feedback_idea),
+                stringResource(R.string.feedback_idea_desc),
+                onClick = { context.openPage("$issues/new?template=idea.yml") },
+            )
+        }
+        Entry(tall = true) { Label(stringResource(R.string.feedback_public), stringResource(R.string.feedback_public_desc)) }
+    }
+}
+
+/** In the browser, since the app itself stays offline. Without one, the address is shown. */
+private fun Context.openPage(address: String) {
+    if (!open(Intent.ACTION_VIEW, address)) Toast.makeText(this, address, Toast.LENGTH_LONG).show()
 }
 
 @Composable
 private fun QrRow(link: String) {
     var open by remember { mutableStateOf(false) }
-    ActionRow(
-        R.drawable.ic_qr,
-        stringResource(R.string.share_qr),
-        stringResource(R.string.share_qr_desc),
-        onClick = { open = !open },
-    ) {
-        Chevron(open)
-    }
-    AnimatedVisibility(open) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { QrCode(link) }
+    Column(Modifier.centredOnOpening(link.takeIf { open })) {
+        ActionRow(
+            R.drawable.ic_qr,
+            stringResource(R.string.share_qr),
+            stringResource(R.string.share_qr_desc),
+            onClick = { open = !open },
+        ) {
+            Chevron(open)
+        }
+        AnimatedVisibility(open) {
+            Box(Modifier.fillMaxWidth().padding(top = 14.dp), contentAlignment = Alignment.Center) { QrCode(link) }
+        }
     }
 }
 

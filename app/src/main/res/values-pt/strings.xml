@@ -264,21 +264,15 @@
     <string name="category_more">Dados e ajuda</string>
     <string name="group_opening">Abertura do Claude</string>
     <string name="group_behaviour">Comportamento</string>
-    <string name="group_shade">Configurações rápidas e notificações</string>
+    <string name="group_shade">Notificações</string>
     <string name="group_look">Aparência</string>
     <string name="group_backup">Backup e transferência</string>
-    <string name="group_support">Compartilhar e apoiar</string>
+    <string name="group_share">Compartilhar</string>
+    <string name="group_support">Apoiar</string>
+    <string name="group_feedback">Feedback</string>
     <string name="group_language">Idioma</string>
     <string name="group_about">Sobre</string>
     <string name="group_help">Ajuda</string>
-    <string name="summary_opening">Modo de voz ou chat de texto</string>
-    <string name="summary_behaviour">Tela bloqueada, reinício, vibração, pausa</string>
-    <string name="summary_shade">Bloco e notificação permanente</string>
-    <string name="summary_look">Cores, claro ou escuro</string>
-    <string name="summary_backup">Salvar, restaurar, redefinir</string>
-    <string name="summary_help">Configuração guiada e tour</string>
-    <string name="summary_support">Conte a um amigo, me pague um café</string>
-    <string name="summary_about">Privacidade, versão, créditos</string>
 
     <!-- Settings: opening Claude. -->
     <string name="launch_voice">Modo de voz</string>
@@ -384,6 +378,12 @@
     <string name="share_message">Eu abro o Claude só dizendo “Hey Claude”. Experimente também: %1$s</string>
     <string name="donate_with">Doar com %1$s</string>
     <string name="donate_desc">Me pague um café. A página abre no navegador.</string>
+    <string name="feedback_problem">Relatar um problema</string>
+    <string name="feedback_problem_desc">Algo não funciona, ou não como você espera.</string>
+    <string name="feedback_idea">Sugerir uma ideia</string>
+    <string name="feedback_idea_desc">Algo que o app poderia fazer, ou fazer melhor.</string>
+    <string name="feedback_public">O GitHub abre no navegador</string>
+    <string name="feedback_public_desc">É preciso uma conta gratuita do GitHub, e o que você escreve lá é público. O app não acrescenta nada por conta própria.</string>
 
     <!-- Settings: about. -->
     <string name="about_version">Versão %1$s</string>

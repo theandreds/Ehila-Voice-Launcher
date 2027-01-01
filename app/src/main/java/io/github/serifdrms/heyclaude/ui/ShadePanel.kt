@@ -85,20 +85,23 @@ internal fun ShadePanel() {
     )
 
     Panel {
-        Box(Modifier.findable(Option.TILE)) {
-            ToggleRow(
-                stringResource(R.string.tile_title), stringResource(R.string.tile_desc), tileAdded, R.drawable.ic_tiles,
-            ) { showTile(it) }
+        Entry {
+            Box(Modifier.findable(Option.TILE)) {
+                ToggleRow(
+                    stringResource(R.string.tile_title), stringResource(R.string.tile_desc), tileAdded, R.drawable.ic_tiles,
+                ) { showTile(it) }
+            }
+            TilePreview(active = tileAdded && status.isActive, inPanel = tileAdded)
         }
-        TilePreview(active = tileAdded && status.isActive, inPanel = tileAdded)
-        Hairline()
-        Box(Modifier.findable(Option.NOTIFICATION)) {
-            ToggleRow(
-                stringResource(R.string.notification_toggle),
-                stringResource(R.string.notification_toggle_desc),
-                shown,
-                R.drawable.ic_bell,
-            ) { openSettings() }
+        Entry {
+            Box(Modifier.findable(Option.NOTIFICATION)) {
+                ToggleRow(
+                    stringResource(R.string.notification_toggle),
+                    stringResource(R.string.notification_toggle_desc),
+                    shown,
+                    R.drawable.ic_bell,
+                ) { openSettings() }
+            }
         }
     }
 }

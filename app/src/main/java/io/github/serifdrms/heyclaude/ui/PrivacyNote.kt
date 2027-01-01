@@ -39,6 +39,7 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
+            .centredOnOpening(open.takeIf { it })
             .clip(RoundedCornerShape(24.dp))
             .clickable(
                 onClickLabel = stringResource(if (open) R.string.collapse else R.string.expand),

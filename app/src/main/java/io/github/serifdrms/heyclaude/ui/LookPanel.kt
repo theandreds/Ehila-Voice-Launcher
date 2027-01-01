@@ -57,36 +57,40 @@ internal fun LookPanel() {
     val presets = ThemePreset.entries.filter { it != ThemePreset.PHONE || LookChoice.phoneAvailable }
 
     Panel {
-        Box(Modifier.findable(Option.MODE)) {
-            Segmented(
-                options = listOf(
-                    stringResource(R.string.mode_system),
-                    stringResource(R.string.mode_light),
-                    stringResource(R.string.mode_dark),
-                ),
-                selected = LookChoice.mode(context).ordinal,
-                onSelect = { LookChoice.setMode(context, ThemeMode.entries[it]) },
-                icons = listOf(R.drawable.ic_contrast, R.drawable.ic_sun, R.drawable.ic_moon),
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.findable(Option.THEME)) {
-            presets.chunked(PER_ROW).forEach { row ->
-                Row {
-                    row.forEachIndexed { index, item ->
-                        Swatch(
-                            name = stringResource(item.label()),
-                            colors = remember(item, custom, context) { LookChoice.accentColors(context, item).toList() },
-                            selected = item == preset,
-                            modifier = Modifier
-                                .weight(1f)
-                                .enter(Entrance.POP, index),
-                        ) { LookChoice.setPreset(context, item) }
-                    }
-                    repeat(PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
-                }
+        Entry(tall = true) {
+            Box(Modifier.findable(Option.MODE)) {
+                Segmented(
+                    options = listOf(
+                        stringResource(R.string.mode_system),
+                        stringResource(R.string.mode_light),
+                        stringResource(R.string.mode_dark),
+                    ),
+                    selected = LookChoice.mode(context).ordinal,
+                    onSelect = { LookChoice.setMode(context, ThemeMode.entries[it]) },
+                    icons = listOf(R.drawable.ic_contrast, R.drawable.ic_sun, R.drawable.ic_moon),
+                )
             }
         }
-        AnimatedVisibility(preset == ThemePreset.CUSTOM) { CustomColors(custom) { LookChoice.setCustom(context, it) } }
+        Entry(tall = true) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.findable(Option.THEME)) {
+                presets.chunked(PER_ROW).forEach { row ->
+                    Row {
+                        row.forEachIndexed { index, item ->
+                            Swatch(
+                                name = stringResource(item.label()),
+                                colors = remember(item, custom, context) { LookChoice.accentColors(context, item).toList() },
+                                selected = item == preset,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .enter(Entrance.POP, index),
+                            ) { LookChoice.setPreset(context, item) }
+                        }
+                        repeat(PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+            AnimatedVisibility(preset == ThemePreset.CUSTOM) { CustomColors(custom) { LookChoice.setCustom(context, it) } }
+        }
     }
 }
 
