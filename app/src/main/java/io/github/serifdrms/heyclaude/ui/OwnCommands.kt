@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -43,8 +44,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.serifdrms.heyclaude.R
@@ -173,12 +177,16 @@ private fun AppChoice(onPick: (OwnApp) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(apps, query) { apps?.filter { it.name.contains(query.trim(), ignoreCase = true) } }
 
+    val label = stringResource(R.string.own_search)
     OutlinedTextField(
         value = query,
         onValueChange = { query = it },
-        label = { Text(stringResource(R.string.own_search)) },
+        placeholder = { Text(label) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
         singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = label },
     )
     // Always the same height, so that the card doesn't jump while typing.
     Swap(shown != null, Modifier.fillMaxWidth().height(300.dp)) { loaded ->

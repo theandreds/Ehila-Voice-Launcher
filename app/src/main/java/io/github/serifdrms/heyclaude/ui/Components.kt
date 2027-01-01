@@ -54,9 +54,12 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
@@ -204,6 +207,31 @@ internal fun ConfirmDialog(
 /** A thin line between parts of a card. */
 @Composable
 internal fun Hairline() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+/**
+ * A text field with its [label] above it, so that nothing interrupts its border. Put the modifier
+ * given to [field] on it: it lets the screen reader say the label there instead of by itself.
+ * [indent] lines the label up with text that stands directly on the page.
+ */
+@Composable
+internal fun LabelledField(
+    label: String, modifier: Modifier = Modifier, indent: Dp = 0.dp, field: @Composable (Modifier) -> Unit,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier
+                .padding(horizontal = indent)
+                .clearAndSetSemantics { },
+        )
+        field(
+            Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = label },
+        )
+    }
+}
 
 /** The pill button. The main one is solid; the others are translucent. */
 @Composable

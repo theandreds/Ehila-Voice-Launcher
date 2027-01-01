@@ -227,6 +227,9 @@
     <string name="train_back">Volver atrás</string>
     <string name="train_back_question">¿Volver al paso anterior?</string>
     <string name="train_back_text">Tendrás que volver a grabar lo que acabas de grabar.</string>
+    <string name="train_leave">Salir</string>
+    <string name="train_leave_question">¿Salir sin guardar?</string>
+    <string name="train_leave_text">Se perderá lo que has introducido hasta ahora.</string>
     <string name="train_error_mic">No se pudo usar el micrófono. Inténtalo de nuevo.</string>
     <string name="train_error_quiet">No te oí. Inténtalo de nuevo, un poco más alto o más cerca del teléfono.</string>
     <string name="train_error_short">Demasiado corto. Di la frase entera.</string>

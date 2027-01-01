@@ -224,9 +224,11 @@ internal fun TrainScreen(
     }
 
     var leaving by remember { mutableStateOf(false) }
+    // The first step leads out of here, the others to the step before.
+    val leadsOut = step == Step.PHRASE
     val onBack = {
-        // Anything recorded would be lost.
-        if (samples.isEmpty()) {
+        // Asks whenever something would be lost. A new command is not saved anywhere yet.
+        if (if (leadsOut) newApp == null && phrase == proposal else samples.isEmpty()) {
             goBack()
         } else {
             listening?.cancel()
@@ -237,9 +239,9 @@ internal fun TrainScreen(
     if (leaving) {
         ConfirmDialog(
             icon = R.drawable.ic_back,
-            question = stringResource(R.string.train_back_question),
-            text = stringResource(R.string.train_back_text),
-            confirm = stringResource(R.string.train_back),
+            question = stringResource(if (leadsOut) R.string.train_leave_question else R.string.train_back_question),
+            text = stringResource(if (leadsOut) R.string.train_leave_text else R.string.train_back_text),
+            confirm = stringResource(if (leadsOut) R.string.train_leave else R.string.train_back),
             dismiss = stringResource(R.string.skip_stay),
             onConfirm = {
                 leaving = false
@@ -285,19 +287,18 @@ internal fun TrainScreen(
                                 stringResource(R.string.train_phrase_title), stringResource(R.string.train_phrase_desc),
                                 Modifier.appear(0),
                             )
-                            OutlinedTextField(
-                                value = phrase,
-                                onValueChange = { phrase = it.take(40) },
-                                label = { Text(stringResource(R.string.train_phrase_label)) },
-                                singleLine = true,
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                ),
-                                modifier = Modifier
-                                    .appear(1)
-                                    .fillMaxWidth(),
-                            )
+                            LabelledField(stringResource(R.string.train_phrase_label), Modifier.appear(1), indent = Space.small) {
+                                OutlinedTextField(
+                                    value = phrase,
+                                    onValueChange = { phrase = it.take(40) },
+                                    singleLine = true,
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    ),
+                                    modifier = it,
+                                )
+                            }
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(Space.small),
                                 modifier = Modifier

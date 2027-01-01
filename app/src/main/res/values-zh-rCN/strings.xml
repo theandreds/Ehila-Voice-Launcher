@@ -225,6 +225,9 @@
     <string name="train_back">返回上一步</string>
     <string name="train_back_question">返回上一步？</string>
     <string name="train_back_text">刚才录制的内容需要重新录制。</string>
+    <string name="train_leave">离开</string>
+    <string name="train_leave_question">不保存就离开？</string>
+    <string name="train_leave_text">到目前为止输入的内容将会丢失。</string>
     <string name="train_error_mic">无法使用麦克风，请重试。</string>
     <string name="train_error_quiet">没有听到你的声音。请再试一次，声音大一点或离手机近一点。</string>
     <string name="train_error_short">太短了。请说出完整短语。</string>
