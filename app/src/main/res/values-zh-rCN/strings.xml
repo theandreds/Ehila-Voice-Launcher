@@ -213,7 +213,7 @@
     <string name="train_working">请稍候…</string>
     <string name="train_learning">我正在学习在音乐中听清你，只需几秒钟。</string>
     <string name="train_level">音量</string>
-    <string name="train_time">已收集的语音</string>
+    <string name="train_time">已读文字</string>
     <string name="train_progress">已学会</string>
     <string name="train_good_title">效果很好</string>
     <string name="train_good_desc">唤醒词与你平常说话区分明显。</string>
