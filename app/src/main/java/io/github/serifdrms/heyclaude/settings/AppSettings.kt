@@ -224,12 +224,19 @@ class AppSettings(context: Context) {
     }
 
     fun setOwnApp(command: VoiceCommand, app: OwnApp?) = prefs.edit {
+        // Somebody else may speak another language.
+        if (app?.chat?.number != prefs.getString(numberKey(command), null)) remove(languageKey(command))
         putString(appKey(command), app?.packageName)
         putString(nameKey(command), app?.name)
         putString(iconKey(command), app?.icon)
         putString(chatKey(command), app?.chat?.name)
         putString(numberKey(command), app?.chat?.number)
     }
+
+    /** What the last message of this command was dictated in, as a language tag. */
+    fun dictationLanguage(command: VoiceCommand): String? = prefs.getString(languageKey(command), null)
+
+    fun setDictationLanguage(command: VoiceCommand, language: String) = prefs.edit { putString(languageKey(command), language) }
 
     /** Where home is. Never leaves the phone with a backup, so it is not in [PORTABLE]. */
     var homeAddress: String
@@ -254,6 +261,8 @@ class AppSettings(context: Context) {
 
     /** Like the home address, somebody's phone number never leaves the phone with a backup. */
     private fun numberKey(command: VoiceCommand) = command.id + "_chat_number"
+
+    private fun languageKey(command: VoiceCommand) = command.id + "_chat_language"
 
     private val commandKeys
         get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) } +
@@ -298,6 +307,7 @@ class AppSettings(context: Context) {
             if (!json.has(appKey(command))) continue
             // The number here may belong to somebody else than the restored phrase names.
             remove(numberKey(command))
+            remove(languageKey(command))
             remove(chatKey(command))
             val app = json.opt(appKey(command)) as? String ?: continue
             if (!PackageName.matches(app)) continue
@@ -313,7 +323,7 @@ class AppSettings(context: Context) {
 
     /** Forgets every choice, so the defaults apply again. Whether to listen is not a setting. */
     fun reset() = prefs.edit {
-        for (key in PORTABLE + commandKeys + VoiceCommand.KeepingApp.map(::numberKey) + CAR_KEYS + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
+        for (key in PORTABLE + commandKeys + VoiceCommand.KeepingApp.flatMap { listOf(numberKey(it), languageKey(it)) } + CAR_KEYS + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
     }
 
     // Properties that are nothing but a saved value

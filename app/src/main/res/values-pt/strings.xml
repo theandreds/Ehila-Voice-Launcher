@@ -364,6 +364,7 @@
     <string name="chat_no_contacts">Não consigo abrir os seus contatos. Instale um app de contatos ou ative-o de novo.</string>
     <string name="dictation_title">Mensagem para %1$s</string>
     <string name="dictation_desc">Quando você parar de falar, a conversa abre com o texto. Nada é enviado até você tocar em enviar.</string>
+    <string name="dictation_languages">Fala outro idioma? Toque nele e comece de novo.</string>
     <string name="dictation_speak">Fale agora…</string>
     <string name="dictation_done">Pronto</string>
     <string name="dictation_again">Tentar de novo</string>

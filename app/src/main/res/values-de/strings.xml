@@ -363,6 +363,7 @@
     <string name="chat_no_contacts">Ich kann deine Kontakte nicht öffnen. Installiere eine Kontakte-App oder aktiviere sie wieder.</string>
     <string name="dictation_title">Nachricht an %1$s</string>
     <string name="dictation_desc">Wenn du aufhörst zu sprechen, öffnet sich der Chat mit dem Text. Nichts wird gesendet, bis du auf Senden tippst.</string>
+    <string name="dictation_languages">Sprichst du eine andere Sprache? Tippe sie an und fang neu an.</string>
     <string name="dictation_speak">Sprich jetzt…</string>
     <string name="dictation_done">Fertig</string>
     <string name="dictation_again">Nochmal versuchen</string>

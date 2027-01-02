@@ -30,16 +30,19 @@ import io.github.serifdrms.heyclaude.ui.theme.EhilaTheme
  */
 class DictationActivity : ComponentActivity(), Dictation.Listener {
 
+    private val command by lazy { intent.getStringExtra(EXTRA_COMMAND)?.let(VoiceCommand::of) }
     private val dictation by lazy { Dictation(this, this) }
     private var text by mutableStateOf("")
     private var loudness by mutableFloatStateOf(0f)
     private var problem by mutableStateOf<DictationProblem?>(null)
+    private var languages by mutableStateOf(emptyList<String>())
+    private var language by mutableStateOf("")
+    private var chosen = false
     private var begun = false
     private var created = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val command = intent.getStringExtra(EXTRA_COMMAND)?.let(VoiceCommand::of)
         val chat = command?.let(AppSettings(this)::ownApp)?.chat
         // Android may bring it back long after; nobody expects it to listen then.
         if (chat == null || !chat.isComplete || savedInstanceState != null) {
@@ -56,6 +59,9 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
                     text = text,
                     loudness = { loudness },
                     problem = problem,
+                    languages = languages,
+                    language = language,
+                    onLanguage = ::speak,
                     onFinish = dictation::finish,
                     onAgain = ::begin,
                     onWithoutText = { openChat("") },
@@ -78,7 +84,23 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
         problem = null
         ListenerState.dictating = true
         ListenerService.recheck(this) // Lets go of the microphone.
-        if (mayRecord) dictation.start() else onProblem(DictationProblem.FAILED)
+        if (mayRecord) dictation.start(command?.let(AppSettings(this)::dictationLanguage), chosen) else onProblem(DictationProblem.FAILED)
+    }
+
+    /** The one for this command from now on, whether or not this message gets written. */
+    private fun speak(language: String) {
+        chosen = true
+        remember(language)
+        begin()
+    }
+
+    private fun remember(language: String) {
+        command?.let { AppSettings(this).setDictationLanguage(it, language) }
+    }
+
+    override fun onLanguages(languages: List<String>, current: String) {
+        this.languages = languages
+        language = current
     }
 
     override fun onText(text: String) {
@@ -91,6 +113,7 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
 
     override fun onDone(text: String) {
         this.text = text
+        if (language.isNotEmpty()) remember(language)
         openChat(text)
     }
 
@@ -100,7 +123,7 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
     }
 
     private fun openChat(message: String) {
-        val command = intent.getStringExtra(EXTRA_COMMAND)?.let(VoiceCommand::of) ?: return
+        val command = command ?: return
         val app = VoiceCommands.app(this, command)
         val number = AppSettings(this).ownApp(command)?.chat?.number
         val opened = app != null && number != null && WhatsApp.openChat(this, app, number, message)

@@ -2,7 +2,6 @@ package io.github.serifdrms.heyclaude.dictation
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.Resources
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -37,6 +36,9 @@ class Dictation(private val context: Context, private val listener: Listener) {
     interface Listener {
         fun onText(text: String)
         fun onLoudness(level: Float)
+
+        /** What can be dictated in, as language tags, and which of them is being understood now. */
+        fun onLanguages(languages: List<String>, current: String)
         fun onDone(text: String)
         fun onProblem(problem: DictationProblem)
     }
@@ -45,11 +47,26 @@ class Dictation(private val context: Context, private val listener: Listener) {
     private var recogniser: SpeechRecognizer? = null
     private var heard = ""
     private var begun = false
+    private var languages = emptyList<String>()
 
-    fun start() {
+    /** Those of [languages] that Android still has to fetch. */
+    private var missing = emptyList<String>()
+    private var current = ""
+
+    /** Whether Android may go over to another of [languages] when it hears that one. */
+    private var follows = false
+    private var retried = false
+
+    /**
+     * Begins with the language [usual], or with that of the app. Where Android can, it goes over to the
+     * language it hears, unless the user has just [chosen] one.
+     */
+    fun start(usual: String?, chosen: Boolean) {
         stop()
         heard = ""
         begun = false
+        retried = false
+        follows = !chosen && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
             listener.onProblem(DictationProblem.UNAVAILABLE)
             return
@@ -62,13 +79,17 @@ class Dictation(private val context: Context, private val listener: Listener) {
         }
         recogniser = created
         created.setRecognitionListener(Events(created))
-        val wanted = wantedLanguage(context)
+        val likely = SpokenLanguages.of(context, usual)
+        val wanted = usual?.let { SpokenLanguages.pick(Locale.forLanguageTag(it), likely.map(Locale::toLanguageTag)) }
+            ?: likely.first().toLanguageTag()
+        languages = likely.map(Locale::toLanguageTag)
+        missing = emptyList()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Some recognisers never answer, and then it is worth a try.
-            main.postDelayed({ begin(created, wanted.toLanguageTag()) }, SUPPORT_ANSWER_MS)
-            created.checkRecognitionSupport(request(wanted.toLanguageTag()), context.mainExecutor, Support(created, wanted))
+            main.postDelayed({ begin(created, wanted) }, SUPPORT_ANSWER_MS)
+            created.checkRecognitionSupport(request(wanted), context.mainExecutor, Support(created, wanted))
         } else {
-            begin(created, wanted.toLanguageTag())
+            begin(created, wanted)
         }
     }
 
@@ -87,7 +108,31 @@ class Dictation(private val context: Context, private val listener: Listener) {
     private fun begin(on: SpeechRecognizer, language: String) {
         if (begun || on !== recogniser) return
         begun = true
-        on.startListening(request(language))
+        understand(language)
+        listen(on)
+    }
+
+    private fun listen(on: SpeechRecognizer) = on.startListening(
+        request(current).apply {
+            if (!follows || languages.size < 2 || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return@apply
+            putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_DETECTION, true)
+            putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_DETECTION_ALLOWED_LANGUAGES, ArrayList(languages))
+            putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_BALANCED)
+            putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES, ArrayList(languages - missing))
+        },
+    )
+
+    private fun understand(language: String) {
+        current = language
+        listener.onLanguages(languages, language)
+    }
+
+    /** Android fetches the language, not this app, which has no internet access. */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun fetch(on: SpeechRecognizer, language: String) {
+        understand(language)
+        on.triggerModelDownload(request(language))
+        end(DictationProblem.LANGUAGE_MISSING)
     }
 
     private fun end(problem: DictationProblem) {
@@ -108,19 +153,24 @@ class Dictation(private val context: Context, private val listener: Listener) {
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private inner class Support(private val on: SpeechRecognizer, private val wanted: Locale) : RecognitionSupportCallback {
+    private inner class Support(private val on: SpeechRecognizer, private val wanted: String) : RecognitionSupportCallback {
         override fun onSupportResult(support: RecognitionSupport) {
             if (begun || on !== recogniser) return
-            val ready = pickLanguage(wanted, support.installedOnDeviceLanguages)
-            if (ready != null) return begin(on, ready)
-            val later = pickLanguage(wanted, support.pendingOnDeviceLanguages + support.supportedOnDeviceLanguages)
-            if (later == null) return end(DictationProblem.UNAVAILABLE)
-            // Android fetches it, not this app, which has no internet access.
-            on.triggerModelDownload(request(later))
-            end(DictationProblem.LANGUAGE_MISSING)
+            val installed = support.installedOnDeviceLanguages
+            val later = support.pendingOnDeviceLanguages + support.supportedOnDeviceLanguages
+            val known = languages.map(Locale::forLanguageTag)
+            val ready = known.mapNotNull { SpokenLanguages.pick(it, installed) }
+            languages = known.mapNotNull { SpokenLanguages.pick(it, installed) ?: SpokenLanguages.pick(it, later) }
+            missing = languages - ready.toSet()
+            val first = SpokenLanguages.pick(Locale.forLanguageTag(wanted), languages) ?: ready.firstOrNull() ?: languages.firstOrNull()
+            when (first) {
+                null -> end(DictationProblem.UNAVAILABLE)
+                in missing -> fetch(on, first)
+                else -> begin(on, first)
+            }
         }
 
-        override fun onError(error: Int) = begin(on, wanted.toLanguageTag())
+        override fun onError(error: Int) = begin(on, wanted)
     }
 
     private inner class Events(private val on: SpeechRecognizer) : RecognitionListener {
@@ -137,8 +187,33 @@ class Dictation(private val context: Context, private val listener: Listener) {
             if (on === recogniser) done(words(results).ifEmpty { heard })
         }
 
+        @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+        override fun onLanguageDetection(results: Bundle) {
+            if (on !== recogniser || !follows) return
+            val language = results.getString(SpeechRecognizer.DETECTED_LANGUAGE)
+                ?.let { SpokenLanguages.pick(Locale.forLanguageTag(it), languages) } ?: return
+            val sure = results.getInt(SpeechRecognizer.LANGUAGE_DETECTION_CONFIDENCE_LEVEL) >=
+                SpeechRecognizer.LANGUAGE_DETECTION_CONFIDENCE_LEVEL_CONFIDENT
+            when (results.getInt(SpeechRecognizer.LANGUAGE_SWITCH_RESULT)) {
+                SpeechRecognizer.LANGUAGE_SWITCH_RESULT_SUCCEEDED -> if (language != current) understand(language)
+                // What it writes down meanwhile is made up of words of the wrong language.
+                SpeechRecognizer.LANGUAGE_SWITCH_RESULT_SKIPPED_NO_MODEL -> if (sure && language in missing) fetch(on, language)
+            }
+        }
+
+        /** Once more, in case the recogniser is still busy with the last request or can't follow languages. */
+        private fun retry(error: Int): Boolean {
+            val busy = error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+            val silent = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+            if (retried || silent || heard.isNotEmpty() || !(busy || follows)) return false
+            retried = true
+            if (!busy) follows = false
+            main.postDelayed({ if (on === recogniser) listen(on) }, BUSY_MS)
+            return true
+        }
+
         override fun onError(error: Int) {
-            if (on !== recogniser) return
+            if (on !== recogniser || retry(error)) return
             Log.w(TAG, "Dictation ended with error $error")
             when (error) {
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> done(heard)
@@ -168,23 +243,7 @@ class Dictation(private val context: Context, private val listener: Listener) {
     companion object {
         private const val TAG = "Dictation"
         private const val SUPPORT_ANSWER_MS = 1_500L
+        private const val BUSY_MS = 400L
         private const val PAUSE_MS = 2_500L
-
-        /** The language of the app, with the region of the phone if the app's has none. */
-        private fun wantedLanguage(context: Context): Locale {
-            val app = context.resources.configuration.locales[0]
-            if (app.country.isNotEmpty()) return app
-            val phone = Resources.getSystem().configuration.locales
-            return (0 until phone.size()).map(phone::get).firstOrNull { it.language == app.language } ?: app
-        }
-
-        /** The one of [offered] for the language of [wanted], if possible as spoken in its country. */
-        fun pickLanguage(wanted: Locale, offered: List<String>): String? {
-            val same = offered.filter { spoken(Locale.forLanguageTag(it)) == spoken(wanted) }
-            return same.firstOrNull { Locale.forLanguageTag(it).country == wanted.country } ?: same.firstOrNull()
-        }
-
-        // Recognisers say Mandarin, the phone says Chinese.
-        private fun spoken(locale: Locale) = if (locale.language == "cmn") "zh" else locale.language
     }
 }

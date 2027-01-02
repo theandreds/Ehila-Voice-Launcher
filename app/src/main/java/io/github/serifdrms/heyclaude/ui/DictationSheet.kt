@@ -3,6 +3,7 @@ package io.github.serifdrms.heyclaude.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.dictation.DictationProblem
+import io.github.serifdrms.heyclaude.dictation.SpokenLanguages
 
 /** What is understood of a message for [name] while it is spoken, or what stands in the way. */
 @Composable
@@ -31,6 +33,9 @@ internal fun DictationSheet(
     text: String,
     loudness: () -> Float,
     problem: DictationProblem?,
+    languages: List<String>,
+    language: String,
+    onLanguage: (String) -> Unit,
     onFinish: () -> Unit,
     onAgain: () -> Unit,
     onWithoutText: () -> Unit,
@@ -60,6 +65,20 @@ internal fun DictationSheet(
             // Not a Swap: the words grow several times a second. The newest ones stay in view.
             Box(Modifier.fillMaxWidth().heightIn(min = 64.dp, max = 240.dp).verticalScroll(rememberScrollState(), reverseScrolling = true)) {
                 Text(shown, style = MaterialTheme.typography.titleMedium)
+            }
+            if (languages.size > 1) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                    Text(
+                        stringResource(R.string.dictation_languages),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Segmented(
+                        options = languages.map(SpokenLanguages::name),
+                        selected = languages.indexOf(language).coerceAtLeast(0),
+                        onSelect = { if (languages[it] != language || problem != null) onLanguage(languages[it]) },
+                    )
+                }
             }
             if (problem == null) {
                 MeterBar(loudness())

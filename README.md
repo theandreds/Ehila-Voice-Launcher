@@ -167,7 +167,7 @@ Each command is switched on and set up on the **Voice** page, where you also tea
 
 They also need **Display over other apps**, because Android otherwise keeps an app in the background from opening another one. Your address stays on the phone: it isn't logged and isn't part of a backup.
 
-To write to somebody, open **Write on WhatsApp** on the Voice page, pick them from your contacts and record your phrase. For a second person, choose **Add a command → WhatsApp → Write to a person**. Their number needs its country code unless the phone can work it out. Say your phrase, wait for the window at the bottom of the screen, and dictate. When you pause, the chat opens with the text; it's only sent when you press send. If Android hasn't downloaded your language for dictation yet, the window says so.
+To write to somebody, open **Write on WhatsApp** on the Voice page, pick them from your contacts and record your phrase. For a second person, choose **Add a command → WhatsApp → Write to a person**. Their number needs its country code unless the phone can work it out. Say your phrase, wait for the window at the bottom of the screen, and dictate. When you pause, the chat opens with the text; it's only sent when you press send. You can dictate in another language than the phone's: from Android 14 on, the app asks Android to recognise the language by itself, and the window has a button for each likely one, which are the phone's languages, the keyboard's and that of the SIM card's country. It starts with the one you used last for that command. If Android hasn't downloaded a language for dictation yet, the window says so.
 
 ## Tuning
 

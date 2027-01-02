@@ -364,6 +364,7 @@
     <string name="chat_no_contacts">Non riesco ad aprire la rubrica. Installa un\'app per i contatti o riattivala.</string>
     <string name="dictation_title">Messaggio per %1$s</string>
     <string name="dictation_desc">Quando smetti di parlare si apre la chat con il testo. Non parte niente finché non premi invio.</string>
+    <string name="dictation_languages">Parli un\'altra lingua? Toccala e ricomincia.</string>
     <string name="dictation_speak">Parla ora…</string>
     <string name="dictation_done">Fatto</string>
     <string name="dictation_again">Riprova</string>

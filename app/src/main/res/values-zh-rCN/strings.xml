@@ -362,6 +362,7 @@
     <string name="chat_no_contacts">无法打开通讯录。请安装通讯录应用，或重新启用它。</string>
     <string name="dictation_title">给%1$s的消息</string>
     <string name="dictation_desc">你说完后，聊天会打开并填好文字。在你点发送之前，什么都不会发出。</string>
+    <string name="dictation_languages">说的是另一种语言？点选它，然后重新说。</string>
     <string name="dictation_speak">请说话…</string>
     <string name="dictation_done">完成</string>
     <string name="dictation_again">重试</string>

@@ -367,6 +367,7 @@
     <string name="chat_no_contacts">I couldn\'t open your contacts. Install a contacts app, or turn it back on.</string>
     <string name="dictation_title">Message for %1$s</string>
     <string name="dictation_desc">When you stop speaking, the chat opens with the text. Nothing is sent until you press send.</string>
+    <string name="dictation_languages">Speaking another language? Tap it and start again.</string>
     <string name="dictation_speak">Speak now…</string>
     <string name="dictation_done">Done</string>
     <string name="dictation_again">Try again</string>

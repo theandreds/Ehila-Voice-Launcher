@@ -8,7 +8,11 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.os.Bundle
 import android.os.Looper
+import android.speech.RecognitionListener
+import android.speech.RecognitionSupport
+import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.telephony.TelephonyManager
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.service.ListenerState
 import io.github.serifdrms.heyclaude.settings.AppSettings
@@ -30,6 +34,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSpeechRecognizer
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
@@ -120,6 +125,77 @@ class DictationActivityTest {
         open()
         assertNull(ShadowSpeechRecognizer.getLatestSpeechRecognizer())
         assertNull(opened())
+    }
+
+    private fun support(installed: List<String>, later: List<String> = emptyList()) {
+        val recogniser = shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer())
+        val answer = RecognitionSupport.Builder().setInstalledOnDeviceLanguages(installed).setSupportedOnDeviceLanguages(later).build()
+        recogniser.triggerSupportResult(answer)
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun request() = shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).lastRecognizerIntent
+
+    /** Italian is heard. The shadow has no trigger of its own for it. */
+    private fun detect(result: Int) {
+        val shadow = shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer())
+        val state = ReflectionHelpers.callInstanceMethod<Any>(shadow, "getState")
+        ReflectionHelpers.getField<RecognitionListener>(state, "recognitionListener").onLanguageDetection(
+            Bundle().apply {
+                putString(SpeechRecognizer.DETECTED_LANGUAGE, "it-IT")
+                putInt(SpeechRecognizer.LANGUAGE_SWITCH_RESULT, result)
+                putInt(SpeechRecognizer.LANGUAGE_DETECTION_CONFIDENCE_LEVEL, SpeechRecognizer.LANGUAGE_DETECTION_CONFIDENCE_LEVEL_CONFIDENT)
+            },
+        )
+    }
+
+    private fun italianSim() =
+        shadowOf(context.getSystemService(TelephonyManager::class.java)).setSimCountryIso("it")
+
+    @Test
+    fun followsTheLanguageThatIsSpokenAndRemembersIt() {
+        italianSim()
+        open()
+        support(listOf("en-US", "it-IT", "fr-FR"))
+        assertEquals("en-US", request().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
+        assertEquals(
+            listOf("en-US", "it-IT"),
+            request().getStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES),
+        )
+        detect(SpeechRecognizer.LANGUAGE_SWITCH_RESULT_SUCCEEDED)
+        shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).triggerOnResults(words("Arrivo"))
+        assertEquals("it-IT", AppSettings(context).dictationLanguage(VoiceCommand.OWN_1))
+
+        // The next message begins in Italian.
+        activity.pause().stop().destroy()
+        open()
+        support(listOf("en-US", "it-IT"))
+        assertEquals("it-IT", request().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
+        // Another person may speak another language.
+        AppSettings(context).setOwnApp(VoiceCommand.OWN_1, OwnApp("com.whatsapp", "WhatsApp", chat = Chat("Ann", "447700900123")))
+        assertNull(AppSettings(context).dictationLanguage(VoiceCommand.OWN_1))
+    }
+
+    @Test
+    fun asksForALanguageThatIsMissing() {
+        italianSim()
+        open()
+        support(listOf("en-US"), later = listOf("it-IT"))
+        detect(SpeechRecognizer.LANGUAGE_SWITCH_RESULT_SKIPPED_NO_MODEL)
+        assertNull(opened())
+        assertFalse(activity.get().isFinishing)
+        assertEquals("it-IT", shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).latestModelDownloadIntent?.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
+    }
+
+    @Test
+    fun worksWithARecogniserThatCannotFollowLanguages() {
+        italianSim()
+        open()
+        support(listOf("en-US", "it-IT"))
+        shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).triggerOnError(SpeechRecognizer.ERROR_CLIENT)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        assertEquals("en-US", request().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
+        assertFalse(request().hasExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH))
     }
 
     @Test
