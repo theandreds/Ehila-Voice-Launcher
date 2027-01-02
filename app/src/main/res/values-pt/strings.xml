@@ -339,6 +339,32 @@
     <string name="own_remove_question">Remover “%1$s”?</string>
     <string name="own_remove_text">A sua gravação também é excluída.</string>
     <string name="own_remove_confirm">Remover</string>
+    <string name="chat_phrase">Escreva para %1$s</string>
+    <string name="chat_brief">Dite uma mensagem do WhatsApp</string>
+    <string name="chat_desc">Diga “%1$s” e dite a mensagem. A conversa com %2$s abre com o texto pronto: você lê e toca em enviar.</string>
+    <string name="chat_opening">Prepare-se para ditar…</string>
+    <string name="chat_started">Pronto para a sua mensagem para %1$s.</string>
+    <string name="chat_waiting">Desbloqueie e dite a sua mensagem para %1$s.</string>
+    <string name="chat_question">O que o comando deve fazer?</string>
+    <string name="chat_question_desc">Posso escrever o que você ditar para uma pessoa. Você lê no WhatsApp e envia.</string>
+    <string name="chat_write">Escrever para uma pessoa</string>
+    <string name="chat_only_open">Só abrir %1$s</string>
+    <string name="chat_choose">Escolher</string>
+    <string name="chat_change">Mudar</string>
+    <string name="chat_todo">Escolha a pessoa de novo</string>
+    <string name="chat_lost">Números de telefone não fazem parte do backup. Escolha a pessoa de novo.</string>
+    <string name="chat_bad_number">Adicione o código do país a este número nos seus contatos, por exemplo +55, e escolha de novo.</string>
+    <string name="chat_no_contacts">Não consigo abrir os seus contatos. Instale um app de contatos ou ative-o de novo.</string>
+    <string name="dictation_title">Mensagem para %1$s</string>
+    <string name="dictation_desc">Quando você parar de falar, a conversa abre com o texto. Nada é enviado até você tocar em enviar.</string>
+    <string name="dictation_speak">Fale agora…</string>
+    <string name="dictation_done">Pronto</string>
+    <string name="dictation_again">Tentar de novo</string>
+    <string name="dictation_without">Abrir a conversa sem texto</string>
+    <string name="dictation_quiet">Não ouvi nada. Tente um pouco mais perto do telefone.</string>
+    <string name="dictation_failed">Não funcionou. Tente de novo ou escreva a mensagem na conversa.</string>
+    <string name="dictation_language">O Android ainda precisa baixar o seu idioma para o ditado. Conecte-se ao Wi-Fi e tente de novo em alguns minutos.</string>
+    <string name="dictation_unavailable">Este telefone não consegue transcrever o seu idioma sem internet. Você pode escrever ou ditar na conversa com o teclado.</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">Escuta</string>

@@ -337,6 +337,32 @@
     <string name="own_remove_question">移除“%1$s”？</string>
     <string name="own_remove_text">你的录音也会一并删除。</string>
     <string name="own_remove_confirm">移除</string>
+    <string name="chat_phrase">发消息给%1$s</string>
+    <string name="chat_brief">口述一条 WhatsApp 消息</string>
+    <string name="chat_desc">说“%1$s”，然后口述消息。与%2$s的聊天会打开，文字已经填好：你看过后再点发送。</string>
+    <string name="chat_opening">准备口述…</string>
+    <string name="chat_started">可以口述给%1$s的消息了。</string>
+    <string name="chat_waiting">解锁后即可口述给%1$s的消息。</string>
+    <string name="chat_question">这条指令要做什么？</string>
+    <string name="chat_question_desc">我可以把你对某个人说的话写下来。你在 WhatsApp 里看过后自己发送。</string>
+    <string name="chat_write">给某个人写消息</string>
+    <string name="chat_only_open">只打开%1$s</string>
+    <string name="chat_choose">选择</string>
+    <string name="chat_change">更改</string>
+    <string name="chat_todo">请重新选择联系人</string>
+    <string name="chat_lost">备份中不含电话号码。请重新选择联系人。</string>
+    <string name="chat_bad_number">请在通讯录中为这个号码加上国家代码，例如 +86，然后重新选择。</string>
+    <string name="chat_no_contacts">无法打开通讯录。请安装通讯录应用，或重新启用它。</string>
+    <string name="dictation_title">给%1$s的消息</string>
+    <string name="dictation_desc">你说完后，聊天会打开并填好文字。在你点发送之前，什么都不会发出。</string>
+    <string name="dictation_speak">请说话…</string>
+    <string name="dictation_done">完成</string>
+    <string name="dictation_again">重试</string>
+    <string name="dictation_without">打开聊天，不填文字</string>
+    <string name="dictation_quiet">我什么也没听到。请离手机近一点再试。</string>
+    <string name="dictation_failed">没有成功。请重试，或直接在聊天中输入消息。</string>
+    <string name="dictation_language">Android 还需要下载你的语言才能口述。请连接 Wi-Fi，过几分钟再试。</string>
+    <string name="dictation_unavailable">这部手机无法在不联网的情况下转写你的语言。你可以在聊天中用键盘输入或口述。</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">聆听</string>

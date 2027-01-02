@@ -112,7 +112,8 @@ internal fun TrainScreen(
     command: VoiceCommand?, newApp: OwnApp?, startsListening: Boolean, onDone: (saved: Boolean) -> Unit,
 ) {
     val proposal = if (command != null) {
-        stringResource(command.texts.phrase, newApp?.name ?: command.appName())
+        val app = newApp ?: command.ownApp()
+        stringResource(command.textsFor(app).phrase, app?.subject.orEmpty())
     } else {
         "Hey Claude"
     }

@@ -338,6 +338,32 @@
     <string name="own_remove_question">„%1$s“ entfernen?</string>
     <string name="own_remove_text">Deine Aufnahme davon wird auch gelöscht.</string>
     <string name="own_remove_confirm">Entfernen</string>
+    <string name="chat_phrase">Schreib an %1$s</string>
+    <string name="chat_brief">Diktiere eine WhatsApp-Nachricht</string>
+    <string name="chat_desc">Sag „%1$s“ und diktiere dann die Nachricht. Der Chat mit %2$s öffnet sich mit dem fertigen Text: Du liest ihn und tippst auf Senden.</string>
+    <string name="chat_opening">Gleich kannst du diktieren…</string>
+    <string name="chat_started">Bereit für deine Nachricht an %1$s.</string>
+    <string name="chat_waiting">Entsperre und diktiere dann deine Nachricht an %1$s.</string>
+    <string name="chat_question">Was soll der Befehl tun?</string>
+    <string name="chat_question_desc">Ich kann aufschreiben, was du einer Person diktierst. Du liest es in WhatsApp und sendest es selbst.</string>
+    <string name="chat_write">Einer Person schreiben</string>
+    <string name="chat_only_open">Nur %1$s öffnen</string>
+    <string name="chat_choose">Auswählen</string>
+    <string name="chat_change">Ändern</string>
+    <string name="chat_todo">Wähle die Person noch einmal</string>
+    <string name="chat_lost">Telefonnummern sind nicht im Backup. Wähle die Person noch einmal.</string>
+    <string name="chat_bad_number">Ergänze die Landesvorwahl dieser Nummer in deinen Kontakten, zum Beispiel +49, und wähle sie noch einmal.</string>
+    <string name="chat_no_contacts">Ich kann deine Kontakte nicht öffnen. Installiere eine Kontakte-App oder aktiviere sie wieder.</string>
+    <string name="dictation_title">Nachricht an %1$s</string>
+    <string name="dictation_desc">Wenn du aufhörst zu sprechen, öffnet sich der Chat mit dem Text. Nichts wird gesendet, bis du auf Senden tippst.</string>
+    <string name="dictation_speak">Sprich jetzt…</string>
+    <string name="dictation_done">Fertig</string>
+    <string name="dictation_again">Nochmal versuchen</string>
+    <string name="dictation_without">Chat ohne Text öffnen</string>
+    <string name="dictation_quiet">Ich habe nichts gehört. Versuch es etwas näher am Telefon noch einmal.</string>
+    <string name="dictation_failed">Das hat nicht geklappt. Versuch es noch einmal oder schreib die Nachricht im Chat.</string>
+    <string name="dictation_language">Android muss deine Sprache zum Diktieren noch herunterladen. Verbinde dich mit dem WLAN und versuch es in ein paar Minuten noch einmal.</string>
+    <string name="dictation_unavailable">Dieses Telefon kann deine Sprache nicht ohne Internet aufschreiben. Im Chat kannst du mit der Tastatur schreiben oder diktieren.</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">Zuhören</string>

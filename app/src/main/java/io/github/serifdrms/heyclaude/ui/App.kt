@@ -23,6 +23,7 @@ import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.service.ListenerState
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.Chat
 import io.github.serifdrms.heyclaude.settings.OwnApp
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 
@@ -49,8 +50,8 @@ fun EhilaScreens(intro: Boolean) {
 }
 
 private val OwnAppSaver = listSaver<OwnApp?, String>(
-    save = { app -> app?.let { listOf(it.packageName, it.name) }.orEmpty() },
-    restore = { if (it.isEmpty()) null else OwnApp(it[0], it[1]) },
+    save = { app -> app?.let { listOfNotNull(it.packageName, it.name, it.chat?.name, it.chat?.number) }.orEmpty() },
+    restore = { if (it.isEmpty()) null else OwnApp(it[0], it[1], chat = if (it.size == 4) Chat(it[2], it[3]) else null) },
 )
 
 /** In the order they follow each other, which decides the direction they slide in from. */

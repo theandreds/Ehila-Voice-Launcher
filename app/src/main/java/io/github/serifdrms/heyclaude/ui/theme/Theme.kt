@@ -236,7 +236,7 @@ private val Type = Typography(
 )
 
 @Composable
-fun EhilaTheme(content: @Composable () -> Unit) {
+fun EhilaTheme(overlay: Boolean = false, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val mode = LookChoice.mode(context)
     val dark = when (mode) {
@@ -262,7 +262,7 @@ fun EhilaTheme(content: @Composable () -> Unit) {
     Redress(chosen) { worn ->
         // The clock and icons of the status bar have to follow the app's own choice, not the phone's.
         val view = LocalView.current
-        if (!view.isInEditMode) {
+        if (!view.isInEditMode && !overlay) {
             SideEffect {
                 val activity = view.context as? Activity ?: return@SideEffect
                 val window = activity.window

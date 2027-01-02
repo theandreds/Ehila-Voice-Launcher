@@ -54,6 +54,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // For tests that open a screen.
+    testOptions { unitTests { isIncludeAndroidResources = true } }
+
     buildFeatures {
         compose = true
         aidl = true

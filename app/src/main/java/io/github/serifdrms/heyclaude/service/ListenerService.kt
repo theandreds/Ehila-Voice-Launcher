@@ -488,6 +488,7 @@ class ListenerService : Service() {
     /** Why the microphone has to stay closed now, or null if the app may listen. */
     private fun whyPaused(): ListenerStatus? = when {
         !settings.listenWhenLocked && !isUnlocked() -> ListenerStatus.PausedLocked
+        ListenerState.dictating -> ListenerStatus.PausedMicBusy
         // Nobody touches the phone while driving, and a trial is asked for.
         inCarMode() || ListenerState.test != null -> null
         settings.listeningHours?.contains(LocalTime.now()) == false -> ListenerStatus.PausedHours

@@ -342,6 +342,32 @@
     <string name="own_remove_question">Remove “%1$s”?</string>
     <string name="own_remove_text">Your recording of it is deleted too.</string>
     <string name="own_remove_confirm">Remove</string>
+    <string name="chat_phrase">Write to %1$s</string>
+    <string name="chat_brief">Dictate a WhatsApp message</string>
+    <string name="chat_desc">Say “%1$s”, then dictate the message. The chat with %2$s opens with the text ready: you read it and press send.</string>
+    <string name="chat_opening">Get ready to dictate…</string>
+    <string name="chat_started">Ready for your message to %1$s.</string>
+    <string name="chat_waiting">Unlock the phone, then dictate your message to %1$s.</string>
+    <string name="chat_question">What should the command do?</string>
+    <string name="chat_question_desc">I can take down a message for one person. You read it in WhatsApp and send it yourself.</string>
+    <string name="chat_write">Write to a person</string>
+    <string name="chat_only_open">Just open %1$s</string>
+    <string name="chat_choose">Choose</string>
+    <string name="chat_change">Change</string>
+    <string name="chat_todo">Choose the person again</string>
+    <string name="chat_lost">Phone numbers aren\'t part of a backup. Choose the person again.</string>
+    <string name="chat_bad_number">Add the country code to this number in your contacts, such as +39, and choose it again.</string>
+    <string name="chat_no_contacts">I couldn\'t open your contacts. Install a contacts app, or turn it back on.</string>
+    <string name="dictation_title">Message for %1$s</string>
+    <string name="dictation_desc">When you stop speaking, the chat opens with the text. Nothing is sent until you press send.</string>
+    <string name="dictation_speak">Speak now…</string>
+    <string name="dictation_done">Done</string>
+    <string name="dictation_again">Try again</string>
+    <string name="dictation_without">Open the chat without text</string>
+    <string name="dictation_quiet">I didn\'t hear anything. Try again a little closer to the phone.</string>
+    <string name="dictation_failed">That didn\'t work. Try again, or write the message in the chat.</string>
+    <string name="dictation_language">Android still has to download your language for dictation. Connect to Wi-Fi and try again in a few minutes.</string>
+    <string name="dictation_unavailable">This phone can\'t take down speech in your language without the internet. You can write or dictate in the chat with the keyboard.</string>
     <string name="app_maps" translatable="false">Google Maps</string>
     <string name="app_spotify" translatable="false">Spotify</string>
 
@@ -539,5 +565,5 @@
     <string name="words_home" translatable="false">home address navigate navigation google maps directions car command casa indirizzo navigatore navigazione mappe strada portami comando auto dirección navegación domicile adresse trajet nach hause endereço 回家 导航 地址 地图</string>
     <string name="words_music" translatable="false">spotify music play song listen command musica canzone ascoltare suona riproduci comando música canción musique chanson musik lied abspielen 音乐 播放</string>
     <string name="words_phone" translatable="false">phone dialer call keypad command telefono chiamare chiamata tastierino comando teléfono llamar téléphone appeler telefon anrufen telefone ligar 电话 拨号</string>
-    <string name="words_own" translatable="false">own custom command shortcut app open launch whatsapp add comando personale proprio scorciatoia aggiungi apri app personalizzato atajo propio abrir añadir raccourci commande perso ouvrir ajouter eigener befehl verknüpfung öffnen hinzufügen atalho próprio adicionar 自定义 指令 快捷 打开 应用</string>
+    <string name="words_own" translatable="false">own custom command shortcut app open launch whatsapp add message dictate write contact messaggio detta scrivi contatto mensaje dictar message dicter nachricht diktieren mensagem ditar 消息 口述 comando personale proprio scorciatoia aggiungi apri app personalizzato atajo propio abrir añadir raccourci commande perso ouvrir ajouter eigener befehl verknüpfung öffnen hinzufügen atalho próprio adicionar 自定义 指令 快捷 打开 应用</string>
 </resources>

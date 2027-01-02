@@ -36,9 +36,18 @@ enum class SoundMode {
 
 /**
  * An app the user chose for a command of their own, with the name it had then. [icon] is the id of
- * the icon they picked for it, or null for the app's own.
+ * the icon they picked for it, or null for the app's own. With [chat] the command writes to that
+ * person instead of only opening the app.
  */
-data class OwnApp(val packageName: String, val name: String, val icon: String? = null)
+data class OwnApp(val packageName: String, val name: String, val icon: String? = null, val chat: Chat? = null)
+
+/** A person to write to. [number] is international, digits only, and empty after a backup was restored. */
+data class Chat(val name: String, val number: String) {
+    val isComplete: Boolean get() = number.isNotEmpty()
+
+    /** Without the number, so that it can't end up in a log. */
+    override fun toString() = "Chat"
+}
 
 /**
  * Everything the user can choose. Cheap to create, so make one wherever it is needed; all of them
@@ -210,13 +219,16 @@ class AppSettings(context: Context) {
     /** The app a command of the user's own opens, or null while that place is free. */
     fun ownApp(command: VoiceCommand): OwnApp? {
         val app = prefs.getString(appKey(command), null) ?: return null
-        return OwnApp(app, prefs.getString(nameKey(command), null) ?: app, prefs.getString(iconKey(command), null))
+        val chat = prefs.getString(chatKey(command), null)?.let { Chat(it, prefs.getString(numberKey(command), null).orEmpty()) }
+        return OwnApp(app, prefs.getString(nameKey(command), null) ?: app, prefs.getString(iconKey(command), null), chat)
     }
 
     fun setOwnApp(command: VoiceCommand, app: OwnApp?) = prefs.edit {
         putString(appKey(command), app?.packageName)
         putString(nameKey(command), app?.name)
         putString(iconKey(command), app?.icon)
+        putString(chatKey(command), app?.chat?.name)
+        putString(numberKey(command), app?.chat?.number)
     }
 
     /** Where home is. Never leaves the phone with a backup, so it is not in [PORTABLE]. */
@@ -238,10 +250,14 @@ class AppSettings(context: Context) {
     private fun appKey(command: VoiceCommand) = command.id + "_app"
     private fun nameKey(command: VoiceCommand) = command.id + "_app_name"
     private fun iconKey(command: VoiceCommand) = command.id + "_app_icon"
+    private fun chatKey(command: VoiceCommand) = command.id + "_chat"
+
+    /** Like the home address, somebody's phone number never leaves the phone with a backup. */
+    private fun numberKey(command: VoiceCommand) = command.id + "_chat_number"
 
     private val commandKeys
         get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) } +
-            VoiceCommand.Own.flatMap { listOf(appKey(it), nameKey(it), iconKey(it)) }
+            VoiceCommand.Own.flatMap { listOf(appKey(it), nameKey(it), iconKey(it), chatKey(it)) }
 
     // Backup and reset
 
@@ -279,11 +295,16 @@ class AppSettings(context: Context) {
             (json.opt(modeKey(command)) as? Number)?.let { putInt(modeKey(command), it.toInt().coerceAtLeast(0)) }
         }
         for (command in VoiceCommand.Own) {
+            if (!json.has(appKey(command))) continue
+            // The number here may belong to somebody else than the restored phrase names.
+            remove(numberKey(command))
+            remove(chatKey(command))
             val app = json.opt(appKey(command)) as? String ?: continue
             if (!PackageName.matches(app)) continue
             putString(appKey(command), app)
             putString(nameKey(command), (json.opt(nameKey(command)) as? String)?.take(LONGEST_NAME))
             putString(iconKey(command), (json.opt(iconKey(command)) as? String)?.take(LONGEST_NAME))
+            (json.opt(chatKey(command)) as? String)?.let { putString(chatKey(command), it.take(LONGEST_NAME)) }
         }
     }
 
@@ -292,7 +313,7 @@ class AppSettings(context: Context) {
 
     /** Forgets every choice, so the defaults apply again. Whether to listen is not a setting. */
     fun reset() = prefs.edit {
-        for (key in PORTABLE + commandKeys + CAR_KEYS + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
+        for (key in PORTABLE + commandKeys + VoiceCommand.Own.map(::numberKey) + CAR_KEYS + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
     }
 
     // Properties that are nothing but a saved value

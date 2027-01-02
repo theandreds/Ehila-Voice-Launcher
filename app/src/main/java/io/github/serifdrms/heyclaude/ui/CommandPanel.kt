@@ -99,13 +99,14 @@ internal fun branchColor(): Color = MaterialTheme.colorScheme.onBackground.copy(
 internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: Boolean, canTrain: Boolean, onTrain: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val texts = command.texts
     val phrase = states.phrase(command)
     // A removed command keeps its look and its words while it folds away.
     val kept = remember { Kept() }
     val removed = command.isOwn && states.app(command) == null
     val app = if (removed) kept.app else states.app(command)
-    val name = app?.name.orEmpty()
+    val texts = command.textsFor(app)
+    val chat = app?.chat
+    val name = app?.subject.orEmpty()
     val said = if (removed) kept.said else phrase ?: stringResource(texts.phrase, name)
     SideEffect {
         kept.app = app
@@ -124,6 +125,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     val next = when {
         command == VoiceCommand.HOME && states.address.isBlank() -> R.string.todo_address
         phrase == null -> R.string.todo_voice
+        chat?.isComplete == false -> R.string.chat_todo
         !installed -> R.string.command_no_app
         else -> null
     }
@@ -132,6 +134,10 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
         onPauseOrDispose { }
     }
 
+    val chooseContact = rememberContactChoice {
+        states.setChat(command, it)
+        result = null
+    }
     val title = stringResource(texts.title, name)
     val line = branchColor()
     val scheme = MaterialTheme.colorScheme
@@ -209,6 +215,16 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                             result = null
                         }
                     }
+                    if (chat != null) {
+                        LabelAndAction({
+                            Label(
+                                chat.name,
+                                if (chat.isComplete) "+" + chat.number else stringResource(R.string.chat_lost),
+                                it,
+                                R.drawable.ic_people,
+                            )
+                        }) { PillButton(stringResource(if (chat.isComplete) R.string.chat_change else R.string.chat_choose), chooseContact, it) }
+                    }
                     if (texts.modes.isNotEmpty()) {
                         Segmented(
                             options = texts.modes.map { (_, mode) -> stringResource(mode) },
@@ -235,7 +251,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                     if (app != null) IconChoice(app) { states.setIcon(command, it) }
                     if (!installed) {
                         LabelAndAction({
-                            Label(stringResource(texts.app, name), stringResource(R.string.command_no_app), it, texts.icon)
+                            Label(stringResource(texts.app, app?.name.orEmpty()), stringResource(R.string.command_no_app), it, texts.icon)
                         }) {
                             PillButton(
                                 stringResource(R.string.open_store),
@@ -243,7 +259,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                                 it,
                             )
                         }
-                    } else if (command != VoiceCommand.HOME || states.address.isNotBlank()) {
+                    } else if ((command != VoiceCommand.HOME || states.address.isNotBlank()) && chat?.isComplete != false) {
                         PillButton(
                             stringResource(R.string.launch_test_now),
                             {

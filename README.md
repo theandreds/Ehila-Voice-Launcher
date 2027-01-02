@@ -18,7 +18,7 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - 🗣️ **Your own phrase.** Teach it any phrase in your voice and language in about a minute.
 - ✨ **You see that it heard you.** The edge of the screen lights up, above any app, and can stay lit while you speak to Claude.
 - 🔔 **You hear it too.** A short sound in car mode, when you can't look at the screen. Always or never, if you prefer.
-- 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app. Add up to three of your own, each opening an app you choose.
+- 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app. Add up to three of your own, each opening an app you choose or taking down a WhatsApp message for one person.
 - 🚗 **Car mode.** Hears you over loud music. One tap on the home page, or by itself while Google Maps navigates by car.
 - 🎵 **Music in the car.** If you like, Spotify starts playing when the phone connects to your car's Bluetooth.
 - 🕙 **Listens when you want.** Only at certain hours, or only while the phone is in use.
@@ -163,8 +163,11 @@ Each command is switched on and set up on the **Voice** page, where you also tea
 | Play music | Opens Spotify and presses play | Spotify |
 | Open phone | Opens the phone app or its keypad. Never calls anyone | – |
 | Your own, up to three | Opens the app you choose, and nothing more | That app |
+| Your own, for WhatsApp | Takes down a message for one person and opens the chat with the text ready. Sending it is up to you | WhatsApp, and Android 12 for the dictation |
 
 They also need **Display over other apps**, because Android otherwise keeps an app in the background from opening another one. Your address stays on the phone: it isn't logged and isn't part of a backup.
+
+To write to somebody, choose **Add a command → WhatsApp → Write to a person** and pick them from your contacts. Their number needs its country code unless the phone can work it out. Say your phrase, wait for the window at the bottom of the screen, and dictate. When you pause, the chat opens with the text; it's only sent when you press send. If Android hasn't downloaded your language for dictation yet, the window says so.
 
 ## Tuning
 
@@ -181,6 +184,7 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 - **Never unlocks the phone.** Heard while locked, it shows Android's own unlock prompt and waits for you.
 - **Steps aside for other apps.** The app doesn't reopen the microphone while any other app is recording. Android only reports that some recording is active; the app never learns which app it is or what it hears.
 - **No screen access.** No accessibility service. The edge light only draws above other apps; touches go through it. The app can't see what's on screen. The one exception is the automatic car mode: to learn whether Maps navigates by car, the Shizuku helper searches a status report that also describes Maps' screen, and keeps only that answer. Switch it off under **Settings → Car mode** to avoid it.
+- **Dictation stays on the phone.** A dictated message is taken down by the recogniser that is part of Android and works on the phone itself. Where there is none, the app doesn't fall back to one on the internet. The text goes to WhatsApp and nowhere else. You pick the person in Android's own contact list, so the app can't read your contacts. It keeps the name and number you picked; the number isn't logged and isn't part of a backup.
 - **Bluetooth only for the car.** With **Music when I connect to the car**, the app reads the list of paired devices to let you choose, and remembers the one you picked on the phone: it isn't logged and isn't part of a backup. It never searches for devices or connects to any.
 - **Narrow privileged code.** The only code running with Shizuku's rights is the list of fixed actions described above.
 - **Pinned models.** Every bundled model is checked against a SHA-256 hash before it's loaded.

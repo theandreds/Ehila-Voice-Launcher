@@ -14,6 +14,7 @@ import io.github.serifdrms.heyclaude.launch.VoiceCommand
 import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.settings.Chat
 import io.github.serifdrms.heyclaude.settings.OwnApp
 
 /** How a command looks and what it says. */
@@ -68,12 +69,21 @@ internal val VoiceCommand.texts: CommandTexts
         )
     }
 
-/** The name of the app a command of the user's own opens, which its texts have a gap for. */
+/** The texts of a command of the user's own depend on what it does with [app]. */
+internal fun VoiceCommand.textsFor(app: OwnApp?): CommandTexts = if (app?.chat != null) ChatTexts else texts
+
+private val ChatTexts = CommandTexts(
+    Option.OWN, R.drawable.ic_chat, R.string.chat_phrase, R.string.chat_phrase, R.string.chat_phrase,
+    R.string.chat_brief, R.string.chat_desc, R.string.chat_opening, R.string.chat_started, R.string.chat_waiting, R.string.own_phrase,
+    emptyList(),
+    emptyList(),
+)
+
+/** What the texts of a command of the user's own have a gap for: the person it writes to, or its app. */
+internal val OwnApp.subject: String get() = chat?.name ?: name
+
 @Composable
-internal fun VoiceCommand.appName(): String {
-    val context = LocalContext.current
-    return if (isOwn) AppSettings(context).ownApp(this)?.name.orEmpty() else ""
-}
+internal fun VoiceCommand.ownApp(): OwnApp? = if (isOwn) AppSettings(LocalContext.current).ownApp(this) else null
 
 /** The commands' settings, kept while the pages are open. */
 internal class CommandStates(private val context: Context) {
@@ -110,6 +120,15 @@ internal class CommandStates(private val context: Context) {
         settings.setOwnApp(command, app)
     }
 
+    /** Another person for a command that writes to one, or the same one again after a restored backup. */
+    fun setChat(command: VoiceCommand, chat: Chat) {
+        val before = isReady(command)
+        val app = apps[command]?.copy(chat = chat) ?: return
+        apps[command] = app
+        settings.setOwnApp(command, app)
+        if (!before && isWanted(command)) ListenerService.restart(context)
+    }
+
     fun remove(command: VoiceCommand) {
         val heard = isWanted(command) && isReady(command)
         VoiceCommands.setOwn(context, command, null)
@@ -123,9 +142,9 @@ internal class CommandStates(private val context: Context) {
     fun isWanted(command: VoiceCommand): Boolean = on[command] == true
     fun mode(command: VoiceCommand): Int = modes[command] ?: 0
 
-    /** Trained, and for the way home also with an address. */
-    fun isReady(command: VoiceCommand): Boolean =
-        phrases[command] != null && (command != VoiceCommand.HOME || address.isNotBlank())
+    /** Trained, and with the address or the number it needs. */
+    fun isReady(command: VoiceCommand): Boolean = phrases[command] != null &&
+        (command != VoiceCommand.HOME || address.isNotBlank()) && apps[command]?.chat?.isComplete != false
 
     fun switch(command: VoiceCommand, value: Boolean) {
         on[command] = value

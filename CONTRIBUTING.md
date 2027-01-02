@@ -11,7 +11,7 @@ Thanks for taking a look. Bug reports, translations, tests on other phones and c
 ## Rules the project keeps to
 
 - **No internet permission.** Nothing may need one, not even an optional feature.
-- **No audio on disk and none in the log.** The same goes for the home address.
+- **No audio on disk and none in the log.** The same goes for the home address, and for phone numbers and dictated messages.
 - **The Shizuku helper only does fixed things.** Its methods never take a command, a path or any text.
 - **The app never unlocks the phone** and never weakens the lock screen. It may show Android's own prompt.
 - **Nothing slow on the main thread.** Loading models, Shizuku calls and opening other apps run in the background.
@@ -26,6 +26,7 @@ Everything is under `app/src/main/java/io/github/serifdrms/heyclaude/`. The pack
 | `wakeword` | Recognition: feature extraction, the bundled model, trained phrases | `WakeWordEngine` |
 | `service` | Listening in the background, edge light, notifications, tile, resuming after a reboot | `ListenerService` |
 | `launch` | What happens once a phrase is heard: Claude and the voice commands | `ClaudeLauncher`, `VoiceCommand` |
+| `dictation` | Taking down a message for WhatsApp, in a window above other apps | `DictationActivity` |
 | `shizuku` | The helper process with `adb` rights, and the connection to it | `ShizukuBridge` |
 | `settings` | Saved choices and the backup file | `AppSettings` |
 | `ui` | The screens, in Jetpack Compose | `App` |

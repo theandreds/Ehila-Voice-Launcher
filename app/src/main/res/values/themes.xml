@@ -11,4 +11,9 @@
     <style name="Theme.Ehila.Dark" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/launch_dark</item>
     </style>
+    <!-- For what lies above another app. -->
+    <style name="Theme.Ehila.Overlay" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
 </resources>

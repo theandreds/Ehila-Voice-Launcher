@@ -2,6 +2,10 @@
 
 Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3.1 is the original by serifdrms.
 
+## Unreleased
+
+- A command of your own can write to a person on WhatsApp: say, for example, "Write to Marco", dictate, and the chat opens with the text ready. You read it and press send; the app never sends anything itself. Add it with **Add a command → WhatsApp → Write to a person**. The speech is taken down by Android's own recogniser on the phone, never by one on the internet, which needs Android 12 or newer; where it is missing, the chat opens without a text. While the phone is locked, it waits until you unlock it. The phone number isn't logged and isn't part of a backup, so after restoring one the person has to be chosen again.
+
 ## 0.8.0
 
 - Car mode, on the home page: hears the phrase and the voice commands over loud music by accepting a less exact match. Switched on and off by hand, or by itself while Google Maps navigates by car (needs Shizuku; not on foot or by bicycle). A notification pops up to say so and can switch it off for that trip.

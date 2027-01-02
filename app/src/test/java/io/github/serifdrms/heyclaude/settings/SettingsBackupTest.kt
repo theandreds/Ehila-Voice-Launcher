@@ -196,6 +196,48 @@ class SettingsBackupTest {
         assertEquals(OwnApp("org.telegram", "Telegram"), settings.ownApp(VoiceCommand.OWN_1))
     }
 
+    private val marco = OwnApp("com.whatsapp", "WhatsApp", chat = Chat("Marco", "393331234567"))
+
+    @Test
+    fun aPhoneNumberNeverGoesIntoABackup() {
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Scrivi a Marco"), marco)
+        assertEquals(setOf("own1"), VoiceCommands.models(context).keys)
+        val backup = save()
+        assertFalse("393331234567" in backup.toString())
+        startOver()
+        restore(backup)
+        // Without the number the command is there, but not listened for.
+        assertEquals(Chat("Marco", ""), settings.ownApp(VoiceCommand.OWN_1)?.chat)
+        assertTrue(VoiceCommands.models(context).isEmpty())
+    }
+
+    @Test
+    fun aRestoredCommandNeverWritesToSomebodyElse() {
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Scrivi ad Anna"), marco.copy(chat = Chat("Anna", "393337654321")))
+        val anna = save()
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Scrivi a Marco"), marco)
+        restore(anna)
+        assertEquals(Chat("Anna", ""), settings.ownApp(VoiceCommand.OWN_1)?.chat)
+    }
+
+    @Test
+    fun aBackupFromBeforeThereWereChatsOnlyOpensTheApp() {
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Apri WhatsApp"), marco.copy(chat = null))
+        val backup = save()
+        backup.getJSONObject("settings").remove("own1_chat")
+        VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Scrivi a Marco"), marco)
+        restore(backup)
+        assertEquals(marco.copy(chat = null), settings.ownApp(VoiceCommand.OWN_1))
+    }
+
+    @Test
+    fun resettingForgetsTheNumber() {
+        settings.setOwnApp(VoiceCommand.OWN_1, marco)
+        settings.reset()
+        settings.setOwnApp(VoiceCommand.OWN_1, marco.copy(chat = null))
+        assertFalse(context.getSharedPreferences("settings", 0).all.values.contains("393331234567"))
+    }
+
     @Test
     fun aFreedPlaceForgetsWhatWasRecorded() {
         VoiceCommands.setOwn(context, VoiceCommand.OWN_1, OwnApp("com.whatsapp", "WhatsApp"))

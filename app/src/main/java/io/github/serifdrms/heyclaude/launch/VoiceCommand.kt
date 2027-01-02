@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.telecom.TelecomManager
 import android.util.Log
 import android.view.KeyEvent
+import io.github.serifdrms.heyclaude.dictation.DictationActivity
 import io.github.serifdrms.heyclaude.isInstalled
 import io.github.serifdrms.heyclaude.settings.AppSettings
 import io.github.serifdrms.heyclaude.settings.OwnApp
@@ -22,7 +23,7 @@ enum class VoiceCommand(val id: String, /** The app it can't do without. */ val 
     MUSIC("music", "com.spotify.music"),
     PHONE("phone", null),
 
-    /** Places for commands of the user's own, each opening an app they chose; see AppSettings.ownApp. */
+    /** Places for commands of the user's own, each opening an app they chose or writing to a person; see AppSettings.ownApp. */
     OWN_1("own1", null),
     OWN_2("own2", null),
     OWN_3("own3", null),
@@ -62,7 +63,7 @@ object VoiceCommands {
         return VoiceCommand.entries
             .filter { settings.isOn(it) }
             .filter { it != VoiceCommand.HOME || settings.homeAddress.isNotBlank() }
-            .filter { !it.isOwn || settings.ownApp(it) != null }
+            .filter { !it.isOwn || settings.ownApp(it)?.let { app -> app.chat?.isComplete != false } == true }
             .mapNotNull { command ->
                 val store = store(context, command)
                 store.latest()?.let { store.load(it.id) }?.let { command.id to it }
@@ -129,7 +130,11 @@ object VoiceCommands {
             VoiceCommand.MUSIC -> command.app?.let(context.packageManager::getLaunchIntentForPackage)
             VoiceCommand.PHONE -> phone(context, keypad = mode == 1)
             VoiceCommand.OWN_1, VoiceCommand.OWN_2, VoiceCommand.OWN_3 ->
-                app(context, command)?.let(context.packageManager::getLaunchIntentForPackage)
+                if (settings.ownApp(command)?.chat != null) {
+                    DictationActivity.intent(context, command)
+                } else {
+                    app(context, command)?.let(context.packageManager::getLaunchIntentForPackage)
+                }
         } ?: return LaunchResult.COMMAND_NO_APP
         try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

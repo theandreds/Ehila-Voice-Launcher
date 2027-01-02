@@ -339,6 +339,32 @@
     <string name="own_remove_question">Retirer « %1$s » ?</string>
     <string name="own_remove_text">Votre enregistrement est supprimé aussi.</string>
     <string name="own_remove_confirm">Retirer</string>
+    <string name="chat_phrase">Écris à %1$s</string>
+    <string name="chat_brief">Dictez un message WhatsApp</string>
+    <string name="chat_desc">Dites « %1$s », puis dictez le message. La discussion avec %2$s s\'ouvre avec le texte prêt : vous le relisez et appuyez sur envoyer.</string>
+    <string name="chat_opening">Préparez-vous à dicter…</string>
+    <string name="chat_started">Prêt pour votre message à %1$s.</string>
+    <string name="chat_waiting">Déverrouillez, puis dictez votre message pour %1$s.</string>
+    <string name="chat_question">Que doit faire la commande ?</string>
+    <string name="chat_question_desc">Je peux écrire ce que vous dictez à une personne. Vous le relisez dans WhatsApp et l\'envoyez vous-même.</string>
+    <string name="chat_write">Écrire à une personne</string>
+    <string name="chat_only_open">Seulement ouvrir %1$s</string>
+    <string name="chat_choose">Choisir</string>
+    <string name="chat_change">Changer</string>
+    <string name="chat_todo">Choisissez à nouveau la personne</string>
+    <string name="chat_lost">Les numéros de téléphone ne font pas partie de la sauvegarde. Choisissez à nouveau la personne.</string>
+    <string name="chat_bad_number">Ajoutez l\'indicatif du pays à ce numéro dans vos contacts, par exemple +33, puis choisissez-le à nouveau.</string>
+    <string name="chat_no_contacts">Je ne peux pas ouvrir vos contacts. Installez une appli de contacts ou réactivez-la.</string>
+    <string name="dictation_title">Message pour %1$s</string>
+    <string name="dictation_desc">Quand vous arrêtez de parler, la discussion s\'ouvre avec le texte. Rien n\'est envoyé tant que vous n\'appuyez pas sur envoyer.</string>
+    <string name="dictation_speak">Parlez maintenant…</string>
+    <string name="dictation_done">Terminé</string>
+    <string name="dictation_again">Réessayer</string>
+    <string name="dictation_without">Ouvrir la discussion sans texte</string>
+    <string name="dictation_quiet">Je n\'ai rien entendu. Réessayez un peu plus près du téléphone.</string>
+    <string name="dictation_failed">Cela n\'a pas marché. Réessayez ou écrivez le message dans la discussion.</string>
+    <string name="dictation_language">Android doit encore télécharger votre langue pour la dictée. Connectez-vous au Wi-Fi et réessayez dans quelques minutes.</string>
+    <string name="dictation_unavailable">Ce téléphone ne peut pas transcrire votre langue sans internet. Vous pouvez écrire ou dicter dans la discussion avec le clavier.</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">Écoute</string>
