@@ -152,8 +152,12 @@ class DictationActivityTest {
     private fun italianSim() =
         shadowOf(context.getSystemService(TelephonyManager::class.java)).setSimCountryIso("it")
 
+    private fun setLanguage(language: String?) = AppSettings(context).setOwnApp(
+        VoiceCommand.OWN_1, OwnApp("com.whatsapp", "WhatsApp", chat = Chat("Marco", "393331234567", language)),
+    )
+
     @Test
-    fun followsTheLanguageThatIsSpokenAndRemembersIt() {
+    fun followsTheLanguageThatIsSpokenIfNoneWasChosen() {
         italianSim()
         open()
         support(listOf("en-US", "it-IT", "fr-FR"))
@@ -164,16 +168,25 @@ class DictationActivityTest {
         )
         detect(SpeechRecognizer.LANGUAGE_SWITCH_RESULT_SUCCEEDED)
         shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).triggerOnResults(words("Arrivo"))
-        assertEquals("it-IT", AppSettings(context).dictationLanguage(VoiceCommand.OWN_1))
+        assertEquals("https://wa.me/393331234567?text=Arrivo", opened()?.dataString)
+    }
 
-        // The next message begins in Italian.
-        activity.pause().stop().destroy()
+    @Test
+    fun keepsToTheLanguageOfThePerson() {
+        setLanguage("pt-BR")
         open()
-        support(listOf("en-US", "it-IT"))
-        assertEquals("it-IT", request().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
-        // Another person may speak another language.
-        AppSettings(context).setOwnApp(VoiceCommand.OWN_1, OwnApp("com.whatsapp", "WhatsApp", chat = Chat("Ann", "447700900123")))
-        assertNull(AppSettings(context).dictationLanguage(VoiceCommand.OWN_1))
+        support(listOf("en-US", "pt-PT", "pt-BR"))
+        assertEquals("pt-BR", request().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
+        assertFalse(request().hasExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH))
+    }
+
+    @Test
+    fun neverTakesAnotherLanguageThanTheChosenOne() {
+        setLanguage("it")
+        open()
+        support(listOf("en-US"))
+        assertNull(request())
+        assertFalse(activity.get().isFinishing)
     }
 
     @Test

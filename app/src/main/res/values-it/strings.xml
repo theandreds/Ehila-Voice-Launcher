@@ -359,6 +359,9 @@
     <string name="chat_choose">Scegli</string>
     <string name="chat_change">Cambia</string>
     <string name="chat_todo">Scegli di nuovo la persona</string>
+    <string name="chat_language">In quale lingua detterai?</string>
+    <string name="chat_language_desc">Per i messaggi a questa persona</string>
+    <string name="chat_language_todo">Scegli la lingua</string>
     <string name="chat_lost">I numeri di telefono non entrano nel backup. Scegli di nuovo la persona.</string>
     <string name="chat_bad_number">Nella rubrica aggiungi il prefisso del paese a questo numero, per esempio +39, poi sceglilo di nuovo.</string>
     <string name="chat_no_contacts">Non riesco ad aprire la rubrica. Installa un\'app per i contatti o riattivala.</string>

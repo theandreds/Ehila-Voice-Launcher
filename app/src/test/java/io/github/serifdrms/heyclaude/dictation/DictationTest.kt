@@ -1,11 +1,17 @@
 package io.github.serifdrms.heyclaude.dictation
 
+import android.app.Application
 import io.github.serifdrms.heyclaude.dictation.SpokenLanguages.likely
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class)
 class DictationTest {
     private fun tags(vararg tags: String) = tags.map(Locale::forLanguageTag)
 
@@ -14,15 +20,16 @@ class DictationTest {
     @Test
     fun offersWhatTheSimAndTheKeyboardKnow() {
         // A phone in English in Italy, with a German keyboard.
-        assertEquals(tags("en-US", "it-IT", "de-DE"), likely(tags("en-US"), tags("en-US", "it-IT", "de-DE", "it"), null))
-        assertEquals(tags("en-GB", "it-IT"), likely(tags("en"), tags("en-GB", "it-IT"), null))
+        assertEquals(tags("en-US", "it-IT", "de-DE"), likely(tags("en-US"), tags("en-US", "it-IT", "de-DE", "it")))
+        assertEquals(tags("en-GB", "it-IT"), likely(tags("en"), tags("en-GB", "it-IT")))
     }
 
     @Test
-    fun theUsualOneIsAlwaysOffered() {
-        val five = tags("it-IT", "fr-FR", "de-DE", "es-ES")
-        assertEquals(tags("en-US", "it-IT", "fr-FR", "de-DE"), likely(tags("en-US"), five, null))
-        assertEquals(tags("en-US", "it-IT", "fr-FR", "es-ES"), likely(tags("en-US"), five, "es-ES"))
+    fun aLanguageAloneMeansWhereMostSpeakIt() {
+        assertEquals("pt-BR", SpokenLanguages.full("pt"))
+        assertEquals("it-IT", SpokenLanguages.full("it"))
+        assertEquals("zh-CN", SpokenLanguages.full("zh-CN"))
+        assertEquals("en-US", pickLanguage(Locale.forLanguageTag("en-NO"), listOf("en-AU", "en-US")))
     }
 
     @Test

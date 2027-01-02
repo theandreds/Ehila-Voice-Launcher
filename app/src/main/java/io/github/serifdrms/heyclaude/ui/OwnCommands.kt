@@ -108,7 +108,7 @@ private fun AddCommand(order: Int, onPick: (OwnApp) -> Unit) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     // WhatsApp can do more than open, so there is one more question.
     var whatsApp by remember { mutableStateOf<OwnApp?>(null) }
-    val chooseContact = rememberContactChoice { chat -> whatsApp?.let { onPick(it.copy(chat = chat)) } }
+    val chooseContact = rememberContactChoice { chat -> whatsApp = whatsApp?.copy(chat = chat) }
     Column(
         Modifier
             .centredOnOpening((whatsApp ?: true).takeIf { choosing })
@@ -152,6 +152,12 @@ private fun AddCommand(order: Int, onPick: (OwnApp) -> Unit) {
                                     haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                                     if (WhatsApp.isIt(app.packageName)) whatsApp = app else onPick(app)
                                 }
+                            }
+                        } else if (chosen.chat != null) {
+                            Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
+                                Label(stringResource(R.string.chat_language), stringResource(R.string.chat_language_desc), icon = R.drawable.ic_line_letters)
+                                LanguageChoices(null) { onPick(chosen.copy(chat = chosen.chat.copy(language = it))) }
+                                PillButton(stringResource(R.string.cancel), { whatsApp = null }, Modifier.fillMaxWidth())
                             }
                         } else {
                             WhatsAppChoice(chosen, onWrite = chooseContact, onOpen = { onPick(chosen) }, onBack = { whatsApp = null })

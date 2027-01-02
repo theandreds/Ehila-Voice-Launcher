@@ -125,6 +125,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     val next = when {
         command == VoiceCommand.HOME && states.address.isBlank() -> R.string.todo_address
         command == VoiceCommand.WHATSAPP && chat == null -> R.string.whatsapp_todo
+        command == VoiceCommand.WHATSAPP && phrase == null && chat?.language == null -> R.string.chat_language_todo
         phrase == null -> R.string.todo_voice
         chat?.isComplete == false -> R.string.chat_todo
         !installed -> R.string.command_no_app
@@ -132,6 +133,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
     }
     LifecycleResumeEffect(Unit) {
         installed = VoiceCommands.isAppInstalled(context, command)
+        states.refresh(command)
         onPauseOrDispose { }
     }
 
@@ -229,6 +231,9 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                                 R.drawable.ic_people,
                             )
                         }) { PillButton(stringResource(if (chat?.isComplete == true) R.string.chat_change else R.string.chat_choose), chooseContact, it) }
+                    }
+                    if (chat != null) {
+                        ChatLanguage(chat) { language -> states.setChat(command, chat.copy(language = language)) }
                     }
                     if (texts.modes.isNotEmpty()) {
                         Segmented(

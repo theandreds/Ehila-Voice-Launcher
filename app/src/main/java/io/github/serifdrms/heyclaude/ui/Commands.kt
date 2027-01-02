@@ -132,12 +132,19 @@ internal class CommandStates(private val context: Context) {
     fun setChat(command: VoiceCommand, chat: Chat) {
         val before = isReady(command)
         val app = apps[command] ?: OwnApp(WhatsApp.PACKAGE, context.getString(R.string.app_whatsapp)).takeIf { command == VoiceCommand.WHATSAPP }
-        val changed = app?.copy(chat = chat) ?: return
+        // The same person again, after a restored backup, still speaks the same language.
+        val language = chat.language ?: app?.chat?.takeIf { it.name == chat.name }?.language
+        val changed = app?.copy(chat = chat.copy(language = language)) ?: return
         apps[command] = changed
         settings.setOwnApp(command, changed)
         if (before || !isReady(command)) return
         // Like the address: whoever has just completed it wants to use it.
         if (!command.isOwn) switch(command, true) else if (isWanted(command)) ListenerService.restart(context)
+    }
+
+    /** Takes over what was chosen elsewhere, in the window of the dictation. */
+    fun refresh(command: VoiceCommand) {
+        if (command in apps) settings.ownApp(command)?.let { apps[command] = it }
     }
 
     fun remove(command: VoiceCommand) {

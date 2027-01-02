@@ -215,13 +215,13 @@ class SettingsBackupTest {
     fun whatsAppNeedsAPersonToBeListenedFor() {
         VoiceCommands.save(context, VoiceCommand.WHATSAPP, phrase("Scrivi a Marco"))
         assertTrue(VoiceCommands.models(context).isEmpty())
-        settings.setOwnApp(VoiceCommand.WHATSAPP, marco)
+        settings.setOwnApp(VoiceCommand.WHATSAPP, marco.copy(chat = marco.chat?.copy(language = "it")))
         assertEquals(setOf("whatsapp"), VoiceCommands.models(context).keys)
 
         val backup = save()
         assertFalse("393331234567" in backup.toString())
         restore(backup)
-        assertEquals(Chat("Marco", ""), settings.ownApp(VoiceCommand.WHATSAPP)?.chat)
+        assertEquals(Chat("Marco", "", "it"), settings.ownApp(VoiceCommand.WHATSAPP)?.chat)
         assertTrue(VoiceCommands.models(context).isEmpty())
         assertEquals("Scrivi a Marco", VoiceCommands.phrase(context, VoiceCommand.WHATSAPP))
 

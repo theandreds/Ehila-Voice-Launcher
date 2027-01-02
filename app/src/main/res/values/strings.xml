@@ -362,6 +362,9 @@
     <string name="chat_choose">Choose</string>
     <string name="chat_change">Change</string>
     <string name="chat_todo">Choose the person again</string>
+    <string name="chat_language">Which language will you dictate in?</string>
+    <string name="chat_language_desc">For messages to this person</string>
+    <string name="chat_language_todo">Choose the language</string>
     <string name="chat_lost">Phone numbers aren\'t part of a backup. Choose the person again.</string>
     <string name="chat_bad_number">Add the country code to this number in your contacts, such as +39, and choose it again.</string>
     <string name="chat_no_contacts">I couldn\'t open your contacts. Install a contacts app, or turn it back on.</string>

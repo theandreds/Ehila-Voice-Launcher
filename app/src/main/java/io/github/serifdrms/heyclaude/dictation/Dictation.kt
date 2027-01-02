@@ -31,7 +31,7 @@ enum class DictationProblem {
  * [DictationProblem.UNAVAILABLE]. Everything here runs on the main thread, and nothing is logged
  * but the number of an error.
  */
-class Dictation(private val context: Context, private val listener: Listener) {
+class Dictation(private val context: Context, private val listener: Listener? = null) {
 
     interface Listener {
         fun onText(text: String)
@@ -45,6 +45,9 @@ class Dictation(private val context: Context, private val listener: Listener) {
 
     private val main = Handler(Looper.getMainLooper())
     private var recogniser: SpeechRecognizer? = null
+
+    /** One that was asked for a language. Ended right away it might forget the request. */
+    private var fetching: SpeechRecognizer? = null
     private var heard = ""
     private var begun = false
     private var languages = emptyList<String>()
@@ -58,31 +61,29 @@ class Dictation(private val context: Context, private val listener: Listener) {
     private var retried = false
 
     /**
-     * Begins with the language [usual], or with that of the app. Where Android can, it goes over to the
-     * language it hears, unless the user has just [chosen] one.
+     * Takes the [chosen] language. Without one it begins with that of the app and, where Android can, goes
+     * over to the one it hears.
      */
-    fun start(usual: String?, chosen: Boolean) {
+    fun start(chosen: String?) {
         stop()
         heard = ""
         begun = false
         retried = false
-        follows = !chosen && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+        follows = chosen == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
-            listener.onProblem(DictationProblem.UNAVAILABLE)
+            listener?.onProblem(DictationProblem.UNAVAILABLE)
             return
         }
         val created = try {
             SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
         } catch (e: UnsupportedOperationException) {
-            listener.onProblem(DictationProblem.UNAVAILABLE)
+            listener?.onProblem(DictationProblem.UNAVAILABLE)
             return
         }
         recogniser = created
         created.setRecognitionListener(Events(created))
-        val likely = SpokenLanguages.of(context, usual)
-        val wanted = usual?.let { SpokenLanguages.pick(Locale.forLanguageTag(it), likely.map(Locale::toLanguageTag)) }
-            ?: likely.first().toLanguageTag()
-        languages = likely.map(Locale::toLanguageTag)
+        languages = if (chosen != null) listOf(SpokenLanguages.full(chosen)) else SpokenLanguages.of(context).map(Locale::toLanguageTag)
+        val wanted = languages.first()
         missing = emptyList()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Some recognisers never answer, and then it is worth a try.
@@ -103,6 +104,49 @@ class Dictation(private val context: Context, private val listener: Listener) {
         main.removeCallbacksAndMessages(null)
         recogniser?.destroy()
         recogniser = null
+        fetching?.destroy()
+        fetching = null
+    }
+
+    /**
+     * Finds out whether [language] can be dictated in and has Android fetch it if it isn't there yet, so
+     * that it is when it's needed. Tells [onAnswer] what stands in the way, or null. End it with [stop].
+     */
+    fun prepare(language: String, onAnswer: (DictationProblem?) -> Unit) {
+        stop()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
+            return onAnswer(DictationProblem.UNAVAILABLE)
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return onAnswer(null) // Nobody knows before trying.
+        val asked = try {
+            SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+        } catch (e: UnsupportedOperationException) {
+            return onAnswer(DictationProblem.UNAVAILABLE)
+        }
+        fetching = asked
+        val wanted = SpokenLanguages.full(language)
+        val answer = object : RecognitionSupportCallback {
+            override fun onSupportResult(support: RecognitionSupport) {
+                if (asked !== fetching) return
+                val locale = Locale.forLanguageTag(wanted)
+                val coming = SpokenLanguages.pick(locale, support.pendingOnDeviceLanguages)
+                val later = SpokenLanguages.pick(locale, support.supportedOnDeviceLanguages)
+                when {
+                    SpokenLanguages.pick(locale, support.installedOnDeviceLanguages) != null -> onAnswer(null)
+                    coming != null -> onAnswer(DictationProblem.LANGUAGE_MISSING)
+                    later == null -> onAnswer(DictationProblem.UNAVAILABLE)
+                    else -> {
+                        asked.triggerModelDownload(request(later))
+                        onAnswer(DictationProblem.LANGUAGE_MISSING)
+                    }
+                }
+            }
+
+            override fun onError(error: Int) {
+                if (asked === fetching) onAnswer(null)
+            }
+        }
+        asked.checkRecognitionSupport(request(wanted), context.mainExecutor, answer)
     }
 
     private fun begin(on: SpeechRecognizer, language: String) {
@@ -124,20 +168,24 @@ class Dictation(private val context: Context, private val listener: Listener) {
 
     private fun understand(language: String) {
         current = language
-        listener.onLanguages(languages, language)
+        listener?.onLanguages(languages, language)
     }
 
     /** Android fetches the language, not this app, which has no internet access. */
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun fetch(on: SpeechRecognizer, language: String) {
         understand(language)
+        on.cancel()
         on.triggerModelDownload(request(language))
-        end(DictationProblem.LANGUAGE_MISSING)
+        main.removeCallbacksAndMessages(null)
+        recogniser = null
+        fetching = on
+        listener?.onProblem(DictationProblem.LANGUAGE_MISSING)
     }
 
     private fun end(problem: DictationProblem) {
         stop()
-        listener.onProblem(problem)
+        listener?.onProblem(problem)
     }
 
     private fun request(language: String) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -180,7 +228,7 @@ class Dictation(private val context: Context, private val listener: Listener) {
         override fun onPartialResults(partialResults: Bundle?) {
             if (on !== recogniser) return
             heard = words(partialResults).ifEmpty { return }
-            listener.onText(heard)
+            listener?.onText(heard)
         }
 
         override fun onResults(results: Bundle?) {
@@ -226,11 +274,11 @@ class Dictation(private val context: Context, private val listener: Listener) {
         private fun done(text: String) {
             if (text.isEmpty()) return end(DictationProblem.QUIET)
             stop()
-            listener.onDone(text)
+            listener?.onDone(text)
         }
 
         override fun onRmsChanged(rmsdB: Float) {
-            if (on === recogniser) listener.onLoudness(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+            if (on === recogniser) listener?.onLoudness(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
         }
 
         override fun onReadyForSpeech(params: Bundle?) = Unit

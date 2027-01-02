@@ -358,6 +358,9 @@
     <string name="chat_choose">Auswählen</string>
     <string name="chat_change">Ändern</string>
     <string name="chat_todo">Wähle die Person noch einmal</string>
+    <string name="chat_language">In welcher Sprache diktierst du?</string>
+    <string name="chat_language_desc">Für Nachrichten an diese Person</string>
+    <string name="chat_language_todo">Wähle die Sprache</string>
     <string name="chat_lost">Telefonnummern sind nicht im Backup. Wähle die Person noch einmal.</string>
     <string name="chat_bad_number">Ergänze die Landesvorwahl dieser Nummer in deinen Kontakten, zum Beispiel +49, und wähle sie noch einmal.</string>
     <string name="chat_no_contacts">Ich kann deine Kontakte nicht öffnen. Installiere eine Kontakte-App oder aktiviere sie wieder.</string>

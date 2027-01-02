@@ -37,7 +37,7 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
     private var problem by mutableStateOf<DictationProblem?>(null)
     private var languages by mutableStateOf(emptyList<String>())
     private var language by mutableStateOf("")
-    private var chosen = false
+    private var chosen: String? = null
     private var begun = false
     private var created = 0L
 
@@ -49,6 +49,7 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
             finish()
             return
         }
+        chosen = chat.language
         created = SystemClock.elapsedRealtime()
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -59,7 +60,8 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
                     text = text,
                     loudness = { loudness },
                     problem = problem,
-                    languages = languages,
+                    // Chosen during setup, there is nothing left to ask.
+                    languages = if (chat.language == null) languages else emptyList(),
                     language = language,
                     onLanguage = ::speak,
                     onFinish = dictation::finish,
@@ -84,23 +86,22 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
         problem = null
         ListenerState.dictating = true
         ListenerService.recheck(this) // Lets go of the microphone.
-        if (mayRecord) dictation.start(command?.let(AppSettings(this)::dictationLanguage), chosen) else onProblem(DictationProblem.FAILED)
+        if (mayRecord) dictation.start(chosen) else onProblem(DictationProblem.FAILED)
     }
 
-    /** The one for this command from now on, whether or not this message gets written. */
+    /** The one for this person from now on, whether or not this message gets written. */
     private fun speak(language: String) {
-        chosen = true
-        remember(language)
+        chosen = language
+        val settings = AppSettings(this)
+        val command = command ?: return
+        settings.ownApp(command)?.let { settings.setOwnApp(command, it.copy(chat = it.chat?.copy(language = language))) }
         begin()
     }
 
-    private fun remember(language: String) {
-        command?.let { AppSettings(this).setDictationLanguage(it, language) }
-    }
-
     override fun onLanguages(languages: List<String>, current: String) {
-        this.languages = languages
-        language = current
+        // The others stay within reach after a tap on one.
+        if (chosen == null) this.languages = languages
+        language = this.languages.firstOrNull { SpokenLanguages.same(it, current) } ?: current
     }
 
     override fun onText(text: String) {
@@ -113,7 +114,6 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
 
     override fun onDone(text: String) {
         this.text = text
-        if (language.isNotEmpty()) remember(language)
         openChat(text)
     }
 

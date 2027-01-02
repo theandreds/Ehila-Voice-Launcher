@@ -357,6 +357,9 @@
     <string name="chat_choose">选择</string>
     <string name="chat_change">更改</string>
     <string name="chat_todo">请重新选择联系人</string>
+    <string name="chat_language">你要用哪种语言口述？</string>
+    <string name="chat_language_desc">用于发给此人的消息</string>
+    <string name="chat_language_todo">选择语言</string>
     <string name="chat_lost">备份中不含电话号码。请重新选择联系人。</string>
     <string name="chat_bad_number">请在通讯录中为这个号码加上国家代码，例如 +86，然后重新选择。</string>
     <string name="chat_no_contacts">无法打开通讯录。请安装通讯录应用，或重新启用它。</string>

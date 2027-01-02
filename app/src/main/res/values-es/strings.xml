@@ -359,6 +359,9 @@
     <string name="chat_choose">Elegir</string>
     <string name="chat_change">Cambiar</string>
     <string name="chat_todo">Elige de nuevo a la persona</string>
+    <string name="chat_language">¿En qué idioma vas a dictar?</string>
+    <string name="chat_language_desc">Para los mensajes a esta persona</string>
+    <string name="chat_language_todo">Elige el idioma</string>
     <string name="chat_lost">Los números de teléfono no van en la copia de seguridad. Elige de nuevo a la persona.</string>
     <string name="chat_bad_number">Añade el prefijo del país a este número en tus contactos, por ejemplo +34, y elígelo de nuevo.</string>
     <string name="chat_no_contacts">No puedo abrir tus contactos. Instala una app de contactos o vuelve a activarla.</string>
