@@ -1,5 +1,6 @@
 package io.github.serifdrms.heyclaude.ui
 
+import android.os.Process
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -57,9 +58,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.audio.ClipRecorder
@@ -81,6 +83,7 @@ import io.github.serifdrms.heyclaude.wakeword.WakeWordEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -112,6 +115,13 @@ private object Readings {
 
 /** What is on the page. Learning follows the reading by itself, so both count as the same [number]. */
 private enum class Step(val number: Int) { PHRASE(1), SAMPLES(2), ORDINARY(3), LEARNING(3), RESULT(4) }
+/** Learning comes in steps; the picture of it takes its time and glides over them. */
+private const val GATHERING_STIFFNESS = 12f
+private const val GATHERED_MS = 1_100L
+
+/** Just above where Android would move the work to its slowest processor cores. */
+private const val LOW_PRIORITY = Process.THREAD_PRIORITY_BACKGROUND - 1
+
 private enum class Activity { IDLE, LISTENING, WORKING }
 
 /**
@@ -139,7 +149,7 @@ internal fun TrainScreen(
     var level by remember { mutableFloatStateOf(0f) }
     var progress by remember { mutableFloatStateOf(0f) }
     var learnedPart by remember { mutableFloatStateOf(0f) }
-    var readUpTo by remember { mutableIntStateOf(0) }
+    var readUpTo by remember { mutableFloatStateOf(0f) }
     val smoothLevel = rememberFollowing(remember { snapshotFlow { level } }, dampingRatio = 0.8f, stiffness = Spring.StiffnessLow)
     var problem by remember { mutableStateOf<Int?>(null) }
 
@@ -186,7 +196,7 @@ internal fun TrainScreen(
                 activity = Activity.IDLE
                 level = 0f
                 progress = 0f
-                readUpTo = 0
+                readUpTo = 0f
                 // Stopped while learning: the text has to be read again.
                 if (step == Step.LEARNING) step = Step.ORDINARY
             }
@@ -218,7 +228,7 @@ internal fun TrainScreen(
         fun follow() {
             guide.follow(take.voiceMs, take.quietMs)
             progress = guide.progress
-            readUpTo = guide.end
+            readUpTo = guide.spot
             take.pauseMs = if (progress < EARLY) EARLY_PAUSE_MS else READING_PAUSE_MS
         }
         var heard: ShortArray? = null
@@ -227,10 +237,10 @@ internal fun TrainScreen(
             activity = Activity.WORKING
             level = 0f
             progress = 1f
-            readUpTo = texts[reading].length
+            readUpTo = texts[reading].length.toFloat()
             learnedPart = 0f
             step = Step.LEARNING
-            val learned = withContext(Dispatchers.Default) {
+            val learned = withContext(Dispatchers.Default) { behindThePicture {
                 val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
                 // The first second still contains the extractor's padding.
                 val trained = PersonalTrainer.train(name, recorded, features.copyOfRange(12, features.size))
@@ -239,7 +249,9 @@ internal fun TrainScreen(
                     learnedPart = it
                 }
                 TrainingResult(model, trained.quality)
-            }
+            } }
+            learnedPart = 1f
+            if (!withoutMotion()) delay(GATHERED_MS) // Until the picture has come to its end, too.
             result = learned
             step = Step.RESULT
         }
@@ -391,7 +403,7 @@ internal fun TrainScreen(
                                 Modifier.appear(0),
                             )
                             Panel(Modifier.appear(1), color = MaterialTheme.colorScheme.secondaryContainer) {
-                                ReadAlong(texts[reading], readUpTo)
+                                ReadAlong(texts[reading]) { readUpTo }
                             }
                             RecorderPanel(activity, { level }, stringResource(R.string.train_read_now), Modifier.appear(2)) { progress }
                             RecordButton(R.string.train_record_ordinary, activity, Modifier.appear(3), { listening?.cancel() }) { recordReading() }
@@ -402,11 +414,16 @@ internal fun TrainScreen(
                                 stringResource(R.string.train_learning_title), stringResource(R.string.train_learning),
                                 Modifier.appear(0),
                             )
-                            Panel(Modifier.appear(1)) {
-                                val clear = animateFloatAsState(learnedPart, settle(), label = "learned")
-                                VoiceInMusic({ clear.value })
-                                MeterBar(learnedPart)
-                            }
+                            val gathering = rememberFollowing(
+                                remember { snapshotFlow { learnedPart } }, dampingRatio = 1f, stiffness = GATHERING_STIFFNESS,
+                            )
+                            VoicePrint(
+                                phrase.trim(), smoothLevel,
+                                Modifier
+                                    .appear(1)
+                                    .padding(vertical = Space.large)
+                                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo(learnedPart, 0f..1f) },
+                            ) { gathering.value }
                             PillButton(
                                 stringResource(R.string.action_stop), { listening?.cancel() },
                                 Modifier.appear(2).fillMaxWidth(),
@@ -467,14 +484,15 @@ internal fun TrainScreen(
     }
 }
 
-/** The text to read, with what has been read so far in the accent colour. */
-@Composable
-private fun ReadAlong(text: String, upTo: Int) {
-    val accent = MaterialTheme.colorScheme.primary
-    val coloured = remember(text, upTo, accent) {
-        AnnotatedString(text, listOf(AnnotatedString.Range(SpanStyle(color = accent), 0, upTo.coerceAtMost(text.length))))
+/** Runs [work] so that it leaves the processor to the animations whenever they need it. */
+private inline fun <T> behindThePicture(work: () -> T): T {
+    val before = Process.getThreadPriority(Process.myTid())
+    Process.setThreadPriority(LOW_PRIORITY)
+    try {
+        return work()
+    } finally {
+        Process.setThreadPriority(before)
     }
-    Text(coloured, style = MaterialTheme.typography.titleMedium)
 }
 
 @Composable

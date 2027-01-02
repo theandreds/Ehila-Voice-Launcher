@@ -11,8 +11,8 @@ import kotlin.math.max
  */
 class ReadingGuide(private val text: String) {
 
-    /** Where the text may be coloured up to, and how much is said before this word, in letters. */
-    private class Word(val end: Int, val begins: Float)
+    /** Where a word is in the text, and how much is said before it, in letters. */
+    private class Word(val start: Int, val end: Int, val begins: Float)
 
     private class Stop(val at: Float, val isSentence: Boolean)
 
@@ -35,18 +35,21 @@ class ReadingGuide(private val text: String) {
     init {
         var sum = 0f
         var begin = 0f
+        var start = 0
         text.forEachIndexed { i, letter ->
             if (letter.isLetterOrDigit()) sum += if (letter.isIdeographic()) SIGN else 1f
             val last = i == text.lastIndex
             val isStop = letter in SENTENCE || letter in COMMA
             if (letter.isIdeographic() || letter.isWhitespace() || isStop || last) {
                 if (sum > begin) {
-                    words += Word(i + 1, begin)
+                    words += Word(start, i + 1, begin)
+                    start = i + 1
                     if (!letter.isIdeographic()) sum += 1f
                     begin = sum
                 } else if (words.isNotEmpty() && !letter.isWhitespace()) {
                     // A full stop belongs to the word before it.
-                    words[words.lastIndex] = Word(i + 1, words.last().begins)
+                    words[words.lastIndex] = Word(words.last().start, i + 1, words.last().begins)
+                    start = i + 1
                 }
             }
             if ((isStop || last) && sum > (stops.lastOrNull()?.at ?: 0f)) stops += Stop(sum, letter in SENTENCE || last)
@@ -57,8 +60,21 @@ class ReadingGuide(private val text: String) {
     /** The share of the text that was read, from 0 to 1. Never goes back. */
     val progress: Float get() = reached / length
 
-    /** The end, in the text, of the word being read; 0 before the first one. */
-    val end: Int get() = if (heardMs == 0) 0 else (words.lastOrNull { it.begins < reached } ?: words.firstOrNull())?.end ?: 0
+    /**
+     * The place in the text that is being read, also in the middle of a word. A little ahead, since what
+     * shows it runs after it, but not past a full stop that wasn't reached yet.
+     */
+    val spot: Float
+        get() {
+            if (heardMs == 0) return 0f
+            val stop = stops.firstOrNull { it.isSentence && it.at >= reached }?.at ?: length
+            val at = (reached + AHEAD).coerceAtMost(stop)
+            val i = words.indexOfLast { it.begins < at }
+            if (i < 0) return 0f
+            val word = words[i]
+            val next = words.getOrNull(i + 1)?.begins ?: length
+            return word.start + (word.end - word.start) * ((at - word.begins) / (next - word.begins)).coerceAtMost(1f)
+        }
 
     /** Takes in what a [SpeechTake] knows after each chunk. */
     fun follow(voiceMs: Int, quietMs: Int) {
@@ -146,6 +162,7 @@ class ReadingGuide(private val text: String) {
         const val END_PAUSE_MS = 720
         const val PATIENCE = 0.5f
         const val LAST_LETTER = 1f
+        const val AHEAD = 4f
         const val SLACK = 5f
 
         // What speaks against a way to lay the pauses on the stops.

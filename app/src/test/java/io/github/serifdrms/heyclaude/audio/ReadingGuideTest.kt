@@ -28,16 +28,16 @@ class ReadingGuideTest {
     fun isAtMostAWordOffWhereASentenceEnds() {
         for (pace in listOf(11, 14, 18)) {
             val guide = ReadingGuide(text)
-            assertEquals(0, guide.end)
+            assertEquals(0f, guide.spot, 0f)
             voice = 0
             var at = 0
             for ((i, sentence) in sentences.withIndex()) {
                 guide.hear(sentence, pace, pauseMs = if (i == sentences.lastIndex) 1200 else 560)
                 at += sentence.length
-                assertTrue("pace $pace, sentence $i: ${guide.end}, not $at", abs(guide.end - at) <= WORD)
+                assertTrue("pace $pace, sentence $i: ${guide.spot}, not $at", abs(guide.spot - at) <= WORD)
             }
             assertEquals(1f, guide.progress, 0f)
-            assertEquals(text.length, guide.end)
+            assertEquals(text.length.toFloat(), guide.spot, 0f)
         }
     }
 
@@ -56,16 +56,16 @@ class ReadingGuideTest {
     @Test
     fun startsAgainAfterANoiseThatWasNoVoice() {
         guide.hear("Hm", 4)
-        assertTrue(guide.end > 0)
+        assertTrue(guide.spot > 0)
         guide.follow(0, 0)
-        assertEquals(0, guide.end)
+        assertEquals(0f, guide.spot, 0f)
     }
 
     @Test
     fun takesChineseSignBySign() {
         val guide = ReadingGuide("今天早上我吃了早饭，然后出门买东西。")
         guide.follow(500, 0)
-        assertTrue(guide.end in 2..4)
+        assertTrue(guide.spot in 1f..4f)
     }
 
     private companion object {
