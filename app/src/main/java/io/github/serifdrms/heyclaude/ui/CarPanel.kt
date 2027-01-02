@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,6 +42,7 @@ internal fun CarPanel(settings: AppSettings) {
     var devices by remember { mutableStateOf(CarMusic.pairedDevices(context)) }
     var address by remember { mutableStateOf(settings.carAddress) }
     var automatic by remember { mutableStateOf(settings.carAuto) }
+    var music by remember { mutableStateOf(settings.carMusic) }
 
     fun look() {
         allowed = CarMusic.maySeeDevices(context)
@@ -53,27 +55,49 @@ internal fun CarPanel(settings: AppSettings) {
     val ask = rememberPermission(Manifest.permission.BLUETOOTH_CONNECT) { look() }
     val askIfNeeded = { on: Boolean -> if (on && !allowed) ask() }
 
+    // Without the permission and a car neither switch can do anything, so until then they stay off.
+    val ready = allowed && address != null
+    val choice = @Composable {
+        CarChoice(allowed, devices, address, settings.carName.orEmpty(), ask) {
+            settings.chooseCar(it.address, it.name)
+            address = it.address
+        }
+    }
+
     Panel {
         Entry {
-            CarChoice(allowed, devices, address, settings.carName.orEmpty(), ask) {
-                settings.chooseCar(it.address, it.name)
-                address = it.address
-            }
-        }
-        Entry {
-            Box(Modifier.findable(Option.CAR_AUTO)) {
-                ToggleRow(stringResource(R.string.car_auto_title), stringResource(R.string.car_auto_desc), automatic, R.drawable.ic_bluetooth) {
+            Column(Modifier.findable(Option.CAR_AUTO)) {
+                ToggleRow(
+                    stringResource(R.string.car_auto_title), stringResource(R.string.car_auto_desc),
+                    automatic && ready, R.drawable.ic_bluetooth,
+                ) {
                     automatic = it
                     settings.carAuto = it
                     askIfNeeded(it)
                 }
+                Unfolding(automatic, choice)
             }
         }
         Entry {
-            Box(Modifier.findable(Option.CAR_MUSIC)) {
-                CarMusicChoice(settings, settings.carName.takeIf { address != null }, askIfNeeded)
+            Column(Modifier.findable(Option.CAR_MUSIC)) {
+                CarMusicChoice(settings.carName.takeIf { ready }, music) {
+                    music = it
+                    settings.carMusic = it
+                    askIfNeeded(it)
+                }
+                // The car is chosen in one place, and here only while the switch above isn't wanted.
+                Unfolding(music && !automatic, choice)
             }
         }
+    }
+}
+
+/** What belongs to a switch, below it. */
+@Composable
+private fun Unfolding(shown: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(shown, enter = unfold, exit = fold) {
+        // The distance belongs to what unfolds, so that it grows along with it.
+        Box(Modifier.padding(top = Space.large)) { content() }
     }
 }
 
@@ -114,11 +138,11 @@ private fun CarChoice(
     }
 }
 
-/** Music as soon as the phone connects to the [car]: a switch, and what is still missing for it. */
+/** Music as soon as the phone connects to the [car], null before there is one: a switch, and what else is missing for it. */
 @Composable
-private fun CarMusicChoice(settings: AppSettings, car: String?, onSwitch: (Boolean) -> Unit) {
+private fun CarMusicChoice(car: String?, wanted: Boolean, onSwitch: (Boolean) -> Unit) {
     val context = LocalContext.current
-    var on by remember { mutableStateOf(settings.carMusic) }
+    val on = wanted && car != null
     var installed by remember { mutableStateOf(VoiceCommands.isAppInstalled(context, VoiceCommand.MUSIC)) }
     var overlay by remember { mutableStateOf(VoiceCommands.mayOpenFromBackground(context)) }
     LifecycleResumeEffect(Unit) {
@@ -130,13 +154,9 @@ private fun CarMusicChoice(settings: AppSettings, car: String?, onSwitch: (Boole
     Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
         ToggleRow(
             stringResource(R.string.car_music_title),
-            if (on && car != null) stringResource(R.string.car_music_with, car) else stringResource(R.string.car_music_desc),
-            on, R.drawable.ic_music,
-        ) {
-            on = it
-            settings.carMusic = it
-            onSwitch(it)
-        }
+            if (wanted && car != null) stringResource(R.string.car_music_with, car) else stringResource(R.string.car_music_desc),
+            on, R.drawable.ic_music, onSwitch,
+        )
         AnimatedVisibility(on && !(installed && overlay), enter = unfold, exit = fold) {
             Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
                 if (!installed) {
