@@ -136,6 +136,7 @@
     <string name="group_phrase">你的唤醒词</string>
     <string name="phrase_bundled_desc">内置。英语口音效果最佳。</string>
     <string name="phrase_personal_desc">已用你的声音训练</string>
+    <string name="phrase_dated">重新录一次，有音乐时我会听得更清楚。</string>
     <string name="phrase_delete">删除“%1$s”</string>
     <string name="phrase_delete_question">删除“%1$s”？</string>
     <string name="phrase_delete_text">如需恢复，你得重新训练。</string>
@@ -150,9 +151,8 @@
     <string name="car_title">车载模式</string>
     <string name="car_desc">点按一下，音乐声大时我也能听到你。</string>
     <string name="car_on_desc">音乐声大时我也能听到你。Claude 可能更常自行打开，下车后请关闭。</string>
-    <string name="car_auto_title">随 Google 地图自动开启</string>
-    <string name="car_auto_desc">地图驾车导航时开启，步行或骑行时不开启，导航结束后关闭。</string>
-    <string name="car_auto_needs_shizuku">需要 Shizuku 才能得知地图是否在导航。</string>
+    <string name="car_auto_title">随车载蓝牙自动开启</string>
+    <string name="car_auto_desc">手机连接到你的车时开启，断开时关闭。需要我已经在聆听。</string>
     <string name="car_music_title">上车自动播放音乐</string>
     <string name="car_music_desc">手机连接到车载蓝牙时，自动打开 Spotify 并播放音乐。</string>
     <string name="car_music_with">手机连接到“%1$s”时，自动打开 Spotify 并播放音乐。</string>
@@ -165,7 +165,7 @@
     <string name="setup_nearby">附近的设备</string>
     <string name="setup_nearby_desc">让我知道手机何时连接到你的车。</string>
     <string name="car_notification_title">车载模式已开启</string>
-    <string name="car_notification_text">Google 地图正在导航，行程结束后会自动关闭。</string>
+    <string name="car_notification_text">已连接到你的车，下车后会自动关闭。</string>
     <string name="car_turn_off">关闭</string>
 
     <!-- Voice page: trying the phrase. -->
@@ -211,8 +211,10 @@
     <string name="train_record_ordinary">开始朗读</string>
     <string name="train_idle">准备好就开始</string>
     <string name="train_working">请稍候…</string>
+    <string name="train_learning">我正在学习在音乐中听清你，只需几秒钟。</string>
     <string name="train_level">音量</string>
     <string name="train_time">已收集的语音</string>
+    <string name="train_progress">已学会</string>
     <string name="train_good_title">效果很好</string>
     <string name="train_good_desc">唤醒词与你平常说话区分明显。</string>
     <string name="train_fair_title">效果尚可</string>

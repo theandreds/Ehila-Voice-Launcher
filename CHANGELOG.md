@@ -2,8 +2,12 @@
 
 Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3.1 is the original by serifdrms.
 
-## Unreleased
+## 0.9.0
 
+- Hears trained phrases and voice commands much better over music, and a little better without. After you have recorded a phrase, the app lays made-up music over the recordings and learns to know it under that, too, in a few seconds and on the phone. Phrases recorded before have to be recorded again for this; the app says so next to them.
+- In car mode voice commands are accepted with a less exact match than before. Sentences that sound alike set them off more often, too.
+- Car mode comes on by itself when the phone connects to the Bluetooth of your car and goes off when it disconnects. This replaces Google Maps, which could also be open outside the car, and no longer needs Shizuku. The app has to be listening already. Your car is picked once in Settings → Car mode, for this and for the music.
+- The Shizuku helper no longer reads how Google Maps navigates.
 - A command of your own can write to a person on WhatsApp: say, for example, "Write to Marco", dictate, and the chat opens with the text ready. You read it and press send; the app never sends anything itself. Add it with **Add a command → WhatsApp → Write to a person**. The speech is taken down by Android's own recogniser on the phone, never by one on the internet, which needs Android 12 or newer; where it is missing, the chat opens without a text. While the phone is locked, it waits until you unlock it. The phone number isn't logged and isn't part of a backup, so after restoring one the person has to be chosen again.
 
 ## 0.8.0

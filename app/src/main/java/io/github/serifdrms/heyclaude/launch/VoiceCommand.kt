@@ -57,6 +57,9 @@ object VoiceCommands {
     /** The phrase as the user named it, or null before it has been trained. */
     fun phrase(context: Context, command: VoiceCommand): String? = store(context, command).latest()?.phrase
 
+    /** Whether the phrase was recorded before the app learned to hear it over music. */
+    fun isDated(context: Context, command: VoiceCommand): Boolean = store(context, command).latest()?.knowsMusic == false
+
     /** The trained commands that are switched on and have all they need, by id. */
     fun models(context: Context): Map<String, PersonalModel> {
         val settings = AppSettings(context)

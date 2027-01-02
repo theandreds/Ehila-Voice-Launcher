@@ -137,6 +137,7 @@
     <string name="group_phrase">Dein Satz</string>
     <string name="phrase_bundled_desc">Enthalten. Klappt am besten mit englischem Akzent.</string>
     <string name="phrase_personal_desc">Mit deiner Stimme trainiert</string>
+    <string name="phrase_dated">Nimm sie neu auf: Bei Musik höre ich sie dann viel besser.</string>
     <string name="phrase_delete">„%1$s“ löschen</string>
     <string name="phrase_delete_question">„%1$s“ löschen?</string>
     <string name="phrase_delete_text">Um ihn zurückzubekommen, müsstest du ihn neu trainieren.</string>
@@ -151,9 +152,8 @@
     <string name="car_title">Automodus</string>
     <string name="car_desc">Ein Tipp, und ich höre dich auch bei lauter Musik.</string>
     <string name="car_on_desc">Ich höre dich auch bei lauter Musik. Claude kann öfter von selbst aufgehen: Schalte ihn beim Aussteigen aus.</string>
-    <string name="car_auto_title">Automatisch mit Google Maps</string>
-    <string name="car_auto_desc">Geht an, wenn Maps mit dem Auto navigiert, nicht zu Fuß oder mit dem Rad, und am Ende wieder aus.</string>
-    <string name="car_auto_needs_shizuku">Braucht Shizuku, um zu sehen, wann Maps navigiert.</string>
+    <string name="car_auto_title">Automatisch mit dem Bluetooth des Autos</string>
+    <string name="car_auto_desc">Geht an, wenn sich das Smartphone mit deinem Auto verbindet, und aus, wenn es sich trennt. Ich muss schon zuhören.</string>
     <string name="car_music_title">Musik beim Einsteigen ins Auto</string>
     <string name="car_music_desc">Wenn sich das Smartphone per Bluetooth mit dem Auto verbindet, geht Spotify auf und die Musik startet.</string>
     <string name="car_music_with">Wenn sich das Smartphone mit „%1$s“ verbindet, geht Spotify auf und die Musik startet.</string>
@@ -166,7 +166,7 @@
     <string name="setup_nearby">Geräte in der Nähe</string>
     <string name="setup_nearby_desc">Damit ich sehe, wann sich das Smartphone mit dem Auto verbindet.</string>
     <string name="car_notification_title">Automodus ist an</string>
-    <string name="car_notification_text">Google Maps navigiert. Er geht am Ende der Fahrt von selbst aus.</string>
+    <string name="car_notification_text">Mit deinem Auto verbunden. Er geht von selbst aus, wenn du aussteigst.</string>
     <string name="car_turn_off">Ausschalten</string>
 
     <!-- Voice page: trying the phrase. -->
@@ -212,8 +212,10 @@
     <string name="train_record_ordinary">Vorlesen starten</string>
     <string name="train_idle">Wann immer du willst</string>
     <string name="train_working">Einen Moment…</string>
+    <string name="train_learning">Ich lerne, dich auch bei Musik zu hören. Das dauert ein paar Sekunden.</string>
     <string name="train_level">Lautstärke</string>
     <string name="train_time">Gesammelte Stimme</string>
+    <string name="train_progress">Gelernt</string>
     <string name="train_good_title">Sehr gutes Ergebnis</string>
     <string name="train_good_desc">Der Satz hebt sich deutlich von deiner normalen Sprache ab.</string>
     <string name="train_fair_title">Ordentliches Ergebnis</string>

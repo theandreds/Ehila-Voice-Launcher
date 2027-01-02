@@ -6,7 +6,6 @@ import android.util.Log
 import androidx.annotation.Keep
 import io.github.serifdrms.heyclaude.BuildConfig
 import io.github.serifdrms.heyclaude.launch.HomeCommand
-import io.github.serifdrms.heyclaude.launch.MapsTrip
 import io.github.serifdrms.heyclaude.service.ListenTile
 import io.github.serifdrms.heyclaude.service.ListenerService
 import java.util.concurrent.TimeUnit
@@ -49,18 +48,6 @@ class AssistKeyService() : IAssistKeyService.Stub() {
     } catch (e: Exception) {
         Log.e(TAG, "Could not look at Google Maps", e)
         false
-    }
-
-    override fun mapsTrip(): Int = try {
-        val trip = if (dump("activity", "services", HomeCommand.MAPS_PACKAGE) { MapsTrip.isNavigating(it) }) {
-            dump("activity", HomeCommand.MAPS_PACKAGE) { MapsTrip.travelMode(it) }
-        } else {
-            MapsTrip.NONE
-        }
-        trip.ordinal
-    } catch (e: Exception) {
-        Log.e(TAG, "Could not look at Google Maps", e)
-        -1
     }
 
     /** Hands one of Android's status reports to [read], line by line. */

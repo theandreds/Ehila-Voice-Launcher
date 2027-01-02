@@ -138,6 +138,7 @@
     <string name="group_phrase">Tu frase</string>
     <string name="phrase_bundled_desc">Incluida. Funciona mejor con acento inglés.</string>
     <string name="phrase_personal_desc">Entrenada con tu voz</string>
+    <string name="phrase_dated">Grábala de nuevo: con música la oiré mucho mejor.</string>
     <string name="phrase_delete">Eliminar «%1$s»</string>
     <string name="phrase_delete_question">¿Eliminar «%1$s»?</string>
     <string name="phrase_delete_text">Para recuperarla tendrías que entrenarla de nuevo.</string>
@@ -152,9 +153,8 @@
     <string name="car_title">Modo coche</string>
     <string name="car_desc">Un toque y te oigo incluso con la música alta.</string>
     <string name="car_on_desc">Te oigo incluso con la música alta. Claude puede abrirse solo más a menudo: apágalo al bajar.</string>
-    <string name="car_auto_title">Automático con Google Maps</string>
-    <string name="car_auto_desc">Se activa cuando Maps navega en coche, no a pie ni en bici, y se apaga al final.</string>
-    <string name="car_auto_needs_shizuku">Necesita Shizuku para ver cuándo navega Maps.</string>
+    <string name="car_auto_title">Automático con el Bluetooth del coche</string>
+    <string name="car_auto_desc">Se activa cuando el teléfono se conecta a tu coche y se apaga cuando se desconecta. Tengo que estar ya escuchando.</string>
     <string name="car_music_title">Música al subir al coche</string>
     <string name="car_music_desc">Cuando el teléfono se conecta al Bluetooth del coche, Spotify se abre y empieza la música.</string>
     <string name="car_music_with">Cuando el teléfono se conecta a “%1$s”, Spotify se abre y empieza la música.</string>
@@ -167,7 +167,7 @@
     <string name="setup_nearby">Dispositivos cercanos</string>
     <string name="setup_nearby_desc">Me permite ver cuándo el teléfono se conecta al coche.</string>
     <string name="car_notification_title">Modo coche activado</string>
-    <string name="car_notification_text">Google Maps está navegando. Se apaga solo al terminar el viaje.</string>
+    <string name="car_notification_text">Conectado a tu coche. Se apaga solo cuando te bajas.</string>
     <string name="car_turn_off">Apagar</string>
 
     <!-- Voice page: trying the phrase. -->
@@ -213,8 +213,10 @@
     <string name="train_record_ordinary">Empezar a leer</string>
     <string name="train_idle">Cuando quieras</string>
     <string name="train_working">Un momento…</string>
+    <string name="train_learning">Aprendo a oírte también con música. Solo tarda unos segundos.</string>
     <string name="train_level">Volumen</string>
     <string name="train_time">Voz recogida</string>
+    <string name="train_progress">Aprendido</string>
     <string name="train_good_title">Muy buen resultado</string>
     <string name="train_good_desc">La frase se distingue claramente de tu habla normal.</string>
     <string name="train_fair_title">Resultado aceptable</string>

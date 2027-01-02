@@ -3,6 +3,7 @@ package io.github.serifdrms.heyclaude.wakeword
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import kotlin.math.ceil
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
@@ -11,7 +12,9 @@ import kotlin.math.sqrt
  *
  * Each recording is kept as a short sequence of speech embeddings (not audio). Live speech is
  * compared to them with dynamic time warping, which tolerates saying the phrase a bit faster
- * or slower. [cutoff] is the distance at which the score is exactly 0.5.
+ * or slower. [cutoff] is the distance at which the score is exactly 0.5. Music changes the
+ * embeddings so much that this alone misses the phrase, so [classifier] listens too, and the one
+ * that is more certain counts. Phrases recorded before version 0.9.0 don't have it.
  *
  * It remembers the comparisons of the last window, because the next one shares all but one of its
  * embeddings. So use each instance on one thread at a time.
@@ -21,6 +24,7 @@ class PersonalModel(
     val mean: FloatArray,
     val templates: List<Array<FloatArray>>,
     val cutoff: Float,
+    val classifier: PhraseClassifier? = null,
 ) {
     init {
         require(templates.isNotEmpty() && templates.all { it.isNotEmpty() })
@@ -30,15 +34,19 @@ class PersonalModel(
     // Recordings that vary a lot asked for a very generous limit; that let ordinary speech through.
     private val limit = min(cutoff * GENEROSITY, MAX_CUTOFF)
 
-    val inputFrames: Int = templates.maxOf { windowFor(it.size) }
+    val inputFrames: Int = maxOf(templates.maxOf { windowFor(it.size) }, classifier?.frames ?: 0)
 
     // The last window by identity, and how alike each of its embeddings is to every row of every recording.
     private var seen: Array<FloatArray> = emptyArray()
     private var likeness: Array<FloatArray> = emptyArray()
     private val rows: List<FloatArray> = templates.flatMap { it.asList() }
 
-    fun score(window: Array<FloatArray>): Float =
-        (1f - 0.5f * distance(window) / limit).coerceIn(0f, 1f)
+    fun score(window: Array<FloatArray>): Float {
+        val alike = (1f - 0.5f * distance(window) / limit).coerceIn(0f, 1f)
+        return max(alike, classifier?.score(window, mean) ?: 0f)
+    }
+
+    fun with(classifier: PhraseClassifier?) = PersonalModel(phrase, mean, templates, cutoff, classifier)
 
     /** Average distance to the three closest recordings; lower means more alike. */
     fun distance(window: Array<FloatArray>): Float {
@@ -71,7 +79,7 @@ class PersonalModel(
     }
 
     fun write(out: DataOutputStream) {
-        out.writeInt(FORMAT)
+        out.writeInt(if (classifier == null) FORMAT else FORMAT_WITH_CLASSIFIER)
         out.writeUTF(phrase)
         out.writeFloat(cutoff)
         mean.forEach(out::writeFloat)
@@ -80,10 +88,12 @@ class PersonalModel(
             out.writeInt(t.size)
             t.forEach { row -> row.forEach(out::writeFloat) }
         }
+        classifier?.write(out)
     }
 
     companion object {
         private const val FORMAT = 1
+        private const val FORMAT_WITH_CLASSIFIER = 2
         private const val MAX_CUTOFF = 0.44f
 
         /** Raises or lowers the sensitivity of every slider position at once. */
@@ -93,14 +103,15 @@ class PersonalModel(
         /** Longest template; keeps the live window inside the extractor's buffer of 32. */
         const val MAX_FRAMES = 20
 
-        /** Reads only the name, which comes first, without the recordings that follow. */
-        fun readPhrase(input: DataInputStream): String {
-            require(input.readInt() == FORMAT) { "Unknown format" }
-            return input.readUTF()
+        /** Reads only the name and whether there is a classifier, without the recordings that follow. */
+        fun readHead(input: DataInputStream): Pair<String, Boolean> {
+            val format = input.readInt()
+            require(format == FORMAT || format == FORMAT_WITH_CLASSIFIER) { "Unknown format" }
+            return input.readUTF() to (format == FORMAT_WITH_CLASSIFIER)
         }
 
         fun read(input: DataInputStream): PersonalModel {
-            val phrase = readPhrase(input)
+            val (phrase, hasClassifier) = readHead(input)
             val cutoff = input.readFloat()
             val mean = FloatArray(DIM) { input.readFloat() }
             val count = input.readInt()
@@ -110,7 +121,7 @@ class PersonalModel(
                 require(frames in 1..MAX_FRAMES)
                 Array(frames) { FloatArray(DIM) { input.readFloat() } }
             }
-            return PersonalModel(phrase, mean, templates, cutoff)
+            return PersonalModel(phrase, mean, templates, cutoff, if (hasClassifier) PhraseClassifier.read(input) else null)
         }
 
         fun windowFor(frames: Int): Int = ceil(frames * 1.6).toInt()
