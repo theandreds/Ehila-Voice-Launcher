@@ -58,9 +58,12 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.audio.ClipRecorder
+import io.github.serifdrms.heyclaude.audio.ReadingGuide
 import io.github.serifdrms.heyclaude.audio.SpeechTake
 import io.github.serifdrms.heyclaude.audio.loudness
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
@@ -84,13 +87,18 @@ import kotlinx.coroutines.withContext
 
 private const val SAMPLES = 5
 private const val LEAST_READING_MS = 6_000
+private const val READING_PAUSE_MS = 1_200
+
+/** In the first part of the text somebody who stops has more likely lost the line than finished. */
+private const val EARLY_PAUSE_MS = 2_500
+private const val EARLY = 0.6f
 private const val GIVE_UP_MS = 9_000
 
 /** One saying of the phrase, up to the pause after it. */
 private fun phraseTake() = SpeechTake(leastVoiceMs = 480, pauseMs = 640, longestMs = 4_000)
 
 /** A whole reading. The pauses between sentences are shorter than the one at the end. */
-private fun readingTake() = SpeechTake(leastVoiceMs = LEAST_READING_MS, pauseMs = 1_200, longestMs = 40_000)
+private fun readingTake() = SpeechTake(leastVoiceMs = LEAST_READING_MS, pauseMs = EARLY_PAUSE_MS, longestMs = 40_000)
 
 /** Goes through the texts in random order; none comes back before all the others had their turn. */
 private object Readings {
@@ -129,6 +137,7 @@ internal fun TrainScreen(
     var activity by remember { mutableStateOf(Activity.IDLE) }
     var level by remember { mutableFloatStateOf(0f) }
     var progress by remember { mutableFloatStateOf(0f) }
+    var readUpTo by remember { mutableIntStateOf(0) }
     val smoothLevel = rememberFollowing(remember { snapshotFlow { level } }, dampingRatio = 0.8f, stiffness = Spring.StiffnessLow)
     var problem by remember { mutableStateOf<Int?>(null) }
 
@@ -142,9 +151,9 @@ internal fun TrainScreen(
 
     /**
      * Feeds what is said to [take] and hands over what it cuts out, until [finish] returns false.
-     * [after] runs once the microphone is closed.
+     * [onChunk] is called all the while, and [after] once the microphone is closed.
      */
-    fun listen(take: SpeechTake, after: suspend () -> Unit = {}, finish: (ShortArray) -> Boolean) {
+    fun listen(take: SpeechTake, onChunk: () -> Unit = {}, after: suspend () -> Unit = {}, finish: (ShortArray) -> Boolean) {
         if (activity != Activity.IDLE) return
         activity = Activity.LISTENING
         problem = null
@@ -153,7 +162,7 @@ internal fun TrainScreen(
                 ClipRecorder.listen(context) { chunk ->
                     val clip = take.add(chunk)
                     level = loudness(chunk)
-                    progress = take.voiceMs / LEAST_READING_MS.toFloat()
+                    onChunk()
                     when {
                         clip != null -> {
                             activity = Activity.WORKING
@@ -175,6 +184,7 @@ internal fun TrainScreen(
                 activity = Activity.IDLE
                 level = 0f
                 progress = 0f
+                readUpTo = 0
             }
         }
     }
@@ -199,12 +209,21 @@ internal fun TrainScreen(
     fun recordReading() {
         val recorded = samples.toList()
         val name = phrase.trim()
+        val take = readingTake()
+        val guide = ReadingGuide(texts[reading])
+        fun follow() {
+            guide.follow(take.voiceMs, take.quietMs)
+            progress = guide.progress
+            readUpTo = guide.end
+            take.pauseMs = if (progress < EARLY) EARLY_PAUSE_MS else READING_PAUSE_MS
+        }
         var heard: ShortArray? = null
         suspend fun learn() {
             val clip = heard ?: return
             activity = Activity.LEARNING
             level = 0f
             progress = 0f
+            readUpTo = texts[reading].length
             val learned = withContext(Dispatchers.Default) {
                 val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
                 // The first second still contains the extractor's padding.
@@ -218,7 +237,7 @@ internal fun TrainScreen(
             result = learned
             step = Step.RESULT
         }
-        listen(readingTake(), ::learn) { clip ->
+        listen(take, ::follow, ::learn) { clip ->
             heard = clip
             false
         }
@@ -365,7 +384,7 @@ internal fun TrainScreen(
                                 Modifier.appear(0),
                             )
                             Panel(Modifier.appear(1), color = MaterialTheme.colorScheme.secondaryContainer) {
-                                Text(texts[reading], style = MaterialTheme.typography.titleMedium)
+                                ReadAlong(texts[reading], readUpTo)
                             }
                             RecorderPanel(activity, { level }, stringResource(R.string.train_read_now), Modifier.appear(2)) { progress }
                             RecordButton(R.string.train_record_ordinary, activity, Modifier.appear(3), { listening?.cancel() }) { recordReading() }
@@ -423,6 +442,16 @@ internal fun TrainScreen(
             }
         }
     }
+}
+
+/** The text to read, with what has been read so far in the accent colour. */
+@Composable
+private fun ReadAlong(text: String, upTo: Int) {
+    val accent = MaterialTheme.colorScheme.primary
+    val coloured = remember(text, upTo, accent) {
+        AnnotatedString(text, listOf(AnnotatedString.Range(SpanStyle(color = accent), 0, upTo.coerceAtMost(text.length))))
+    }
+    Text(coloured, style = MaterialTheme.typography.titleMedium)
 }
 
 @Composable

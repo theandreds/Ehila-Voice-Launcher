@@ -218,7 +218,7 @@
     <string name="train_working">One moment…</string>
     <string name="train_learning">I am learning to hear you over music, too. This takes a few seconds.</string>
     <string name="train_level">Volume</string>
-    <string name="train_time">Voice collected</string>
+    <string name="train_time">Text read</string>
     <string name="train_progress">Learned</string>
     <string name="train_good_title">Great result</string>
     <string name="train_good_desc">The phrase stands out clearly from your ordinary speech.</string>

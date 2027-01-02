@@ -215,7 +215,7 @@
     <string name="train_working">Um momento…</string>
     <string name="train_learning">Estou aprendendo a ouvir você também com música. Leva alguns segundos.</string>
     <string name="train_level">Volume</string>
-    <string name="train_time">Voz coletada</string>
+    <string name="train_time">Texto lido</string>
     <string name="train_progress">Aprendido</string>
     <string name="train_good_title">Ótimo resultado</string>
     <string name="train_good_desc">A frase se destaca claramente da sua fala normal.</string>
