@@ -339,6 +339,11 @@
     <string name="own_remove_question">移除“%1$s”？</string>
     <string name="own_remove_text">你的录音也会一并删除。</string>
     <string name="own_remove_confirm">移除</string>
+    <string name="whatsapp_phrase">用 WhatsApp 发消息</string>
+    <string name="whatsapp_desc">说“%1$s”，然后口述消息。聊天会打开，文字已经填好：你看过后再点发送。</string>
+    <string name="whatsapp_todo">选择要发给谁</string>
+    <string name="whatsapp_who">你想发给谁？</string>
+    <string name="whatsapp_who_desc">从通讯录中选择一个人。Ehilà 看不到其他联系人。</string>
     <string name="chat_phrase">发消息给%1$s</string>
     <string name="chat_brief">口述一条 WhatsApp 消息</string>
     <string name="chat_desc">说“%1$s”，然后口述消息。与%2$s的聊天会打开，文字已经填好：你看过后再点发送。</string>

@@ -216,7 +216,7 @@ class AppSettings(context: Context) {
         if (command == VoiceCommand.HOME) remove(KEY_HOME_STARTED)
     }
 
-    /** The app a command of the user's own opens, or null while that place is free. */
+    /** The app a command of the user's own opens, or null while that place is free. For WhatsApp, null until a person is chosen. */
     fun ownApp(command: VoiceCommand): OwnApp? {
         val app = prefs.getString(appKey(command), null) ?: return null
         val chat = prefs.getString(chatKey(command), null)?.let { Chat(it, prefs.getString(numberKey(command), null).orEmpty()) }
@@ -257,7 +257,7 @@ class AppSettings(context: Context) {
 
     private val commandKeys
         get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) } +
-            VoiceCommand.Own.flatMap { listOf(appKey(it), nameKey(it), iconKey(it), chatKey(it)) }
+            VoiceCommand.KeepingApp.flatMap { listOf(appKey(it), nameKey(it), iconKey(it), chatKey(it)) }
 
     // Backup and reset
 
@@ -294,7 +294,7 @@ class AppSettings(context: Context) {
             (json.opt(switchKey(command)) as? Boolean)?.let { putBoolean(switchKey(command), it) }
             (json.opt(modeKey(command)) as? Number)?.let { putInt(modeKey(command), it.toInt().coerceAtLeast(0)) }
         }
-        for (command in VoiceCommand.Own) {
+        for (command in VoiceCommand.KeepingApp) {
             if (!json.has(appKey(command))) continue
             // The number here may belong to somebody else than the restored phrase names.
             remove(numberKey(command))
@@ -313,7 +313,7 @@ class AppSettings(context: Context) {
 
     /** Forgets every choice, so the defaults apply again. Whether to listen is not a setting. */
     fun reset() = prefs.edit {
-        for (key in PORTABLE + commandKeys + VoiceCommand.Own.map(::numberKey) + CAR_KEYS + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
+        for (key in PORTABLE + commandKeys + VoiceCommand.KeepingApp.map(::numberKey) + CAR_KEYS + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
     }
 
     // Properties that are nothing but a saved value

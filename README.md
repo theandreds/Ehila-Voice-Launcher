@@ -18,7 +18,7 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - 🗣️ **Your own phrase.** Teach it any phrase in your voice and language in about a minute.
 - ✨ **You see that it heard you.** The edge of the screen lights up, above any app, and can stay lit while you speak to Claude.
 - 🔔 **You hear it too.** A short sound in car mode, when you can't look at the screen. Always or never, if you prefer.
-- 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app. Add up to three of your own, each opening an app you choose or taking down a WhatsApp message for one person.
+- 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, open the phone app, or dictate a WhatsApp message to one person. Add up to three of your own, each opening an app you choose or writing to somebody else.
 - 🚗 **Car mode.** Hears you over loud music. One tap on the home page, or by itself while the phone is connected to your car's Bluetooth.
 - 🎵 **Music in the car.** If you like, Spotify starts playing when the phone connects to your car's Bluetooth.
 - 🕙 **Listens when you want.** Only at certain hours, or only while the phone is in use.
@@ -162,12 +162,12 @@ Each command is switched on and set up on the **Voice** page, where you also tea
 | Take me home | Starts navigation in Google Maps from wherever you are | Google Maps and your address |
 | Play music | Opens Spotify and presses play | Spotify |
 | Open phone | Opens the phone app or its keypad. Never calls anyone | – |
-| Your own, up to three | Opens the app you choose, and nothing more | That app |
-| Your own, for WhatsApp | Takes down a message for one person and opens the chat with the text ready. Sending it is up to you | WhatsApp, and Android 12 for the dictation |
+| Write on WhatsApp | Takes down a message for one person and opens the chat with the text ready. Sending it is up to you | WhatsApp, the person, and Android 12 for the dictation |
+| Your own, up to three | Opens the app you choose, and nothing more, or writes to one more person on WhatsApp | That app |
 
 They also need **Display over other apps**, because Android otherwise keeps an app in the background from opening another one. Your address stays on the phone: it isn't logged and isn't part of a backup.
 
-To write to somebody, choose **Add a command → WhatsApp → Write to a person** and pick them from your contacts. Their number needs its country code unless the phone can work it out. Say your phrase, wait for the window at the bottom of the screen, and dictate. When you pause, the chat opens with the text; it's only sent when you press send. If Android hasn't downloaded your language for dictation yet, the window says so.
+To write to somebody, open **Write on WhatsApp** on the Voice page, pick them from your contacts and record your phrase. For a second person, choose **Add a command → WhatsApp → Write to a person**. Their number needs its country code unless the phone can work it out. Say your phrase, wait for the window at the bottom of the screen, and dictate. When you pause, the chat opens with the text; it's only sent when you press send. If Android hasn't downloaded your language for dictation yet, the window says so.
 
 ## Tuning
 

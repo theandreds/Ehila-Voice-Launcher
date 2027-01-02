@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
+import io.github.serifdrms.heyclaude.launch.VoiceCommands
 import io.github.serifdrms.heyclaude.launch.WhatsApp
 import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.service.ListenerService
@@ -99,9 +100,11 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
     }
 
     private fun openChat(message: String) {
-        val app = intent.getStringExtra(EXTRA_COMMAND)?.let(VoiceCommand::of)?.let(AppSettings(this)::ownApp)
-        val number = app?.chat?.number
-        if (number != null && WhatsApp.openChat(this, app.packageName, number, message)) finish() else onProblem(DictationProblem.FAILED)
+        val command = intent.getStringExtra(EXTRA_COMMAND)?.let(VoiceCommand::of) ?: return
+        val app = VoiceCommands.app(this, command)
+        val number = AppSettings(this).ownApp(command)?.chat?.number
+        val opened = app != null && number != null && WhatsApp.openChat(this, app, number, message)
+        if (opened) finish() else onProblem(DictationProblem.FAILED)
     }
 
     override fun onStop() {

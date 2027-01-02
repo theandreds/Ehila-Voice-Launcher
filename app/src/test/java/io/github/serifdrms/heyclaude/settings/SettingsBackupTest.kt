@@ -212,6 +212,26 @@ class SettingsBackupTest {
     }
 
     @Test
+    fun whatsAppNeedsAPersonToBeListenedFor() {
+        VoiceCommands.save(context, VoiceCommand.WHATSAPP, phrase("Scrivi a Marco"))
+        assertTrue(VoiceCommands.models(context).isEmpty())
+        settings.setOwnApp(VoiceCommand.WHATSAPP, marco)
+        assertEquals(setOf("whatsapp"), VoiceCommands.models(context).keys)
+
+        val backup = save()
+        assertFalse("393331234567" in backup.toString())
+        restore(backup)
+        assertEquals(Chat("Marco", ""), settings.ownApp(VoiceCommand.WHATSAPP)?.chat)
+        assertTrue(VoiceCommands.models(context).isEmpty())
+        assertEquals("Scrivi a Marco", VoiceCommands.phrase(context, VoiceCommand.WHATSAPP))
+
+        settings.setOwnApp(VoiceCommand.WHATSAPP, marco)
+        settings.reset()
+        assertNull(settings.ownApp(VoiceCommand.WHATSAPP))
+        assertFalse(context.getSharedPreferences("settings", 0).all.values.contains("393331234567"))
+    }
+
+    @Test
     fun aRestoredCommandNeverWritesToSomebodyElse() {
         VoiceCommands.save(context, VoiceCommand.OWN_1, phrase("Scrivi ad Anna"), marco.copy(chat = Chat("Anna", "393337654321")))
         val anna = save()

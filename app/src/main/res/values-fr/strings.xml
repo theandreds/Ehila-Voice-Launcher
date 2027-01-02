@@ -341,6 +341,11 @@
     <string name="own_remove_question">Retirer « %1$s » ?</string>
     <string name="own_remove_text">Votre enregistrement est supprimé aussi.</string>
     <string name="own_remove_confirm">Retirer</string>
+    <string name="whatsapp_phrase">Écris sur WhatsApp</string>
+    <string name="whatsapp_desc">Dites « %1$s », puis dictez le message. La discussion s\'ouvre avec le texte prêt : vous le relisez et appuyez sur envoyer.</string>
+    <string name="whatsapp_todo">Choisissez à qui écrire</string>
+    <string name="whatsapp_who">À qui voulez-vous écrire ?</string>
+    <string name="whatsapp_who_desc">Choisissez une personne dans vos contacts. Ehilà ne voit pas les autres.</string>
     <string name="chat_phrase">Écris à %1$s</string>
     <string name="chat_brief">Dictez un message WhatsApp</string>
     <string name="chat_desc">Dites « %1$s », puis dictez le message. La discussion avec %2$s s\'ouvre avec le texte prêt : vous le relisez et appuyez sur envoyer.</string>

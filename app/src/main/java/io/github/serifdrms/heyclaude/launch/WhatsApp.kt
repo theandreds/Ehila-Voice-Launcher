@@ -4,15 +4,20 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import io.github.serifdrms.heyclaude.isInstalled
 import java.net.URLEncoder
 
 /** Opens the chat with one person, with a text in the field. Sending it is left to the user. */
 object WhatsApp {
 
-    private val Packages = setOf("com.whatsapp", "com.whatsapp.w4b")
+    const val PACKAGE = "com.whatsapp"
+    private val Packages = listOf(PACKAGE, "com.whatsapp.w4b")
     private val Lengths = 7..15 // The longest number there is has 15 digits.
 
     fun isIt(packageName: String): Boolean = packageName in Packages
+
+    /** WhatsApp, or WhatsApp Business where that is the only one. */
+    fun installed(context: Context): String? = Packages.firstOrNull(context::isInstalled)
 
     /** The bare digits of an international number, as WhatsApp wants it, or null if the country code is missing. */
     fun number(written: String?): String? {

@@ -341,6 +341,11 @@
     <string name="own_remove_question">Rimuovere “%1$s”?</string>
     <string name="own_remove_text">Si elimina anche la tua registrazione.</string>
     <string name="own_remove_confirm">Rimuovi</string>
+    <string name="whatsapp_phrase">Scrivi su WhatsApp</string>
+    <string name="whatsapp_desc">Di\' “%1$s”, poi detta il messaggio. Si apre la chat e il testo è già pronto: lo rileggi e premi invio.</string>
+    <string name="whatsapp_todo">Scegli a chi scrivere</string>
+    <string name="whatsapp_who">A chi vuoi scrivere?</string>
+    <string name="whatsapp_who_desc">Scegli una persona dalla rubrica. Ehilà non vede le altre.</string>
     <string name="chat_phrase">Scrivi a %1$s</string>
     <string name="chat_brief">Detti un messaggio WhatsApp</string>
     <string name="chat_desc">Di\' “%1$s”, poi detta il messaggio. Si apre la chat con %2$s e il testo è già pronto: lo rileggi e premi invio.</string>

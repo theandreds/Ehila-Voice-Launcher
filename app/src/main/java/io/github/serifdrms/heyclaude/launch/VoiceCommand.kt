@@ -23,6 +23,9 @@ enum class VoiceCommand(val id: String, /** The app it can't do without. */ val 
     MUSIC("music", "com.spotify.music"),
     PHONE("phone", null),
 
+    /** Writes to one person, whom AppSettings.ownApp keeps too. */
+    WHATSAPP("whatsapp", WhatsApp.PACKAGE),
+
     /** Places for commands of the user's own, each opening an app they chose or writing to a person; see AppSettings.ownApp. */
     OWN_1("own1", null),
     OWN_2("own2", null),
@@ -31,10 +34,14 @@ enum class VoiceCommand(val id: String, /** The app it can't do without. */ val 
 
     val isOwn: Boolean get() = this in Own
 
+    /** Whether AppSettings.ownApp has something about it. */
+    val keepsApp: Boolean get() = isOwn || this == WHATSAPP
+
     companion object {
         /** Few on purpose: every further phrase can be mistaken for something else that was said. */
         val Own = listOf(OWN_1, OWN_2, OWN_3)
         val Included = entries - Own.toSet()
+        val KeepingApp = entries.filter { it.keepsApp }
 
         fun of(id: String): VoiceCommand? = entries.firstOrNull { it.id == id }
     }
@@ -66,7 +73,8 @@ object VoiceCommands {
         return VoiceCommand.entries
             .filter { settings.isOn(it) }
             .filter { it != VoiceCommand.HOME || settings.homeAddress.isNotBlank() }
-            .filter { !it.isOwn || settings.ownApp(it)?.let { app -> app.chat?.isComplete != false } == true }
+            .filter { it != VoiceCommand.WHATSAPP || settings.ownApp(it)?.chat != null }
+            .filter { !it.keepsApp || settings.ownApp(it)?.let { app -> app.chat?.isComplete != false } == true }
             .mapNotNull { command ->
                 val store = store(context, command)
                 store.latest()?.let { store.load(it.id) }?.let { command.id to it }
@@ -90,8 +98,11 @@ object VoiceCommands {
     fun forgetAll(context: Context) = VoiceCommand.entries.forEach { store(context, it).deleteAll() }
 
     /** The package of the app [command] can't do without, if there is one. */
-    fun app(context: Context, command: VoiceCommand): String? =
-        if (command.isOwn) AppSettings(context).ownApp(command)?.packageName else command.app
+    fun app(context: Context, command: VoiceCommand): String? = when {
+        command.isOwn -> AppSettings(context).ownApp(command)?.packageName
+        command == VoiceCommand.WHATSAPP -> WhatsApp.installed(context) ?: command.app
+        else -> command.app
+    }
 
     fun isAppInstalled(context: Context, command: VoiceCommand): Boolean =
         app(context, command)?.let(context::isInstalled) ?: !command.isOwn
@@ -132,6 +143,7 @@ object VoiceCommands {
                 }
             VoiceCommand.MUSIC -> command.app?.let(context.packageManager::getLaunchIntentForPackage)
             VoiceCommand.PHONE -> phone(context, keypad = mode == 1)
+            VoiceCommand.WHATSAPP -> DictationActivity.intent(context, command)
             VoiceCommand.OWN_1, VoiceCommand.OWN_2, VoiceCommand.OWN_3 ->
                 if (settings.ownApp(command)?.chat != null) {
                     DictationActivity.intent(context, command)

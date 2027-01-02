@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.Application
 import android.app.KeyguardManager
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.os.Bundle
 import android.os.Looper
 import android.speech.SpeechRecognizer
@@ -48,8 +50,8 @@ class DictationActivityTest {
         ListenerState.dictating = false
     }
 
-    private fun open() {
-        activity = Robolectric.buildActivity(DictationActivity::class.java, DictationActivity.intent(context, VoiceCommand.OWN_1))
+    private fun open(command: VoiceCommand = VoiceCommand.OWN_1) {
+        activity = Robolectric.buildActivity(DictationActivity::class.java, DictationActivity.intent(context, command))
         activity.setup().windowFocusChanged(true)
     }
 
@@ -78,6 +80,20 @@ class DictationActivityTest {
         assertTrue(activity.get().isFinishing)
         activity.pause().stop().destroy()
         assertFalse(ListenerState.dictating)
+    }
+
+    @Test
+    fun usesWhatsAppBusinessWhereItIsTheOnlyOne() {
+        AppSettings(context).setOwnApp(VoiceCommand.WHATSAPP, OwnApp("com.whatsapp", "WhatsApp", chat = Chat("Marco", "393331234567")))
+        shadowOf(context.packageManager).installPackage(
+            PackageInfo().apply {
+                packageName = "com.whatsapp.w4b"
+                applicationInfo = ApplicationInfo().apply { packageName = "com.whatsapp.w4b" }
+            },
+        )
+        open(VoiceCommand.WHATSAPP)
+        recogniser().triggerOnResults(words("Ciao"))
+        assertEquals("com.whatsapp.w4b", opened()?.`package`)
     }
 
     @Test
