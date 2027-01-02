@@ -110,8 +110,9 @@ private object Readings {
     }
 }
 
-private enum class Step { PHRASE, SAMPLES, ORDINARY, RESULT }
-private enum class Activity { IDLE, LISTENING, WORKING, LEARNING }
+/** What is on the page. Learning follows the reading by itself, so both count as the same [number]. */
+private enum class Step(val number: Int) { PHRASE(1), SAMPLES(2), ORDINARY(3), LEARNING(3), RESULT(4) }
+private enum class Activity { IDLE, LISTENING, WORKING }
 
 /**
  * Teaches the app a phrase in the user's voice: name it, say it five times, then talk normally.
@@ -137,6 +138,7 @@ internal fun TrainScreen(
     var activity by remember { mutableStateOf(Activity.IDLE) }
     var level by remember { mutableFloatStateOf(0f) }
     var progress by remember { mutableFloatStateOf(0f) }
+    var learnedPart by remember { mutableFloatStateOf(0f) }
     var readUpTo by remember { mutableIntStateOf(0) }
     val smoothLevel = rememberFollowing(remember { snapshotFlow { level } }, dampingRatio = 0.8f, stiffness = Spring.StiffnessLow)
     var problem by remember { mutableStateOf<Int?>(null) }
@@ -185,6 +187,8 @@ internal fun TrainScreen(
                 level = 0f
                 progress = 0f
                 readUpTo = 0
+                // Stopped while learning: the text has to be read again.
+                if (step == Step.LEARNING) step = Step.ORDINARY
             }
         }
     }
@@ -220,17 +224,19 @@ internal fun TrainScreen(
         var heard: ShortArray? = null
         suspend fun learn() {
             val clip = heard ?: return
-            activity = Activity.LEARNING
+            activity = Activity.WORKING
             level = 0f
-            progress = 0f
+            progress = 1f
             readUpTo = texts[reading].length
+            learnedPart = 0f
+            step = Step.LEARNING
             val learned = withContext(Dispatchers.Default) {
                 val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
                 // The first second still contains the extractor's padding.
                 val trained = PersonalTrainer.train(name, recorded, features.copyOfRange(12, features.size))
                 val model = WakeWordEngine.withMusic(context, trained.model, recorded, clip) {
                     ensureActive() // Gone back in the meantime.
-                    progress = it
+                    learnedPart = it
                 }
                 TrainingResult(model, trained.quality)
             }
@@ -261,7 +267,7 @@ internal fun TrainScreen(
                 samples.clear()
                 step = if (step == Step.ORDINARY) Step.SAMPLES else Step.PHRASE
             }
-            Step.RESULT -> step = Step.ORDINARY
+            Step.LEARNING, Step.RESULT -> step = Step.ORDINARY
         }
     }
 
@@ -273,7 +279,8 @@ internal fun TrainScreen(
         if (if (leadsOut) newApp == null && phrase == proposal else samples.isEmpty()) {
             goBack()
         } else {
-            listening?.cancel()
+            // Learning goes on while the question is open.
+            if (step != Step.LEARNING) listening?.cancel()
             leaving = true
         }
     }
@@ -311,9 +318,9 @@ internal fun TrainScreen(
                 }
                 Text(stringResource(R.string.train_title), style = MaterialTheme.typography.titleLarge)
             }
-            MeterBar((step.ordinal + 1f) / Step.entries.size)
+            MeterBar(step.number.toFloat() / Step.RESULT.number)
             Text(
-                stringResource(R.string.train_step, step.ordinal + 1, Step.entries.size),
+                stringResource(R.string.train_step, step.number, Step.RESULT.number),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(horizontal = Space.small),
             )
@@ -388,6 +395,22 @@ internal fun TrainScreen(
                             }
                             RecorderPanel(activity, { level }, stringResource(R.string.train_read_now), Modifier.appear(2)) { progress }
                             RecordButton(R.string.train_record_ordinary, activity, Modifier.appear(3), { listening?.cancel() }) { recordReading() }
+                        }
+
+                        Step.LEARNING -> {
+                            Heading(
+                                stringResource(R.string.train_learning_title), stringResource(R.string.train_learning),
+                                Modifier.appear(0),
+                            )
+                            Panel(Modifier.appear(1)) {
+                                val clear = animateFloatAsState(learnedPart, settle(), label = "learned")
+                                VoiceInMusic({ clear.value })
+                                MeterBar(learnedPart)
+                            }
+                            PillButton(
+                                stringResource(R.string.action_stop), { listening?.cancel() },
+                                Modifier.appear(2).fillMaxWidth(),
+                            )
                         }
 
                         Step.RESULT -> result?.let { trained ->
@@ -538,12 +561,11 @@ private fun RecorderPanel(
                     Activity.IDLE -> stringResource(R.string.train_idle)
                     Activity.LISTENING -> prompt
                     Activity.WORKING -> stringResource(R.string.train_working)
-                    Activity.LEARNING -> stringResource(R.string.train_learning)
                 },
                 style = MaterialTheme.typography.headlineSmall,
             )
         }
         Meter(R.string.train_level, level)
-        if (progress != null) Meter(if (activity == Activity.LEARNING) R.string.train_progress else R.string.train_time, progress)
+        if (progress != null) Meter(R.string.train_time, progress)
     }
 }

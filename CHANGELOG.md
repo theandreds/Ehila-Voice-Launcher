@@ -10,6 +10,7 @@ Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3
 - The Shizuku helper no longer reads how Google Maps navigates.
 - A new voice command, **Write on WhatsApp**, next to the way home, the music and the phone. Choose a person and record your phrase: say, for example, "Write to Marco", dictate, and the chat opens with the text ready. You read it and press send; the app never sends anything itself. For more people, use **Add a command → WhatsApp → Write to a person**. The speech is taken down by Android's own recogniser on the phone, never by one on the internet, which needs Android 12 or newer; where it is missing, the chat opens without a text. The language you dictate in is chosen for each person and needn't be the phone's. While the phone is locked, it waits until you unlock it. The phone number isn't logged and isn't part of a backup, so after restoring one the person has to be chosen again.
 - While you read the text in the voice training aloud, the words light up as you go, and the bar follows the text instead of being full after six seconds. The app goes by your voice and your pauses, so it can be a word or two off. Stopping for a moment in the middle of the text no longer ends the recording.
+- What the app does after that, learning your voice with music over it, has a page of its own: your voice as a wave that stands out more and more from dancing music, instead of the volume of a microphone that is already off.
 
 ## 0.8.0
 

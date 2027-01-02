@@ -213,10 +213,10 @@
     <string name="train_record_ordinary">Inizia a leggere</string>
     <string name="train_idle">Quando vuoi</string>
     <string name="train_working">Un momento…</string>
-    <string name="train_learning">Imparo a sentirti anche con la musica. Ci vuole qualche secondo.</string>
+    <string name="train_learning_title">Sto imparando la tua voce</string>
+    <string name="train_learning">Ora non devi più parlare. Metto della musica inventata sotto le tue registrazioni, così ti riconosco anche quando è alta. Ci vuole qualche secondo.</string>
     <string name="train_level">Volume</string>
     <string name="train_time">Testo letto</string>
-    <string name="train_progress">Imparato</string>
     <string name="train_good_title">Ottimo risultato</string>
     <string name="train_good_desc">La frase si distingue bene dal tuo parlato normale.</string>
     <string name="train_fair_title">Risultato discreto</string>

@@ -216,10 +216,10 @@
     <string name="train_record_ordinary">Start reading</string>
     <string name="train_idle">Ready when you are</string>
     <string name="train_working">One moment…</string>
-    <string name="train_learning">I am learning to hear you over music, too. This takes a few seconds.</string>
+    <string name="train_learning_title">I am learning your voice</string>
+    <string name="train_learning">You can stop talking now. I am laying made-up music over your recordings, so that I recognise you even when it is loud. This takes a few seconds.</string>
     <string name="train_level">Volume</string>
     <string name="train_time">Text read</string>
-    <string name="train_progress">Learned</string>
     <string name="train_good_title">Great result</string>
     <string name="train_good_desc">The phrase stands out clearly from your ordinary speech.</string>
     <string name="train_fair_title">Decent result</string>
