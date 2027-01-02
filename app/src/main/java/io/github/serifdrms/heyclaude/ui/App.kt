@@ -50,8 +50,8 @@ fun EhilaScreens(intro: Boolean) {
 }
 
 private val OwnAppSaver = listSaver<OwnApp?, String>(
-    save = { app -> app?.let { listOfNotNull(it.packageName, it.name, it.chat?.name, it.chat?.number, it.chat?.language) }.orEmpty() },
-    restore = { if (it.isEmpty()) null else OwnApp(it[0], it[1], chat = if (it.size >= 4) Chat(it[2], it[3], it.getOrNull(4)) else null) },
+    save = { app -> app?.let { listOfNotNull(it.packageName, it.name, it.chat?.name, it.chat?.number, it.chat?.language, it.chat?.translation) }.orEmpty() },
+    restore = { if (it.isEmpty()) null else OwnApp(it[0], it[1], chat = if (it.size >= 4) Chat(it[2], it[3], it.getOrNull(4), it.getOrNull(5)) else null) },
 )
 
 /** In the order they follow each other, which decides the direction they slide in from. */

@@ -379,6 +379,18 @@
     <string name="dictation_failed">That didn\'t work. Try again, or write the message in the chat.</string>
     <string name="dictation_language">Android still has to download your language for dictation. Connect to Wi-Fi and try again in a few minutes.</string>
     <string name="dictation_unavailable">This phone can\'t take down speech in your language without the internet. You can write or dictate in the chat with the keyboard.</string>
+    <string name="translation_question">Do you want it translated?</string>
+    <string name="translation_question_desc">I can hand what you dictate to Claude to translate. You send it in Claude and copy the answer, then the chat opens.</string>
+    <string name="translation_none">Don\'t translate</string>
+    <string name="translation_none_desc">Messages stay in the language you dictate</string>
+    <string name="translation_desc">Claude translates your messages into this language</string>
+    <string name="translation_more">More languages</string>
+    <string name="translation_choose">Choose whether to translate</string>
+    <string name="translation_busy">Opening Claude to translate into %1$s…</string>
+    <string name="translation_failed">There\'s no translation yet. Try again: in Claude, press send, then copy the answer and come back here.</string>
+    <string name="translation_without">Open the chat without translating</string>
+    <string name="translation_return">Copied? Open the chat</string>
+    <string name="translation_request">Translate this WhatsApp message from %1$s to %2$s and keep its tone. Answer with the translated text only, without quotes or comments.\n\n%3$s</string>
     <string name="app_maps" translatable="false">Google Maps</string>
     <string name="app_spotify" translatable="false">Spotify</string>
     <string name="app_whatsapp" translatable="false">WhatsApp</string>
@@ -577,6 +589,6 @@
     <string name="words_home" translatable="false">home address navigate navigation google maps directions car command casa indirizzo navigatore navigazione mappe strada portami comando auto dirección navegación domicile adresse trajet nach hause endereço 回家 导航 地址 地图</string>
     <string name="words_music" translatable="false">spotify music play song listen command musica canzone ascoltare suona riproduci comando música canción musique chanson musik lied abspielen 音乐 播放</string>
     <string name="words_phone" translatable="false">phone dialer call keypad command telefono chiamare chiamata tastierino comando teléfono llamar téléphone appeler telefon anrufen telefone ligar 电话 拨号</string>
-    <string name="words_whatsapp" translatable="false">whatsapp message chat dictate write send contact person command messaggio detta dettare scrivi scrivere contatto persona comando mensaje dictar escribir message dicter écrire nachricht diktieren schreiben mensagem ditar escrever 消息 口述 聊天 联系人</string>
+    <string name="words_whatsapp" translatable="false">whatsapp message chat dictate write send contact person command messaggio detta dettare scrivi scrivere contatto persona comando mensaje dictar escribir message dicter écrire nachricht translate translation language traduci tradurre traduzione lingua traducir traduire übersetzen traduzir 翻译 diktieren schreiben mensagem ditar escrever 消息 口述 聊天 联系人</string>
     <string name="words_own" translatable="false">own custom command shortcut app open launch add comando personale proprio scorciatoia aggiungi apri app personalizzato atajo propio abrir añadir raccourci commande perso ouvrir ajouter eigener befehl verknüpfung öffnen hinzufügen atalho próprio adicionar 自定义 指令 快捷 打开 应用</string>
 </resources>

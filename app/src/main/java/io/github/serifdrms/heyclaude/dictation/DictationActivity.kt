@@ -4,6 +4,8 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -20,6 +22,8 @@ import io.github.serifdrms.heyclaude.mayRecord
 import io.github.serifdrms.heyclaude.service.ListenerService
 import io.github.serifdrms.heyclaude.service.ListenerState
 import io.github.serifdrms.heyclaude.settings.AppSettings
+import io.github.serifdrms.heyclaude.translate.ClaudeTranslation
+import io.github.serifdrms.heyclaude.translate.ReturnButton
 import io.github.serifdrms.heyclaude.ui.DictationSheet
 import io.github.serifdrms.heyclaude.ui.theme.EhilaTheme
 
@@ -32,9 +36,17 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
 
     private val command by lazy { intent.getStringExtra(EXTRA_COMMAND)?.let(VoiceCommand::of) }
     private val dictation by lazy { Dictation(this, this) }
+    private val returnButton by lazy { ReturnButton(applicationContext) }
+    private val main = Handler(Looper.getMainLooper())
+    private val giveUp = Runnable(::finish)
     private var text by mutableStateOf("")
     private var loudness by mutableFloatStateOf(0f)
     private var problem by mutableStateOf<DictationProblem?>(null)
+    private var translating by mutableStateOf(false)
+    private var askedAt = 0L
+
+    /** Claude is in front, and the user comes back with the translation. */
+    private var away = false
     private var languages by mutableStateOf(emptyList<String>())
     private var language by mutableStateOf("")
     private var chosen: String? = null
@@ -64,9 +76,11 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
                     languages = if (chat.language == null) languages else emptyList(),
                     language = language,
                     onLanguage = ::speak,
+                    translation = chat.languagePair?.second.takeIf { translating },
                     onFinish = dictation::finish,
-                    onAgain = ::begin,
-                    onWithoutText = { openChat("") },
+                    onAgain = { if (problem == DictationProblem.NOT_TRANSLATED) translate() else begin() },
+                    // What was dictated is never lost, even if it couldn't be translated.
+                    onOpenChat = { openChat(if (problem == DictationProblem.NOT_TRANSLATED) text else "") },
                     onCancel = ::finish,
                 )
             }
@@ -75,8 +89,17 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && away) return takeTranslation()
         if (!hasFocus || begun || isFinishing || getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
         if (SystemClock.elapsedRealtime() - created > LATEST_START_MS) finish() else begin()
+    }
+
+    /** The way back from Claude needs nothing more than this window in front. Anything else is a new message. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (!intent.hasExtra(EXTRA_COMMAND)) return
+        finish()
+        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     private fun begin() {
@@ -114,7 +137,34 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
 
     override fun onDone(text: String) {
         this.text = text
-        openChat(text)
+        loudness = 0f
+        translate()
+    }
+
+    /** Into the language for this person, if there is one, and then on to the chat. */
+    private fun translate() {
+        val languages = command?.let(AppSettings(this)::ownApp)?.chat?.languagePair ?: return openChat(text)
+        problem = null
+        translating = true
+        askedAt = System.currentTimeMillis()
+        if (ClaudeTranslation.ask(this, text, languages.first, languages.second)) {
+            returnButton.show(onReturn = ::comeBack, onCancel = ::finish)
+            main.postDelayed(giveUp, LONGEST_AWAY_MS)
+        } else {
+            translating = false
+            onProblem(DictationProblem.NOT_TRANSLATED)
+        }
+    }
+
+    private fun comeBack() = startActivity(Intent(this, DictationActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+    private fun takeTranslation() {
+        away = false
+        translating = false
+        main.removeCallbacks(giveUp)
+        returnButton.remove()
+        val translated = ClaudeTranslation.copied(this, askedAt)
+        if (translated != null) openChat(translated) else onProblem(DictationProblem.NOT_TRANSLATED)
     }
 
     override fun onProblem(problem: DictationProblem) {
@@ -132,22 +182,33 @@ class DictationActivity : ComponentActivity(), Dictation.Listener {
 
     override fun onStop() {
         super.onStop()
+        if (translating && !isFinishing) {
+            away = true
+            release() // Nothing is being dictated meanwhile.
+            return
+        }
         // Left for something else. Behind the lock screen it hasn't begun yet and waits.
         if (begun && !isChangingConfigurations) finish()
     }
 
     override fun onDestroy() {
         dictation.stop()
-        if (begun) {
-            ListenerState.dictating = false
-            ListenerService.recheck(this)
-        }
+        main.removeCallbacks(giveUp)
+        returnButton.remove()
+        if (begun) release()
         super.onDestroy()
+    }
+
+    private fun release() {
+        if (!ListenerState.dictating) return
+        ListenerState.dictating = false
+        ListenerService.recheck(this)
     }
 
     companion object {
         private const val EXTRA_COMMAND = "command"
         private const val LATEST_START_MS = 30_000L
+        private const val LONGEST_AWAY_MS = 5 * 60_000L
 
         /** Carries only the command; who the message is for stays in the settings. */
         fun intent(context: Context, command: VoiceCommand): Intent =

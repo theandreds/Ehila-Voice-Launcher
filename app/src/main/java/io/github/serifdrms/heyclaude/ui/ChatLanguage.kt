@@ -21,7 +21,7 @@ import io.github.serifdrms.heyclaude.dictation.SpokenLanguages
 import io.github.serifdrms.heyclaude.settings.Chat
 
 /** The app's own name for a language where it has one. */
-private fun nameOf(tag: String): String =
+internal fun nameOf(tag: String): String =
     Languages.firstOrNull { SpokenLanguages.same(it.tag, tag) }?.name ?: SpokenLanguages.name(tag)
 
 /** The language for messages to this person. The list is open until there is one. */

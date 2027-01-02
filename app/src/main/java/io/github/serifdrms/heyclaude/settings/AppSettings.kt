@@ -44,9 +44,15 @@ data class OwnApp(val packageName: String, val name: String, val icon: String? =
 /**
  * A person to write to. [number] is international, digits only, and empty after a backup was restored.
  * [language] is the tag of the one the user dictates to them in, or null if they haven't said.
+ * [translation] is the tag of the one the text is then translated into, empty if it should stay as it
+ * is, or null if they haven't said that either.
  */
-data class Chat(val name: String, val number: String, val language: String? = null) {
+data class Chat(val name: String, val number: String, val language: String? = null, val translation: String? = null) {
     val isComplete: Boolean get() = number.isNotEmpty()
+
+    /** The language to translate from and the one to translate into, or null if there is nothing to do. */
+    val languagePair: Pair<String, String>?
+        get() = if (language == null || translation.isNullOrEmpty()) null else language to translation
 
     /** Without the number, so that it can't end up in a log. */
     override fun toString() = "Chat"
@@ -223,7 +229,12 @@ class AppSettings(context: Context) {
     fun ownApp(command: VoiceCommand): OwnApp? {
         val app = prefs.getString(appKey(command), null) ?: return null
         val chat = prefs.getString(chatKey(command), null)?.let {
-            Chat(it, prefs.getString(numberKey(command), null).orEmpty(), prefs.getString(languageKey(command), null))
+            Chat(
+                it,
+                prefs.getString(numberKey(command), null).orEmpty(),
+                prefs.getString(languageKey(command), null),
+                prefs.getString(translationKey(command), null),
+            )
         }
         return OwnApp(app, prefs.getString(nameKey(command), null) ?: app, prefs.getString(iconKey(command), null), chat)
     }
@@ -235,6 +246,7 @@ class AppSettings(context: Context) {
         putString(chatKey(command), app?.chat?.name)
         putString(numberKey(command), app?.chat?.number)
         putString(languageKey(command), app?.chat?.language)
+        putString(translationKey(command), app?.chat?.translation)
     }
 
     /** Where home is. Never leaves the phone with a backup, so it is not in [PORTABLE]. */
@@ -262,10 +274,13 @@ class AppSettings(context: Context) {
     private fun numberKey(command: VoiceCommand) = command.id + "_chat_number"
 
     private fun languageKey(command: VoiceCommand) = command.id + "_dictation"
+    private fun translationKey(command: VoiceCommand) = command.id + "_translation"
 
     private val commandKeys
         get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) } +
-            VoiceCommand.KeepingApp.flatMap { listOf(appKey(it), nameKey(it), iconKey(it), chatKey(it), languageKey(it)) }
+            VoiceCommand.KeepingApp.flatMap {
+                listOf(appKey(it), nameKey(it), iconKey(it), chatKey(it), languageKey(it), translationKey(it))
+            }
 
     // Backup and reset
 
@@ -307,6 +322,7 @@ class AppSettings(context: Context) {
             // The number here may belong to somebody else than the restored phrase names.
             remove(numberKey(command))
             remove(languageKey(command))
+            remove(translationKey(command))
             remove(chatKey(command))
             val app = json.opt(appKey(command)) as? String ?: continue
             if (!PackageName.matches(app)) continue
@@ -315,6 +331,8 @@ class AppSettings(context: Context) {
             putString(iconKey(command), (json.opt(iconKey(command)) as? String)?.take(LONGEST_NAME))
             (json.opt(chatKey(command)) as? String)?.let { putString(chatKey(command), it.take(LONGEST_NAME)) }
             (json.opt(languageKey(command)) as? String)?.takeIf(LanguageTag::matches)?.let { putString(languageKey(command), it) }
+            (json.opt(translationKey(command)) as? String)?.takeIf { it.isEmpty() || LanguageTag.matches(it) }
+                ?.let { putString(translationKey(command), it) }
         }
     }
 

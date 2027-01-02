@@ -376,6 +376,18 @@
     <string name="dictation_failed">No ha funcionado. Inténtalo de nuevo o escribe el mensaje en el chat.</string>
     <string name="dictation_language">Android aún tiene que descargar tu idioma para el dictado. Conéctate al wifi e inténtalo en unos minutos.</string>
     <string name="dictation_unavailable">Este teléfono no puede transcribir tu idioma sin internet. Puedes escribir o dictar en el chat con el teclado.</string>
+    <string name="translation_question">¿Quieres traducir el mensaje?</string>
+    <string name="translation_question_desc">Puedo pasar a Claude lo que dictes para que lo traduzca. Lo envías en Claude y copias la respuesta; después se abre el chat.</string>
+    <string name="translation_none">No traducir</string>
+    <string name="translation_none_desc">Los mensajes se quedan en el idioma en que dictas</string>
+    <string name="translation_desc">Claude traduce los mensajes a este idioma</string>
+    <string name="translation_more">Más idiomas</string>
+    <string name="translation_choose">Elige si traducir</string>
+    <string name="translation_busy">Abriendo Claude para traducir a %1$s…</string>
+    <string name="translation_failed">Aún no hay traducción. Inténtalo de nuevo: en Claude pulsa enviar, copia la respuesta y vuelve aquí.</string>
+    <string name="translation_without">Abrir el chat sin traducir</string>
+    <string name="translation_return">¿Copiado? Abre el chat</string>
+    <string name="translation_request">Traduce este mensaje de WhatsApp de %1$s a %2$s manteniendo el tono. Responde solo con el texto traducido, sin comillas ni comentarios.\n\n%3$s</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">Escucha</string>

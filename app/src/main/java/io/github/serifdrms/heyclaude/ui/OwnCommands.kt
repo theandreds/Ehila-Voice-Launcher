@@ -153,10 +153,16 @@ private fun AddCommand(order: Int, onPick: (OwnApp) -> Unit) {
                                     if (WhatsApp.isIt(app.packageName)) whatsApp = app else onPick(app)
                                 }
                             }
+                        } else if (chosen.chat?.language != null) {
+                            Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
+                                Label(stringResource(R.string.translation_question), stringResource(R.string.translation_question_desc), icon = R.drawable.ic_line_letters)
+                                TranslationChoices(chosen.chat.language, null) { onPick(chosen.copy(chat = chosen.chat.copy(translation = it))) }
+                                PillButton(stringResource(R.string.cancel), { whatsApp = null }, Modifier.fillMaxWidth())
+                            }
                         } else if (chosen.chat != null) {
                             Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
                                 Label(stringResource(R.string.chat_language), stringResource(R.string.chat_language_desc), icon = R.drawable.ic_line_letters)
-                                LanguageChoices(null) { onPick(chosen.copy(chat = chosen.chat.copy(language = it))) }
+                                LanguageChoices(null) { whatsApp = chosen.copy(chat = chosen.chat.copy(language = it)) }
                                 PillButton(stringResource(R.string.cancel), { whatsApp = null }, Modifier.fillMaxWidth())
                             }
                         } else {

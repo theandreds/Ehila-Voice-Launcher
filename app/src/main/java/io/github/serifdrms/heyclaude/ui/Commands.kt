@@ -133,8 +133,10 @@ internal class CommandStates(private val context: Context) {
         val before = isReady(command)
         val app = apps[command] ?: OwnApp(WhatsApp.PACKAGE, context.getString(R.string.app_whatsapp)).takeIf { command == VoiceCommand.WHATSAPP }
         // The same person again, after a restored backup, still speaks the same language.
-        val language = chat.language ?: app?.chat?.takeIf { it.name == chat.name }?.language
-        val changed = app?.copy(chat = chat.copy(language = language)) ?: return
+        val same = app?.chat?.takeIf { it.name == chat.name }
+        val changed = app?.copy(
+            chat = chat.copy(language = chat.language ?: same?.language, translation = chat.translation ?: same?.translation),
+        ) ?: return
         apps[command] = changed
         settings.setOwnApp(command, changed)
         if (before || !isReady(command)) return

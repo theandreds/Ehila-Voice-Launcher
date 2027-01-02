@@ -374,6 +374,18 @@
     <string name="dictation_failed">没有成功。请重试，或直接在聊天中输入消息。</string>
     <string name="dictation_language">Android 还需要下载你的语言才能口述。请连接 Wi-Fi，过几分钟再试。</string>
     <string name="dictation_unavailable">这部手机无法在不联网的情况下转写你的语言。你可以在聊天中用键盘输入或口述。</string>
+    <string name="translation_question">要翻译消息吗？</string>
+    <string name="translation_question_desc">我可以把你口述的内容交给 Claude 翻译。你在 Claude 中发送并复制回答，然后聊天会打开。</string>
+    <string name="translation_none">不翻译</string>
+    <string name="translation_none_desc">消息保持你口述时的语言</string>
+    <string name="translation_desc">Claude 会把消息翻译成这种语言</string>
+    <string name="translation_more">更多语言</string>
+    <string name="translation_choose">选择是否翻译</string>
+    <string name="translation_busy">正在打开 Claude 翻译成%1$s…</string>
+    <string name="translation_failed">还没有译文。请重试：在 Claude 中点发送，复制回答，然后回到这里。</string>
+    <string name="translation_without">打开聊天，不翻译</string>
+    <string name="translation_return">已复制？打开聊天</string>
+    <string name="translation_request">请把这条 WhatsApp 消息从%1$s翻译成%2$s，保持原来的语气。只回复译文，不要加引号或说明。\n\n%3$s</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">聆听</string>

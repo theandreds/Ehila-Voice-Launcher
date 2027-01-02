@@ -3,6 +3,8 @@ package io.github.serifdrms.heyclaude.dictation
 import android.Manifest
 import android.app.Application
 import android.app.KeyguardManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
@@ -209,6 +211,60 @@ class DictationActivityTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         assertEquals("en-US", request().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
         assertFalse(request().hasExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH))
+    }
+
+    /** Dictates to somebody whose messages are translated, up to where Claude is in front. */
+    private fun dictateForTranslation(): Intent? {
+        AppSettings(context).setOwnApp(
+            VoiceCommand.OWN_1, OwnApp("com.whatsapp", "WhatsApp", chat = Chat("Marco", "393331234567", "it", "en")),
+        )
+        open()
+        support(listOf("it-IT"))
+        shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()).triggerOnResults(words("Arrivo"))
+        return opened().also { activity.windowFocusChanged(false).pause().stop() }
+    }
+
+    private fun copy(text: String) {
+        val clip = ClipData.newPlainText(null, text)
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+        // Android notes the time of day, the shadow the time since the start.
+        ReflectionHelpers.callInstanceMethod<Unit>(
+            clip.description, "setTimestamp", ReflectionHelpers.ClassParameter.from(Long::class.java, System.currentTimeMillis()),
+        )
+    }
+
+    private fun comeBack() {
+        activity.restart().start().resume().windowFocusChanged(true)
+    }
+
+    @Test
+    fun handsTheTranslationOfClaudeToTheChat() {
+        val asked = dictateForTranslation()
+        assertEquals("com.anthropic.claude", asked?.`package`)
+        assertTrue(asked?.data?.getQueryParameter("q").orEmpty().endsWith("Arrivo"))
+        assertFalse(activity.get().isFinishing)
+        assertFalse(ListenerState.dictating)
+        copy("On my way")
+        comeBack()
+        assertEquals("https://wa.me/393331234567?text=On%20my%20way", opened()?.dataString)
+        assertTrue(activity.get().isFinishing)
+    }
+
+    @Test
+    fun neverTakesWhatWasCopiedBefore() {
+        copy("my password")
+        Thread.sleep(5)
+        dictateForTranslation()
+        comeBack()
+        assertNull(opened())
+        assertFalse(activity.get().isFinishing)
+    }
+
+    @Test
+    fun doesNotWaitForATranslationForever() {
+        dictateForTranslation()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(6))
+        assertTrue(activity.get().isFinishing)
     }
 
     @Test

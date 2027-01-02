@@ -26,7 +26,10 @@ import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.dictation.DictationProblem
 import io.github.serifdrms.heyclaude.dictation.SpokenLanguages
 
-/** What is understood of a message for [name] while it is spoken, or what stands in the way. */
+/**
+ * What is understood of a message for [name] while it is spoken, or what stands in the way.
+ * [translation] is the language it is being translated into, and null before.
+ */
 @Composable
 internal fun DictationSheet(
     name: String,
@@ -36,9 +39,10 @@ internal fun DictationSheet(
     languages: List<String>,
     language: String,
     onLanguage: (String) -> Unit,
+    translation: String?,
     onFinish: () -> Unit,
     onAgain: () -> Unit,
-    onWithoutText: () -> Unit,
+    onOpenChat: () -> Unit,
     onCancel: () -> Unit,
 ) {
     Box(
@@ -54,12 +58,17 @@ internal fun DictationSheet(
             Modifier.widthIn(max = 560.dp).fillMaxWidth(),
             color = MaterialTheme.colorScheme.surfaceContainer,
         ) {
-            Label(stringResource(R.string.dictation_title, name), stringResource(R.string.dictation_desc), icon = R.drawable.ic_mic)
+            Label(
+                stringResource(R.string.dictation_title, name),
+                if (translation != null) stringResource(R.string.translation_busy, nameOf(translation)) else stringResource(R.string.dictation_desc),
+                icon = if (translation != null) R.drawable.ic_line_letters else R.drawable.ic_mic,
+            )
             val shown = when (problem) {
                 null -> text.ifEmpty { stringResource(R.string.dictation_speak) }
                 DictationProblem.UNAVAILABLE -> stringResource(R.string.dictation_unavailable)
                 DictationProblem.LANGUAGE_MISSING -> stringResource(R.string.dictation_language)
                 DictationProblem.QUIET -> stringResource(R.string.dictation_quiet)
+                DictationProblem.NOT_TRANSLATED -> stringResource(R.string.translation_failed)
                 DictationProblem.FAILED -> stringResource(R.string.dictation_failed)
             }
             // Not a Swap: the words grow several times a second. The newest ones stay in view.
@@ -84,10 +93,11 @@ internal fun DictationSheet(
                 MeterBar(loudness())
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                     PillButton(stringResource(R.string.cancel), onCancel, Modifier.weight(1f))
-                    PillButton(stringResource(R.string.dictation_done), onFinish, Modifier.weight(1f), enabled = text.isNotEmpty())
+                    PillButton(stringResource(R.string.dictation_done), onFinish, Modifier.weight(1f), enabled = text.isNotEmpty() && translation == null)
                 }
             } else {
-                PillButton(stringResource(R.string.dictation_without), onWithoutText, Modifier.fillMaxWidth(), main = true)
+                val without = if (problem == DictationProblem.NOT_TRANSLATED) R.string.translation_without else R.string.dictation_without
+                PillButton(stringResource(without), onOpenChat, Modifier.fillMaxWidth(), main = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                     PillButton(stringResource(R.string.cancel), onCancel, Modifier.weight(1f))
                     PillButton(stringResource(R.string.dictation_again), onAgain, Modifier.weight(1f))

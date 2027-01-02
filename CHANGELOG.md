@@ -2,6 +2,10 @@
 
 Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3.1 is the original by serifdrms.
 
+## Unreleased
+
+- Claude can translate the messages you dictate for WhatsApp. After the language you dictate in, setting up the command asks whether to translate and into which of 35 languages; in a command that already exists it's in its details. When you stop speaking, Claude opens with the request ready. Press send, copy the answer, and tap the button above Claude: the chat opens with the translation. Claude can't hand an answer to another app by itself, and this app still has no access to the internet.
+
 ## 0.9.0
 
 - Hears trained phrases and voice commands much better over music, and a little better without. After you have recorded a phrase, the app lays made-up music over the recordings and learns to know it under that, too, in a few seconds and on the phone. Phrases recorded before have to be recorded again for this; the app says so next to them.

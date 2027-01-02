@@ -22,6 +22,9 @@ enum class DictationProblem {
     /** Android has been asked to fetch the language. */
     LANGUAGE_MISSING,
     QUIET,
+
+    /** The text is there, but no translation of it came back. */
+    NOT_TRANSLATED,
     FAILED,
 }
 

@@ -27,6 +27,7 @@ Everything is under `app/src/main/java/io/github/serifdrms/heyclaude/`. The pack
 | `service` | Listening in the background, edge light, notifications, tile, resuming after a reboot | `ListenerService` |
 | `launch` | What happens once a phrase is heard: Claude and the voice commands | `ClaudeLauncher`, `VoiceCommand` |
 | `dictation` | Taking down a message for WhatsApp, in a window above other apps | `DictationActivity` |
+| `translate` | Having that message translated in the Claude app | `ClaudeTranslation` |
 | `shizuku` | The helper process with `adb` rights, and the connection to it | `ShizukuBridge` |
 | `settings` | Saved choices and the backup file | `AppSettings` |
 | `ui` | The screens, in Jetpack Compose | `App` |

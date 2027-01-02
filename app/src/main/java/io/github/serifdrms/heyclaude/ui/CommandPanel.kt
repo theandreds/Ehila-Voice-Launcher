@@ -126,6 +126,7 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
         command == VoiceCommand.HOME && states.address.isBlank() -> R.string.todo_address
         command == VoiceCommand.WHATSAPP && chat == null -> R.string.whatsapp_todo
         command == VoiceCommand.WHATSAPP && phrase == null && chat?.language == null -> R.string.chat_language_todo
+        command == VoiceCommand.WHATSAPP && phrase == null && chat?.translation == null -> R.string.translation_choose
         phrase == null -> R.string.todo_voice
         chat?.isComplete == false -> R.string.chat_todo
         !installed -> R.string.command_no_app
@@ -233,7 +234,10 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                         }) { PillButton(stringResource(if (chat?.isComplete == true) R.string.chat_change else R.string.chat_choose), chooseContact, it) }
                     }
                     if (chat != null) {
-                        ChatLanguage(chat) { language -> states.setChat(command, chat.copy(language = language)) }
+                        ChatLanguage(chat) { language -> states.setChat(command, chat.speaking(language)) }
+                    }
+                    if (chat?.language != null) {
+                        ChatTranslation(chat, asking = phrase == null) { states.setChat(command, chat.copy(translation = it)) }
                     }
                     if (texts.modes.isNotEmpty()) {
                         Segmented(
