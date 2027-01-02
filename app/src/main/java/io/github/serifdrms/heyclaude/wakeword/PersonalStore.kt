@@ -6,7 +6,8 @@ import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
 
-class SavedPhrase(val id: String, val phrase: String)
+/** [knowsMusic] is false for phrases recorded before version 0.9.0; see [PersonalModel.classifier]. */
+class SavedPhrase(val id: String, val phrase: String, val knowsMusic: Boolean)
 
 /**
  * Keeps trained phrases in the app's private storage. Only embeddings are stored, no audio.
@@ -21,7 +22,7 @@ class PersonalStore(context: Context, folder: String = PHRASES) {
             .sortedBy { it.name }
             .mapNotNull { f ->
                 val id = f.nameWithoutExtension
-                read(id, PersonalModel::readPhrase)?.let { SavedPhrase(id, it) }
+                read(id, PersonalModel::readHead)?.let { (phrase, knowsMusic) -> SavedPhrase(id, phrase, knowsMusic) }
             }
 
     fun load(id: String): PersonalModel? = read(id, PersonalModel::read)

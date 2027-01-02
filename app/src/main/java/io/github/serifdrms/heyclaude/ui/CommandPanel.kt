@@ -217,10 +217,17 @@ internal fun CommandBranch(states: CommandStates, command: VoiceCommand, last: B
                             icons = texts.modes.map { (icon, _) -> icon },
                         )
                     }
+                    val dated = remember(phrase) { VoiceCommands.isDated(context, command) }
                     LabelAndAction({
                         Label(
                             phrase ?: stringResource(R.string.command_voice),
-                            stringResource(if (phrase != null) R.string.phrase_personal_desc else R.string.command_voice_desc),
+                            stringResource(
+                                when {
+                                    phrase == null -> R.string.command_voice_desc
+                                    dated -> R.string.phrase_dated
+                                    else -> R.string.phrase_personal_desc
+                                },
+                            ),
                             it,
                             R.drawable.ic_mic,
                         )

@@ -71,7 +71,7 @@ class ListenerService : Service() {
     private val background = Executors.newSingleThreadExecutor()
 
     private lateinit var audio: AudioManager
-    private lateinit var mapsWatch: MapsWatch
+    private lateinit var carWatch: CarWatch
 
     // Without this the CPU may sleep with the screen off and detection would stall.
     private val wakeLock by lazy {
@@ -132,7 +132,6 @@ class ListenerService : Service() {
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
                     if (intent.action == Intent.ACTION_USER_PRESENT) inUse = true
                     watchForUnlock()
-                    mapsWatch.look()
                 }
                 // The clock was changed or the phone is in another time zone.
                 else -> resumeIfAllowed()
@@ -145,10 +144,13 @@ class ListenerService : Service() {
     override fun onCreate() {
         super.onCreate()
         settings = AppSettings(this)
-        mapsWatch = MapsWatch(this, settings, ::onCarChanged)
+        carWatch = CarWatch(this, settings) { driving ->
+            if (driving) Notifications.showCar(this) else Notifications.hideCar(this)
+            onCarChanged()
+        }
         settings.onSensitivityChanged {
             onCarChanged()
-            if (started) mapsWatch.look()
+            if (started) carWatch.look()
         }
         settings.onPausesChanged { main.post(pauseWhenDue) }
         audio = getSystemService(AudioManager::class.java)
@@ -162,7 +164,7 @@ class ListenerService : Service() {
                 settings.listeningWanted = false
                 stopSelf()
             }
-            ACTION_SKIP_CAR -> if (started) mapsWatch.skip() else stopSelf()
+            ACTION_SKIP_CAR -> if (started) carWatch.skip() else stopSelf()
             // The UI is on screen, so the phone is certainly unlocked.
             ACTION_RECHECK -> if (started) watchForUnlock() else stopSelf()
             ACTION_HOURS_BEGIN -> if (started) resumeIfAllowed() else stopSelf()
@@ -232,7 +234,7 @@ class ListenerService : Service() {
         }
 
         resumeIfAllowed()
-        mapsWatch.look()
+        carWatch.look()
     }
 
     private fun applySensitivity(detector: WakeWordDetector) {
@@ -241,7 +243,7 @@ class ListenerService : Service() {
         detector.inCar = inCar
     }
 
-    /** Switched on by hand, or by itself because Google Maps navigates. */
+    /** Switched on by hand, or by itself because the phone is connected to the car. */
     private fun inCarMode(): Boolean = settings.carMode || ListenerState.driving.value
 
     private fun onCarChanged() {
@@ -263,7 +265,8 @@ class ListenerService : Service() {
         settings.onSensitivityChanged(null)
         settings.onPausesChanged(null)
         alarms.cancel(hoursBegin)
-        mapsWatch.stop()
+        carWatch.stop()
+        Notifications.hideCar(this)
         audio.unregisterAudioRecordingCallback(recordingWatch)
         if (receiverRegistered) unregisterReceiver(screenReceiver)
         mic?.shutdown()

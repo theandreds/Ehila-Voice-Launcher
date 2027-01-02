@@ -9,8 +9,8 @@ enum class TrainingQuality { GOOD, FAIR, POOR }
 
 class TrainingResult(val model: PersonalModel, val quality: TrainingQuality)
 
-/** One recording of the phrase: all its embeddings, and which of them hold the phrase. */
-class PhraseSample(val features: Array<FloatArray>, val frames: IntRange)
+/** One recording of the phrase: all its embeddings, which of them hold the phrase, and when it is said in [clip]. */
+class PhraseSample(val features: Array<FloatArray>, val frames: IntRange, val clip: ShortArray, val voiceMs: IntRange)
 
 sealed interface SampleCheck {
     class Ok(val sample: PhraseSample) : SampleCheck
@@ -37,7 +37,7 @@ object PersonalTrainer {
         val first = ceil((startMs + 240) / CHUNK_MS.toDouble()).toInt() - 1
         val last = min(features.size, ceil((endMs + 80) / CHUNK_MS.toDouble()).toInt()) - 1
         if (first < 0 || last - first < 1) return SampleCheck.TooShort
-        return SampleCheck.Ok(PhraseSample(features, max(first, last - PersonalModel.MAX_FRAMES + 1)..last))
+        return SampleCheck.Ok(PhraseSample(features, max(first, last - PersonalModel.MAX_FRAMES + 1)..last, clip, startMs..endMs))
     }
 
     /** The loudest stretch of sound as (start, end) in ms, or null if nothing stands out. */

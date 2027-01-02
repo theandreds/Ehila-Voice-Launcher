@@ -63,7 +63,7 @@ internal fun SettingsPage(
         SettingsSection(Section.OPENING, first = true) {
             Box(Modifier.findable(Option.OPENING)) { OpeningPanel(method, shizuku, onMethod) }
         }
-        SettingsSection(Section.CAR) { CarPanel(settings, shizuku, setup.maps) }
+        SettingsSection(Section.CAR) { CarPanel(settings) }
         SettingsSection(Section.BEHAVIOUR) { BehaviourPanel(settings) }
     }
     SettingsGroup(R.string.category_look) {
@@ -166,29 +166,6 @@ private fun OpeningPanel(method: LaunchMethod, shizuku: ShizukuStatus, onChoose:
             }
             Outcome(if (tested) resultText(result) else null)
         }
-    }
-}
-
-/** What happens by itself in the car. Car mode itself is switched on the home page. */
-@Composable
-private fun CarPanel(settings: AppSettings, shizuku: ShizukuStatus, maps: Boolean) {
-    var automatic by remember { mutableStateOf(settings.carAuto) }
-    Panel {
-        if (maps) {
-            Entry {
-                Box(Modifier.findable(Option.CAR_AUTO)) {
-                    ToggleRow(
-                        stringResource(R.string.car_auto_title),
-                        stringResource(if (shizuku == ShizukuStatus.READY) R.string.car_auto_desc else R.string.car_auto_needs_shizuku),
-                        automatic, R.drawable.ic_navigation,
-                    ) {
-                        automatic = it
-                        settings.carAuto = it
-                    }
-                }
-            }
-        }
-        Entry { Box(Modifier.findable(Option.CAR_MUSIC)) { CarMusicChoice(settings) } }
     }
 }
 

@@ -157,7 +157,7 @@ class AppSettings(context: Context) {
     /** Hears the phrase over loud music, such as a car radio, at the price of more false alarms. */
     var carMode by flag(KEY_CAR_MODE, false)
 
-    /** Switch the car mode on by itself while Google Maps navigates by car. */
+    /** Switch the car mode on by itself while the phone is connected to the car. */
     var carAuto by flag(KEY_CAR_AUTO, true)
 
     /** Open Spotify and start the music when the phone connects to the car. */
@@ -350,7 +350,7 @@ class AppSettings(context: Context) {
         private val PORTABLE_FLAGS =
             setOf(KEY_AUTO_START, KEY_PHONE_COLORS, KEY_VIBRATE, KEY_LISTEN_LOCKED, KEY_CAR_AUTO, KEY_HOURS, KEY_IDLE)
         private val PORTABLE_THRESHOLDS = setOf(KEY_THRESHOLD_BUNDLED, KEY_THRESHOLD_PERSONAL)
-        private val SENSITIVITY_KEYS = PORTABLE_THRESHOLDS + KEY_CAR_MODE + KEY_CAR_AUTO
+        private val SENSITIVITY_KEYS = PORTABLE_THRESHOLDS + KEY_CAR_MODE + KEY_CAR_AUTO + KEY_CAR_ADDRESS
         private val PAUSE_KEYS = setOf(KEY_HOURS, KEY_HOURS_FROM, KEY_HOURS_UNTIL, KEY_IDLE, KEY_IDLE_MINUTES)
         private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS + PAUSE_KEYS +
             setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_SOUND, KEY_GLOW)

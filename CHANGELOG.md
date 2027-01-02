@@ -2,6 +2,13 @@
 
 Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3.1 is the original by serifdrms.
 
+## 0.9.0
+
+- Hears trained phrases and voice commands much better over music, and a little better without. After you have recorded a phrase, the app lays made-up music over the recordings and learns to know it under that, too, in a few seconds and on the phone. Phrases recorded before have to be recorded again for this; the app says so next to them.
+- In car mode voice commands are accepted with a less exact match than before. Sentences that sound alike set them off more often, too.
+- Car mode comes on by itself when the phone connects to the Bluetooth of your car and goes off when it disconnects. This replaces Google Maps, which could also be open outside the car, and no longer needs Shizuku. The app has to be listening already. Your car is picked once in Settings → Car mode, for this and for the music.
+- The Shizuku helper no longer reads how Google Maps navigates.
+
 ## 0.8.0
 
 - Car mode, on the home page: hears the phrase and the voice commands over loud music by accepting a less exact match. Switched on and off by hand, or by itself while Google Maps navigates by car (needs Shizuku; not on foot or by bicycle). A notification pops up to say so and can switch it off for that trip.

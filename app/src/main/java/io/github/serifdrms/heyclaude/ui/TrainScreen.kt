@@ -76,8 +76,11 @@ import io.github.serifdrms.heyclaude.wakeword.TrainingQuality
 import io.github.serifdrms.heyclaude.wakeword.TrainingResult
 import io.github.serifdrms.heyclaude.wakeword.WakeWordEngine
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val SAMPLES = 5
 private const val LEAST_READING_MS = 6_000
@@ -100,7 +103,7 @@ private object Readings {
 }
 
 private enum class Step { PHRASE, SAMPLES, ORDINARY, RESULT }
-private enum class Activity { IDLE, LISTENING, WORKING }
+private enum class Activity { IDLE, LISTENING, WORKING, LEARNING }
 
 /**
  * Teaches the app a phrase in the user's voice: name it, say it five times, then talk normally.
@@ -136,8 +139,11 @@ internal fun TrainScreen(
         if (samples.isNotEmpty()) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
-    /** Feeds what is said to [take] and hands over what it cuts out, until [finish] returns false. */
-    fun listen(take: SpeechTake, finish: (ShortArray) -> Boolean) {
+    /**
+     * Feeds what is said to [take] and hands over what it cuts out, until [finish] returns false.
+     * [after] runs once the microphone is closed.
+     */
+    fun listen(take: SpeechTake, after: suspend () -> Unit = {}, finish: (ShortArray) -> Boolean) {
         if (activity != Activity.IDLE) return
         activity = Activity.LISTENING
         problem = null
@@ -159,6 +165,7 @@ internal fun TrainScreen(
                         else -> true
                     }
                 }
+                after()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -191,12 +198,27 @@ internal fun TrainScreen(
     fun recordReading() {
         val recorded = samples.toList()
         val name = phrase.trim()
-        listen(readingTake()) { clip ->
-            val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
-            if (step != Step.ORDINARY) return@listen false // Gone back in the meantime.
-            // The first second still contains the extractor's padding.
-            result = PersonalTrainer.train(name, recorded, features.copyOfRange(12, features.size))
+        var heard: ShortArray? = null
+        suspend fun learn() {
+            val clip = heard ?: return
+            activity = Activity.LEARNING
+            level = 0f
+            progress = 0f
+            val learned = withContext(Dispatchers.Default) {
+                val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
+                // The first second still contains the extractor's padding.
+                val trained = PersonalTrainer.train(name, recorded, features.copyOfRange(12, features.size))
+                val model = WakeWordEngine.withMusic(context, trained.model, recorded, clip) {
+                    ensureActive() // Gone back in the meantime.
+                    progress = it
+                }
+                TrainingResult(model, trained.quality)
+            }
+            result = learned
             step = Step.RESULT
+        }
+        listen(readingTake(), ::learn) { clip ->
+            heard = clip
             false
         }
     }
@@ -486,11 +508,12 @@ private fun RecorderPanel(
                     Activity.IDLE -> stringResource(R.string.train_idle)
                     Activity.LISTENING -> prompt
                     Activity.WORKING -> stringResource(R.string.train_working)
+                    Activity.LEARNING -> stringResource(R.string.train_learning)
                 },
                 style = MaterialTheme.typography.headlineSmall,
             )
         }
         Meter(R.string.train_level, level)
-        if (progress != null) Meter(R.string.train_time, progress)
+        if (progress != null) Meter(if (activity == Activity.LEARNING) R.string.train_progress else R.string.train_time, progress)
     }
 }

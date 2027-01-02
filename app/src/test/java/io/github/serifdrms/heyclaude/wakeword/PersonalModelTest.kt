@@ -21,7 +21,7 @@ class PersonalModelTest {
         Array(size) { row -> FloatArray(this[row].size) { this[row][it] + random.nextFloat() * 0.2f } }
 
     private val said = rows(10)
-    private val trained = PersonalTrainer.train("Ciao", List(5) { PhraseSample(said.again(), 0..9) }, rows(60))
+    private val trained = PersonalTrainer.train("Ciao", List(5) { PhraseSample(said.again(), 0..9, ShortArray(0), 0..0) }, rows(60))
 
     @Test
     fun knowsThePhraseFromOtherSpeech() {
@@ -37,7 +37,7 @@ class PersonalModelTest {
         val live = rows(6) + said.again()
         assertEquals("Ciao", loaded.phrase)
         assertEquals(trained.model.score(live), loaded.score(live), 0f)
-        assertEquals("Ciao", PersonalModel.readPhrase(DataInputStream(ByteArrayInputStream(bytes))))
+        assertEquals("Ciao" to false, PersonalModel.readHead(DataInputStream(ByteArrayInputStream(bytes))))
     }
 
     @Test

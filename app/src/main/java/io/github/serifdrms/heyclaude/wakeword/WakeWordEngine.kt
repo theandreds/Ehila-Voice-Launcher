@@ -4,6 +4,7 @@ package io.github.serifdrms.heyclaude.wakeword
 import ai.onnxruntime.OrtEnvironment
 import android.content.Context
 import android.util.Log
+import java.io.DataInputStream
 import java.io.FileNotFoundException
 import java.security.MessageDigest
 
@@ -32,7 +33,7 @@ class WakeWordEngine private constructor(
         private const val COMMAND_THRESHOLD = 0.6f
 
         // Over music more commands are missed; any lower and similar sentences set them off too often.
-        private const val COMMAND_CAR_THRESHOLD = 0.5f
+        private const val COMMAND_CAR_THRESHOLD = 0.45f
 
         /**
          * [activeId] picks a trained phrase; anything unknown falls back to the bundled model.
@@ -83,6 +84,14 @@ class WakeWordEngine private constructor(
                 loaded.forEach { it.close() }
                 throw e
             }
+        }
+
+        /** Teaches [model] to know its phrase over music, too. Takes some seconds; see [ClassifierTrainer]. */
+        fun withMusic(
+            context: Context, model: PersonalModel, samples: List<PhraseSample>, reading: ShortArray, onStep: (Float) -> Unit,
+        ): PersonalModel = withExtractor(context) { extractor ->
+            val background = Background.read(DataInputStream(readVerified(context, ModelCatalog.background).inputStream()))
+            model.with(ClassifierTrainer(background, extractor::embed, onStep).train(model, samples, reading))
         }
 
         /** Runs [block] with the feature models only, for voice training. */

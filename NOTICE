@@ -24,6 +24,11 @@ Wake word model
   Attribution-NonCommercial-ShareAlike 4.0 International license
   (https://creativecommons.org/licenses/by-nc-sa/4.0/), not under Apache-2.0.
 
+Examples for training phrases
+  app/src/main/assets/models/background.bin
+  Embeddings of speech made with SVOX Pico (Apache License, Version 2.0) and CMU Flite
+  (BSD-like license), and of made-up music. docs/tools/make_background.py makes the file.
+
 Shizuku API (https://github.com/RikkaApps/Shizuku-API)
   Copyright (c) 2021 RikkaW. Licensed under the MIT License.
 

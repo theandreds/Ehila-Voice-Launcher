@@ -19,7 +19,7 @@ Android lets you set Claude as your default digital assistant, but the only way 
 - ✨ **You see that it heard you.** The edge of the screen lights up, above any app, and can stay lit while you speak to Claude.
 - 🔔 **You hear it too.** A short sound in car mode, when you can't look at the screen. Always or never, if you prefer.
 - 🧭 **Voice commands.** Start the way home in Google Maps, play music in Spotify, or open the phone app. Add up to three of your own, each opening an app you choose.
-- 🚗 **Car mode.** Hears you over loud music. One tap on the home page, or by itself while Google Maps navigates by car.
+- 🚗 **Car mode.** Hears you over loud music. One tap on the home page, or by itself while the phone is connected to your car's Bluetooth.
 - 🎵 **Music in the car.** If you like, Spotify starts playing when the phone connects to your car's Bluetooth.
 - 🕙 **Listens when you want.** Only at certain hours, or only while the phone is in use.
 - 🔋 **Light.** The neural networks rest while the room is quiet, and the app steps aside whenever another app needs the microphone.
@@ -75,7 +75,7 @@ Detection uses the [openWakeWord](https://github.com/dscripka/openWakeWord) mode
 2. The last 76 mel frames are turned into a 96-dimensional speech embedding by Google's speech embedding model.
 3. The wake word model scores the last 16 embeddings (about 1.3 seconds of speech). A detection needs **two consecutive chunks** above the threshold, which filters out most one-off spikes from TV or music.
 
-A phrase you train yourself skips the third step. The app keeps the embeddings of your recordings and compares live speech to them with dynamic time warping ([`PersonalModel.kt`](app/src/main/java/io/github/serifdrms/heyclaude/wakeword/PersonalModel.kt)).
+A phrase you train yourself skips the third step. The app keeps the embeddings of your recordings and compares live speech to them with dynamic time warping ([`PersonalModel.kt`](app/src/main/java/io/github/serifdrms/heyclaude/wakeword/PersonalModel.kt)). A small classifier, trained on the phone right after the recording, does the same for speech that music partly covers ([`PhraseClassifier.kt`](app/src/main/java/io/github/serifdrms/heyclaude/wakeword/PhraseClassifier.kt)).
 
 The Kotlin pipeline was checked against the reference Python implementation of openWakeWord on its test recordings and produces **bit-identical scores**.
 
@@ -99,8 +99,8 @@ Regular apps aren't allowed to inject key events, though. That's where **[Shizuk
 How this app uses it:
 
 - **Where:** [`shizuku/AssistKeyService.kt`](app/src/main/java/io/github/serifdrms/heyclaude/shizuku/AssistKeyService.kt) runs in a separate process that Shizuku starts. [`shizuku/ShizukuBridge.kt`](app/src/main/java/io/github/serifdrms/heyclaude/shizuku/ShizukuBridge.kt) tracks Shizuku's state, asks for permission and talks to that process.
-- **What:** a short list of fixed actions, all in [`IAssistKeyService.aidl`](app/src/main/aidl/io/github/serifdrms/heyclaude/shizuku/IAssistKeyService.aidl): press the assistant key, turn the screen on, show the unlock prompt, start the app's own listening service, add or remove its own Quick Settings tile, tell whether Google Maps is navigating, and whether by car. For the last one it searches Maps' own status report, only while Maps navigates. That report also describes Maps' screen and position; the helper passes on nothing but the answer. None of them takes a command or any text, so the helper can't be used to run anything else.
-- **When:** at the moment a phrase is recognised, every ten seconds while listening with the screen on, or every half minute during a trip, if the car mode is automatic, when you use the test button or the tile, and once after a reboot.
+- **What:** a short list of fixed actions, all in [`IAssistKeyService.aidl`](app/src/main/aidl/io/github/serifdrms/heyclaude/shizuku/IAssistKeyService.aidl): press the assistant key, turn the screen on, show the unlock prompt, start the app's own listening service, add or remove its own Quick Settings tile, and tell whether Google Maps is navigating. None of them takes a command or any text, so the helper can't be used to run anything else.
+- **When:** at the moment a phrase is recognised, when you use the test button or the tile, and once after a reboot.
 
 Integration follows the official [Shizuku-API](https://github.com/RikkaApps/Shizuku-API) guide, using a `UserService` rather than the deprecated `newProcess`.
 
@@ -169,19 +169,19 @@ They also need **Display over other apps**, because Android otherwise keeps an a
 ## Tuning
 
 - **Sensitivity** (Home page). Slide the ruler below the microphone towards **Reacts more easily** if you have to repeat yourself, towards **Stricter** if Claude opens by itself. A tap beside the needle moves it by one level, and a dot marks the recommended one. **Try it**, on the Voice page, shows whether you were understood, without opening Claude.
-- **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. With Shizuku it comes on by itself while Google Maps navigates by car, not on foot or by bicycle, and goes off when the navigation ends; **Settings → Car mode** turns that off. Switched on by hand, it stays on until you switch it off.
-- **Music when I connect to the car** (Settings → Car mode). Pick your car among the paired Bluetooth devices: whenever the phone connects to it, Spotify opens and presses play. Nothing starts during a call, and what is already playing isn't interrupted. It needs **Nearby devices** and **Display over other apps**, but neither Shizuku nor that the app is listening. While the phone is locked, Spotify opens behind the lock screen.
-- **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider.
+- **Car mode** (Home page). For loud music, such as a car radio. It listens at the most sensitive setting, for the voice commands too, so it also opens by itself more easily. It comes on by itself when the phone connects to your car by Bluetooth and goes off when it disconnects: pick your car under **Settings → Car mode**, where you can also turn that off. The app has to be listening already, because Android doesn't let it open the microphone by itself. Switched on by hand, it stays on until you switch it off.
+- **Music when I connect to the car** (Settings → Car mode). Whenever the phone connects to the car you picked, Spotify opens and presses play. Nothing starts during a call, and what is already playing isn't interrupted. It needs **Nearby devices** and **Display over other apps**, but neither Shizuku nor that the app is listening. While the phone is locked, Spotify opens behind the lock screen.
+- **Training** (Voice page). The bundled "Hey Claude" recognises English accents best. Training it with your own voice helps more than any slider. At the end the app lays made-up music over your recordings, on the phone, and learns to know the phrase under it, too. Phrases recorded before 0.9.0 have to be recorded again for that.
 - **Pause after opening Claude** (Settings → Behaviour). The minimum time listening stays off after a detection. It also stays off for as long as another app is using the microphone.
 
 ## Privacy and security
 
 - **No network access.** The manifest strips `INTERNET` and `ACCESS_NETWORK_STATE`, even if a dependency asks for them. Audio can't leave the phone through this app.
-- **Nothing is recorded.** At most the last second of audio is kept in memory. It is never written to disk or logged. Training keeps only the embeddings of your phrase, not the recordings.
+- **Nothing is recorded.** At most the last second of audio is kept in memory. It is never written to disk or logged. Training keeps only the embeddings of your phrase and what was learned from them, not the recordings.
 - **Never unlocks the phone.** Heard while locked, it shows Android's own unlock prompt and waits for you.
 - **Steps aside for other apps.** The app doesn't reopen the microphone while any other app is recording. Android only reports that some recording is active; the app never learns which app it is or what it hears.
-- **No screen access.** No accessibility service. The edge light only draws above other apps; touches go through it. The app can't see what's on screen. The one exception is the automatic car mode: to learn whether Maps navigates by car, the Shizuku helper searches a status report that also describes Maps' screen, and keeps only that answer. Switch it off under **Settings → Car mode** to avoid it.
-- **Bluetooth only for the car.** With **Music when I connect to the car**, the app reads the list of paired devices to let you choose, and remembers the one you picked on the phone: it isn't logged and isn't part of a backup. It never searches for devices or connects to any.
+- **No screen access.** No accessibility service. The edge light only draws above other apps; touches go through it. The app can't see what's on screen.
+- **Bluetooth only for the car.** Under **Settings → Car mode** the app reads the list of paired devices to let you choose yours, and remembers the one you picked on the phone: it isn't logged and isn't part of a backup. It never searches for devices or connects to any.
 - **Narrow privileged code.** The only code running with Shizuku's rights is the list of fixed actions described above.
 - **Pinned models.** Every bundled model is checked against a SHA-256 hash before it's loaded.
 - **Minimal surface.** Apart from the launcher screen, everything exported is behind a permission that only the system or `adb` holds: the listening service (`DUMP`), the tile and Shizuku's provider. The one receiver without such a permission is for Bluetooth connections, a message only Android itself can send. Android's automatic backups are disabled; the backup in the settings is a file you save yourself.
