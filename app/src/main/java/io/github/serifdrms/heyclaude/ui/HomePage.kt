@@ -2,6 +2,7 @@ package io.github.serifdrms.heyclaude.ui
 
 import android.Manifest
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -287,18 +288,23 @@ private val Problems = setOf(
 )
 
 @Composable
-internal fun resultText(result: LaunchResult?, command: VoiceCommand? = null): String = stringResource(
+internal fun resultText(result: LaunchResult?, command: VoiceCommand? = null): String {
+    val app = command?.ownApp()
+    val texts = command?.textsFor(app)
+    return stringResource(resultTextId(result, texts), app?.subject.orEmpty())
+}
+
+@StringRes
+private fun resultTextId(result: LaunchResult?, texts: CommandTexts?): Int =
     when (result) {
-        null -> command?.texts?.opening ?: R.string.result_opening
+        null -> texts?.opening ?: R.string.result_opening
         LaunchResult.OPENED_VOICE -> R.string.result_voice
         LaunchResult.OPENED_TEXT -> R.string.result_text
-        LaunchResult.WAITING_FOR_UNLOCK -> command?.texts?.waiting ?: R.string.result_waiting
+        LaunchResult.WAITING_FOR_UNLOCK -> texts?.waiting ?: R.string.result_waiting
         LaunchResult.NOT_UNLOCKED -> R.string.result_not_unlocked
         LaunchResult.FAILED -> R.string.result_failed
-        LaunchResult.COMMAND_DONE -> command?.texts?.done ?: R.string.result_opening
+        LaunchResult.COMMAND_DONE -> texts?.done ?: R.string.result_opening
         LaunchResult.COMMAND_ALREADY -> R.string.home_already
         LaunchResult.COMMAND_NO_APP -> R.string.command_no_app
         LaunchResult.COMMAND_NOT_ALLOWED -> R.string.command_not_allowed
-    },
-    command?.appName().orEmpty(),
-)
+    }

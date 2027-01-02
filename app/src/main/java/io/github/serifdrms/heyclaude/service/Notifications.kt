@@ -111,7 +111,7 @@ object Notifications {
 
     fun hideReminder(context: Context) = context.notifications.cancel(RESUME_ID)
 
-    /** The car mode is on because of Google Maps. Swiping this away leaves it on; the button doesn't. */
+    /** The car mode is on because the phone is connected to the car. Swiping this away leaves it on; the button doesn't. */
     fun showCar(context: Context) = context.notifications.notify(
         CAR_ID,
         builder(context, CAR_CHANNEL)

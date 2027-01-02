@@ -71,6 +71,9 @@ object ListenerState {
 
     @Volatile var test: PhraseTest? = null
 
+    /** A message is being dictated, which needs the microphone to itself. */
+    @Volatile var dictating = false
+
     /**
      * Until this moment (elapsedRealtime) a match is ignored. The phrase still scores high for a
      * few chunks after a trial has ended, which used to open Claude.

@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import io.github.serifdrms.heyclaude.ui.theme.LocalLook
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.abs
@@ -34,6 +35,18 @@ private const val STEP_SECONDS = 0.022f
 /** Where the meter's scale goes from a quiet room to somebody speaking, and how far up a voice is. */
 private const val QUIET = 0.25f
 private const val SPEECH = 0.5f
+
+/** How faint the music is, and over how much of the way to the sides it turns into the voice. */
+private const val MUSIC_ALPHA = 0.32f
+private const val KNOWN_EDGE = 0.6f
+
+/** The height of a bar as music: slow swells that wander across, each bar a little different. */
+private fun music(bar: Int, time: Float): Float {
+    val swells = 0.5f + 0.3f * sin(bar * 0.55f - time * 1.3f) + 0.2f * sin(bar * 0.21f + time * 0.8f)
+    return 0.05f + 0.2f * swells * (0.55f + 0.45f * sin(bar * 2.3f + time * 1.1f))
+}
+
+private fun smooth(value: Float): Float = value.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
 
 /** What moves the bars: time, and the voice running from the middle outward. */
 private class Wave {
@@ -57,9 +70,14 @@ private class Wave {
  * runs out into the colours of the theme. It always breathes a little, and what
  * the microphone hears runs through it from the middle to the sides. It rests while it is out of
  * sight and when the phone's animations are turned off.
+ *
+ * While the app learns the voice, [learned] goes from 0 to 1: at first the same bars are faint music
+ * in the background, and the print gathers out of it from the middle.
  */
 @Composable
-internal fun VoicePrint(phrase: String, loudness: State<Float>, modifier: Modifier = Modifier) {
+internal fun VoicePrint(
+    phrase: String, loudness: State<Float>, modifier: Modifier = Modifier, learned: () -> Float = { 1f },
+) {
     val look = LocalLook.current
     val (start, end) = lineAccent()
     // White like the button below it; on a light page, where white would vanish, the same dark tone as there.
@@ -75,7 +93,8 @@ internal fun VoicePrint(phrase: String, loudness: State<Float>, modifier: Modifi
     }
     Canvas(modifier.onVisibilityChanged { visible = it }.fillMaxWidth().height(112.dp)) {
         val time = wave.time
-        softLight(look.accentStart, 0.4f + 0.4f * wave.voice(0), center, size.width * (0.42f + 0.06f * wave.voice(0)))
+        val part = learned()
+        softLight(look.accentStart, (0.4f + 0.4f * wave.voice(0)) * (0.3f + 0.7f * part), center, size.width * (0.42f + 0.06f * wave.voice(0)))
         for (i in 0..2 * SIDE) {
             val at = i / (2f * SIDE)
             val x = size.width * (0.06f + 0.88f * at)
@@ -87,11 +106,14 @@ internal fun VoicePrint(phrase: String, loudness: State<Float>, modifier: Modifi
             val breath = sin(time * 2.1f - distance * 0.42f)
             val flicker = 0.5f + 0.5f * sin(time * 11f + i * 2.4f)
             val voice = wave.voice(distance) * (0.3f + 0.7f * swell)
-            val height = 0.055f + 0.4f * swell * shape * (0.78f + 0.24f * breath) + voice * (0.1f + 0.2f * flicker)
+            val print = 0.055f + 0.4f * swell * shape * (0.78f + 0.24f * breath) + voice * (0.1f + 0.2f * flicker)
+            // The voice comes out of the music in the middle first.
+            val known = smooth((part * (1 + KNOWN_EDGE) - distance / SIDE.toFloat()) / KNOWN_EDGE)
+            val height = lerp(music(i, time), print, known)
             val half = size.height * height.coerceAtMost(0.48f)
             drawLine(
                 lerp(core, if (i < SIDE) start else end, tint)
-                    .copy(alpha = (0.55f + 0.45f * swell + 0.3f * voice).coerceAtMost(1f)),
+                    .copy(alpha = lerp(MUSIC_ALPHA, (0.55f + 0.45f * swell + 0.3f * voice).coerceAtMost(1f), known)),
                 Offset(x, center.y - half),
                 Offset(x, center.y + half),
                 strokeWidth = 2.dp.toPx(),

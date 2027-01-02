@@ -138,6 +138,7 @@
     <string name="group_phrase">La tua frase</string>
     <string name="phrase_bundled_desc">Inclusa. Funziona meglio con accento inglese.</string>
     <string name="phrase_personal_desc">Addestrata sulla tua voce</string>
+    <string name="phrase_dated">Registrala di nuovo: con la musica la sentirò molto meglio.</string>
     <string name="phrase_delete">Elimina «%1$s»</string>
     <string name="phrase_delete_question">Eliminare «%1$s»?</string>
     <string name="phrase_delete_text">Per riaverla dovresti addestrarla di nuovo.</string>
@@ -152,9 +153,8 @@
     <string name="car_title">Modalità auto</string>
     <string name="car_desc">Un tocco e ti sento anche con la musica alta.</string>
     <string name="car_on_desc">Ti sento anche con la musica alta. Claude può aprirsi da solo più spesso: spegnila quando scendi.</string>
-    <string name="car_auto_title">Automatica con Google Maps</string>
-    <string name="car_auto_desc">Si accende quando Maps naviga in auto, non a piedi o in bici, e si spegne alla fine.</string>
-    <string name="car_auto_needs_shizuku">Serve Shizuku, per vedere quando Maps sta navigando.</string>
+    <string name="car_auto_title">Automatica con il Bluetooth dell\'auto</string>
+    <string name="car_auto_desc">Si accende quando il telefono si collega alla tua auto e si spegne quando si scollega. Devo essere già in ascolto.</string>
     <string name="car_music_title">Musica quando salgo in auto</string>
     <string name="car_music_desc">Quando il telefono si collega al Bluetooth dell\'auto, Spotify si apre e la musica parte.</string>
     <string name="car_music_with">Quando il telefono si collega a “%1$s”, Spotify si apre e la musica parte.</string>
@@ -167,7 +167,7 @@
     <string name="setup_nearby">Dispositivi nelle vicinanze</string>
     <string name="setup_nearby_desc">Mi permette di vedere quando il telefono si collega all\'auto.</string>
     <string name="car_notification_title">Modalità auto accesa</string>
-    <string name="car_notification_text">Google Maps sta navigando. Si spegne da sola a fine viaggio.</string>
+    <string name="car_notification_text">Collegata alla tua auto. Si spegne da sola quando scendi.</string>
     <string name="car_turn_off">Spegni</string>
 
     <!-- Voice page: trying the phrase. -->
@@ -213,8 +213,10 @@
     <string name="train_record_ordinary">Inizia a leggere</string>
     <string name="train_idle">Quando vuoi</string>
     <string name="train_working">Un momento…</string>
+    <string name="train_learning_title">Sto imparando la tua voce</string>
+    <string name="train_learning">Ora non devi più parlare. Metto della musica inventata sotto le tue registrazioni, così ti riconosco anche quando è alta. Ci vuole qualche secondo.</string>
     <string name="train_level">Volume</string>
-    <string name="train_time">Voce raccolta</string>
+    <string name="train_time">Testo letto</string>
     <string name="train_good_title">Ottimo risultato</string>
     <string name="train_good_desc">La frase si distingue bene dal tuo parlato normale.</string>
     <string name="train_fair_title">Risultato discreto</string>
@@ -339,6 +341,41 @@
     <string name="own_remove_question">Rimuovere “%1$s”?</string>
     <string name="own_remove_text">Si elimina anche la tua registrazione.</string>
     <string name="own_remove_confirm">Rimuovi</string>
+    <string name="whatsapp_phrase">Scrivi su WhatsApp</string>
+    <string name="whatsapp_desc">Di\' “%1$s”, poi detta il messaggio. Si apre la chat e il testo è già pronto: lo rileggi e premi invio.</string>
+    <string name="whatsapp_todo">Scegli a chi scrivere</string>
+    <string name="whatsapp_who">A chi vuoi scrivere?</string>
+    <string name="whatsapp_who_desc">Scegli una persona dalla rubrica. Ehilà non vede le altre.</string>
+    <string name="chat_phrase">Scrivi a %1$s</string>
+    <string name="chat_brief">Detti un messaggio WhatsApp</string>
+    <string name="chat_desc">Di\' “%1$s”, poi detta il messaggio. Si apre la chat con %2$s e il testo è già pronto: lo rileggi e premi invio.</string>
+    <string name="chat_opening">Preparati a dettare…</string>
+    <string name="chat_started">Pronto per il tuo messaggio a %1$s.</string>
+    <string name="chat_waiting">Sblocca, poi detta il messaggio per %1$s.</string>
+    <string name="chat_question">Che cosa deve fare il comando?</string>
+    <string name="chat_question_desc">Posso scrivere quello che detti a una persona. Lo rileggi in WhatsApp e lo invii tu.</string>
+    <string name="chat_write">Scrivi a una persona</string>
+    <string name="chat_only_open">Apri %1$s e basta</string>
+    <string name="chat_choose">Scegli</string>
+    <string name="chat_change">Cambia</string>
+    <string name="chat_todo">Scegli di nuovo la persona</string>
+    <string name="chat_language">In quale lingua detterai?</string>
+    <string name="chat_language_desc">Per i messaggi a questa persona</string>
+    <string name="chat_language_todo">Scegli la lingua</string>
+    <string name="chat_lost">I numeri di telefono non entrano nel backup. Scegli di nuovo la persona.</string>
+    <string name="chat_bad_number">Nella rubrica aggiungi il prefisso del paese a questo numero, per esempio +39, poi sceglilo di nuovo.</string>
+    <string name="chat_no_contacts">Non riesco ad aprire la rubrica. Installa un\'app per i contatti o riattivala.</string>
+    <string name="dictation_title">Messaggio per %1$s</string>
+    <string name="dictation_desc">Quando smetti di parlare si apre la chat con il testo. Non parte niente finché non premi invio.</string>
+    <string name="dictation_languages">Parli un\'altra lingua? Toccala e ricomincia.</string>
+    <string name="dictation_speak">Parla ora…</string>
+    <string name="dictation_done">Fatto</string>
+    <string name="dictation_again">Riprova</string>
+    <string name="dictation_without">Apri la chat senza testo</string>
+    <string name="dictation_quiet">Non ho sentito niente. Riprova un po\' più vicino al telefono.</string>
+    <string name="dictation_failed">Non ha funzionato. Riprova, oppure scrivi il messaggio nella chat.</string>
+    <string name="dictation_language">Android deve ancora scaricare la tua lingua per la dettatura. Collegati al Wi-Fi e riprova tra qualche minuto.</string>
+    <string name="dictation_unavailable">Questo telefono non sa trascrivere la tua lingua senza internet. Puoi scrivere o dettare nella chat con la tastiera.</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">Ascolto</string>

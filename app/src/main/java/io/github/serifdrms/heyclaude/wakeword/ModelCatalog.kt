@@ -30,6 +30,12 @@ object ModelCatalog {
         sha256 = "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
     )
 
+    // Not a model but examples for training phrases, from docs/tools/make_background.py.
+    val background = ModelAsset(
+        path = "models/background.bin",
+        sha256 = "436d9724adffd8005ce98ea9274218bea1092e8ad5461d9345076553a9642488",
+    )
+
     val wakeWords = listOf(
         // Trained with the openWakeWord automatic training pipeline on synthetic speech.
         // Licensed CC BY-NC-SA 4.0 because its negative training data is; see NOTICE.

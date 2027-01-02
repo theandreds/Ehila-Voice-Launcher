@@ -16,12 +16,12 @@ import androidx.compose.ui.res.stringResource
 import io.github.serifdrms.heyclaude.R
 import java.util.Locale
 
-private class Language(val tag: String, val name: String) {
+internal class Language(val tag: String, val name: String) {
     val code = tag.substringBefore('-')
 }
 
 /** Each language under its own name, so everyone can find theirs. Keep in step with locales_config.xml. */
-private val Languages = listOf(
+internal val Languages = listOf(
     Language("en", "English"),
     Language("it", "Italiano"),
     Language("es", "Español"),

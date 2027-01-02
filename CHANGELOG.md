@@ -2,6 +2,16 @@
 
 Versions from 0.5.0 on are the modified version by andreds. Everything up to 0.3.1 is the original by serifdrms.
 
+## 0.9.0
+
+- Hears trained phrases and voice commands much better over music, and a little better without. After you have recorded a phrase, the app lays made-up music over the recordings and learns to know it under that, too, in a few seconds and on the phone. Phrases recorded before have to be recorded again for this; the app says so next to them.
+- In car mode voice commands are accepted with a less exact match than before. Sentences that sound alike set them off more often, too.
+- Car mode comes on by itself when the phone connects to the Bluetooth of your car and goes off when it disconnects. This replaces Google Maps, which could also be open outside the car, and no longer needs Shizuku. The app has to be listening already. The permission and the choice of your car are part of this switch in Settings → Car mode, and it stays off while one of them is missing. The music uses the same car.
+- The Shizuku helper no longer reads how Google Maps navigates.
+- A new voice command, **Write on WhatsApp**, next to the way home, the music and the phone. Choose a person and record your phrase: say, for example, "Write to Marco", dictate, and the chat opens with the text ready. You read it and press send; the app never sends anything itself. For more people, use **Add a command → WhatsApp → Write to a person**. The speech is taken down by Android's own recogniser on the phone, never by one on the internet, which needs Android 12 or newer; where it is missing, the chat opens without a text. The language you dictate in is chosen for each person and needn't be the phone's. While the phone is locked, it waits until you unlock it. The phone number isn't logged and isn't part of a backup, so after restoring one the person has to be chosen again.
+- While you read the text in the voice training aloud, colour flows through it as you go, and the bar follows the text instead of being full after six seconds. The app goes by your voice and your pauses, so it can be a word or two off. Stopping for a moment in the middle of the text no longer ends the recording.
+- What the app does after that, learning your voice with music over it, has a page of its own: the thin lines of the Voice page, at first faint like music in the background, gather into the print of your phrase, instead of the volume of a microphone that is already off.
+
 ## 0.8.0
 
 - Car mode, on the home page: hears the phrase and the voice commands over loud music by accepting a less exact match. Switched on and off by hand, or by itself while Google Maps navigates by car (needs Shizuku; not on foot or by bicycle). A notification pops up to say so and can switch it off for that trip.

@@ -70,6 +70,16 @@
             android:foregroundServiceType="microphone"
             android:permission="android.permission.DUMP" />
 
+        <!-- Takes down a message after the command for it. Only the app itself can open it. -->
+        <activity
+            android:name=".dictation.DictationActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Ehila.Overlay" />
+
         <service
             android:name=".service.ListenTile"
             android:exported="true"

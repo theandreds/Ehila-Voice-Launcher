@@ -136,6 +136,7 @@
     <string name="group_phrase">你的唤醒词</string>
     <string name="phrase_bundled_desc">内置。英语口音效果最佳。</string>
     <string name="phrase_personal_desc">已用你的声音训练</string>
+    <string name="phrase_dated">重新录一次，有音乐时我会听得更清楚。</string>
     <string name="phrase_delete">删除“%1$s”</string>
     <string name="phrase_delete_question">删除“%1$s”？</string>
     <string name="phrase_delete_text">如需恢复，你得重新训练。</string>
@@ -150,9 +151,8 @@
     <string name="car_title">车载模式</string>
     <string name="car_desc">点按一下，音乐声大时我也能听到你。</string>
     <string name="car_on_desc">音乐声大时我也能听到你。Claude 可能更常自行打开，下车后请关闭。</string>
-    <string name="car_auto_title">随 Google 地图自动开启</string>
-    <string name="car_auto_desc">地图驾车导航时开启，步行或骑行时不开启，导航结束后关闭。</string>
-    <string name="car_auto_needs_shizuku">需要 Shizuku 才能得知地图是否在导航。</string>
+    <string name="car_auto_title">随车载蓝牙自动开启</string>
+    <string name="car_auto_desc">手机连接到你的车时开启，断开时关闭。需要我已经在聆听。</string>
     <string name="car_music_title">上车自动播放音乐</string>
     <string name="car_music_desc">手机连接到车载蓝牙时，自动打开 Spotify 并播放音乐。</string>
     <string name="car_music_with">手机连接到“%1$s”时，自动打开 Spotify 并播放音乐。</string>
@@ -165,7 +165,7 @@
     <string name="setup_nearby">附近的设备</string>
     <string name="setup_nearby_desc">让我知道手机何时连接到你的车。</string>
     <string name="car_notification_title">车载模式已开启</string>
-    <string name="car_notification_text">Google 地图正在导航，行程结束后会自动关闭。</string>
+    <string name="car_notification_text">已连接到你的车，下车后会自动关闭。</string>
     <string name="car_turn_off">关闭</string>
 
     <!-- Voice page: trying the phrase. -->
@@ -211,8 +211,10 @@
     <string name="train_record_ordinary">开始朗读</string>
     <string name="train_idle">准备好就开始</string>
     <string name="train_working">请稍候…</string>
+    <string name="train_learning_title">我正在学习你的声音</string>
+    <string name="train_learning">现在不用再说话了。我会在你的录音中加入虚构的音乐，这样音乐很响时也能认出你，只需几秒钟。</string>
     <string name="train_level">音量</string>
-    <string name="train_time">已收集的语音</string>
+    <string name="train_time">已读文字</string>
     <string name="train_good_title">效果很好</string>
     <string name="train_good_desc">唤醒词与你平常说话区分明显。</string>
     <string name="train_fair_title">效果尚可</string>
@@ -337,6 +339,41 @@
     <string name="own_remove_question">移除“%1$s”？</string>
     <string name="own_remove_text">你的录音也会一并删除。</string>
     <string name="own_remove_confirm">移除</string>
+    <string name="whatsapp_phrase">用 WhatsApp 发消息</string>
+    <string name="whatsapp_desc">说“%1$s”，然后口述消息。聊天会打开，文字已经填好：你看过后再点发送。</string>
+    <string name="whatsapp_todo">选择要发给谁</string>
+    <string name="whatsapp_who">你想发给谁？</string>
+    <string name="whatsapp_who_desc">从通讯录中选择一个人。Ehilà 看不到其他联系人。</string>
+    <string name="chat_phrase">发消息给%1$s</string>
+    <string name="chat_brief">口述一条 WhatsApp 消息</string>
+    <string name="chat_desc">说“%1$s”，然后口述消息。与%2$s的聊天会打开，文字已经填好：你看过后再点发送。</string>
+    <string name="chat_opening">准备口述…</string>
+    <string name="chat_started">可以口述给%1$s的消息了。</string>
+    <string name="chat_waiting">解锁后即可口述给%1$s的消息。</string>
+    <string name="chat_question">这条指令要做什么？</string>
+    <string name="chat_question_desc">我可以把你对某个人说的话写下来。你在 WhatsApp 里看过后自己发送。</string>
+    <string name="chat_write">给某个人写消息</string>
+    <string name="chat_only_open">只打开%1$s</string>
+    <string name="chat_choose">选择</string>
+    <string name="chat_change">更改</string>
+    <string name="chat_todo">请重新选择联系人</string>
+    <string name="chat_language">你要用哪种语言口述？</string>
+    <string name="chat_language_desc">用于发给此人的消息</string>
+    <string name="chat_language_todo">选择语言</string>
+    <string name="chat_lost">备份中不含电话号码。请重新选择联系人。</string>
+    <string name="chat_bad_number">请在通讯录中为这个号码加上国家代码，例如 +86，然后重新选择。</string>
+    <string name="chat_no_contacts">无法打开通讯录。请安装通讯录应用，或重新启用它。</string>
+    <string name="dictation_title">给%1$s的消息</string>
+    <string name="dictation_desc">你说完后，聊天会打开并填好文字。在你点发送之前，什么都不会发出。</string>
+    <string name="dictation_languages">说的是另一种语言？点选它，然后重新说。</string>
+    <string name="dictation_speak">请说话…</string>
+    <string name="dictation_done">完成</string>
+    <string name="dictation_again">重试</string>
+    <string name="dictation_without">打开聊天，不填文字</string>
+    <string name="dictation_quiet">我什么也没听到。请离手机近一点再试。</string>
+    <string name="dictation_failed">没有成功。请重试，或直接在聊天中输入消息。</string>
+    <string name="dictation_language">Android 还需要下载你的语言才能口述。请连接 Wi-Fi，过几分钟再试。</string>
+    <string name="dictation_unavailable">这部手机无法在不联网的情况下转写你的语言。你可以在聊天中用键盘输入或口述。</string>
 
     <!-- Settings: headings, and what each section contains. -->
     <string name="category_listening">聆听</string>

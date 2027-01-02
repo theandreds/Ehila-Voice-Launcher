@@ -36,9 +36,21 @@ enum class SoundMode {
 
 /**
  * An app the user chose for a command of their own, with the name it had then. [icon] is the id of
- * the icon they picked for it, or null for the app's own.
+ * the icon they picked for it, or null for the app's own. With [chat] the command writes to that
+ * person instead of only opening the app.
  */
-data class OwnApp(val packageName: String, val name: String, val icon: String? = null)
+data class OwnApp(val packageName: String, val name: String, val icon: String? = null, val chat: Chat? = null)
+
+/**
+ * A person to write to. [number] is international, digits only, and empty after a backup was restored.
+ * [language] is the tag of the one the user dictates to them in, or null if they haven't said.
+ */
+data class Chat(val name: String, val number: String, val language: String? = null) {
+    val isComplete: Boolean get() = number.isNotEmpty()
+
+    /** Without the number, so that it can't end up in a log. */
+    override fun toString() = "Chat"
+}
 
 /**
  * Everything the user can choose. Cheap to create, so make one wherever it is needed; all of them
@@ -157,7 +169,7 @@ class AppSettings(context: Context) {
     /** Hears the phrase over loud music, such as a car radio, at the price of more false alarms. */
     var carMode by flag(KEY_CAR_MODE, false)
 
-    /** Switch the car mode on by itself while Google Maps navigates by car. */
+    /** Switch the car mode on by itself while the phone is connected to the car. */
     var carAuto by flag(KEY_CAR_AUTO, true)
 
     /** Open Spotify and start the music when the phone connects to the car. */
@@ -207,16 +219,22 @@ class AppSettings(context: Context) {
         if (command == VoiceCommand.HOME) remove(KEY_HOME_STARTED)
     }
 
-    /** The app a command of the user's own opens, or null while that place is free. */
+    /** The app a command of the user's own opens, or null while that place is free. For WhatsApp, null until a person is chosen. */
     fun ownApp(command: VoiceCommand): OwnApp? {
         val app = prefs.getString(appKey(command), null) ?: return null
-        return OwnApp(app, prefs.getString(nameKey(command), null) ?: app, prefs.getString(iconKey(command), null))
+        val chat = prefs.getString(chatKey(command), null)?.let {
+            Chat(it, prefs.getString(numberKey(command), null).orEmpty(), prefs.getString(languageKey(command), null))
+        }
+        return OwnApp(app, prefs.getString(nameKey(command), null) ?: app, prefs.getString(iconKey(command), null), chat)
     }
 
     fun setOwnApp(command: VoiceCommand, app: OwnApp?) = prefs.edit {
         putString(appKey(command), app?.packageName)
         putString(nameKey(command), app?.name)
         putString(iconKey(command), app?.icon)
+        putString(chatKey(command), app?.chat?.name)
+        putString(numberKey(command), app?.chat?.number)
+        putString(languageKey(command), app?.chat?.language)
     }
 
     /** Where home is. Never leaves the phone with a backup, so it is not in [PORTABLE]. */
@@ -238,10 +256,16 @@ class AppSettings(context: Context) {
     private fun appKey(command: VoiceCommand) = command.id + "_app"
     private fun nameKey(command: VoiceCommand) = command.id + "_app_name"
     private fun iconKey(command: VoiceCommand) = command.id + "_app_icon"
+    private fun chatKey(command: VoiceCommand) = command.id + "_chat"
+
+    /** Like the home address, somebody's phone number never leaves the phone with a backup. */
+    private fun numberKey(command: VoiceCommand) = command.id + "_chat_number"
+
+    private fun languageKey(command: VoiceCommand) = command.id + "_dictation"
 
     private val commandKeys
         get() = VoiceCommand.entries.flatMap { listOf(switchKey(it), modeKey(it)) } +
-            VoiceCommand.Own.flatMap { listOf(appKey(it), nameKey(it), iconKey(it)) }
+            VoiceCommand.KeepingApp.flatMap { listOf(appKey(it), nameKey(it), iconKey(it), chatKey(it), languageKey(it)) }
 
     // Backup and reset
 
@@ -278,12 +302,19 @@ class AppSettings(context: Context) {
             (json.opt(switchKey(command)) as? Boolean)?.let { putBoolean(switchKey(command), it) }
             (json.opt(modeKey(command)) as? Number)?.let { putInt(modeKey(command), it.toInt().coerceAtLeast(0)) }
         }
-        for (command in VoiceCommand.Own) {
+        for (command in VoiceCommand.KeepingApp) {
+            if (!json.has(appKey(command))) continue
+            // The number here may belong to somebody else than the restored phrase names.
+            remove(numberKey(command))
+            remove(languageKey(command))
+            remove(chatKey(command))
             val app = json.opt(appKey(command)) as? String ?: continue
             if (!PackageName.matches(app)) continue
             putString(appKey(command), app)
             putString(nameKey(command), (json.opt(nameKey(command)) as? String)?.take(LONGEST_NAME))
             putString(iconKey(command), (json.opt(iconKey(command)) as? String)?.take(LONGEST_NAME))
+            (json.opt(chatKey(command)) as? String)?.let { putString(chatKey(command), it.take(LONGEST_NAME)) }
+            (json.opt(languageKey(command)) as? String)?.takeIf(LanguageTag::matches)?.let { putString(languageKey(command), it) }
         }
     }
 
@@ -292,7 +323,7 @@ class AppSettings(context: Context) {
 
     /** Forgets every choice, so the defaults apply again. Whether to listen is not a setting. */
     fun reset() = prefs.edit {
-        for (key in PORTABLE + commandKeys + CAR_KEYS + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
+        for (key in PORTABLE + commandKeys + VoiceCommand.KeepingApp.map(::numberKey) + CAR_KEYS + KEY_CAR_MODE + KEY_HOME_ADDRESS + KEY_HOME_STARTED) remove(key)
     }
 
     // Properties that are nothing but a saved value
@@ -350,7 +381,7 @@ class AppSettings(context: Context) {
         private val PORTABLE_FLAGS =
             setOf(KEY_AUTO_START, KEY_PHONE_COLORS, KEY_VIBRATE, KEY_LISTEN_LOCKED, KEY_CAR_AUTO, KEY_HOURS, KEY_IDLE)
         private val PORTABLE_THRESHOLDS = setOf(KEY_THRESHOLD_BUNDLED, KEY_THRESHOLD_PERSONAL)
-        private val SENSITIVITY_KEYS = PORTABLE_THRESHOLDS + KEY_CAR_MODE + KEY_CAR_AUTO
+        private val SENSITIVITY_KEYS = PORTABLE_THRESHOLDS + KEY_CAR_MODE + KEY_CAR_AUTO + KEY_CAR_ADDRESS
         private val PAUSE_KEYS = setOf(KEY_HOURS, KEY_HOURS_FROM, KEY_HOURS_UNTIL, KEY_IDLE, KEY_IDLE_MINUTES)
         private val PORTABLE = PORTABLE_FLAGS + PORTABLE_THRESHOLDS + PAUSE_KEYS +
             setOf(KEY_COOLDOWN, KEY_PHRASE, KEY_THEME, KEY_THEME_MODE, KEY_CUSTOM_COLORS, KEY_LAUNCH_METHOD, KEY_SOUND, KEY_GLOW)
@@ -359,6 +390,7 @@ class AppSettings(context: Context) {
         private val CAR_KEYS = setOf(KEY_CAR_MUSIC, KEY_CAR_ADDRESS, KEY_CAR_NAME)
 
         private val PackageName = Regex("""[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+""")
+        private val LanguageTag = Regex("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*")
         private const val LONGEST_NAME = 80
 
         // The model's author found that real voices need a low threshold.

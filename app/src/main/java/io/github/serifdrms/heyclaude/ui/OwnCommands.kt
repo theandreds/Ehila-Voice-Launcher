@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
+import io.github.serifdrms.heyclaude.launch.WhatsApp
 import io.github.serifdrms.heyclaude.settings.OwnApp
 import java.text.Collator
 import kotlinx.coroutines.Dispatchers
@@ -104,9 +106,12 @@ private fun AddCommand(order: Int, onPick: (OwnApp) -> Unit) {
     val line = branchColor()
     val haptics = LocalHapticFeedback.current
     var choosing by rememberSaveable { mutableStateOf(false) }
+    // WhatsApp can do more than open, so there is one more question.
+    var whatsApp by remember { mutableStateOf<OwnApp?>(null) }
+    val chooseContact = rememberContactChoice { chat -> whatsApp = whatsApp?.copy(chat = chat) }
     Column(
         Modifier
-            .centredOnOpening(true.takeIf { choosing })
+            .centredOnOpening((whatsApp ?: true).takeIf { choosing })
             .enter(Entrance.DRAW, order + 1)
             .fillMaxWidth()
             .drawBehind {
@@ -140,13 +145,38 @@ private fun AddCommand(order: Int, onPick: (OwnApp) -> Unit) {
         AnimatedVisibility(choosing, enter = unfold, exit = fold) {
             Box(Modifier.padding(bottom = Space.small)) {
                 Panel {
-                    AppChoice { app ->
-                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        onPick(app)
+                    Swap(whatsApp) { chosen ->
+                        if (chosen == null) {
+                            Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
+                                AppChoice { app ->
+                                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    if (WhatsApp.isIt(app.packageName)) whatsApp = app else onPick(app)
+                                }
+                            }
+                        } else if (chosen.chat != null) {
+                            Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
+                                Label(stringResource(R.string.chat_language), stringResource(R.string.chat_language_desc), icon = R.drawable.ic_line_letters)
+                                LanguageChoices(null) { onPick(chosen.copy(chat = chosen.chat.copy(language = it))) }
+                                PillButton(stringResource(R.string.cancel), { whatsApp = null }, Modifier.fillMaxWidth())
+                            }
+                        } else {
+                            WhatsAppChoice(chosen, onWrite = chooseContact, onOpen = { onPick(chosen) }, onBack = { whatsApp = null })
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** Whether the command writes to a person or only opens the app. */
+@Composable
+private fun WhatsAppChoice(app: OwnApp, onWrite: () -> Unit, onOpen: () -> Unit, onBack: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.large)) {
+        Label(stringResource(R.string.chat_question), stringResource(R.string.chat_question_desc), icon = R.drawable.ic_chat)
+        PillButton(stringResource(R.string.chat_write), onWrite, Modifier.fillMaxWidth(), main = true, icon = R.drawable.ic_people)
+        PillButton(stringResource(R.string.chat_only_open, app.name), onOpen, Modifier.fillMaxWidth())
+        PillButton(stringResource(R.string.cancel), onBack, Modifier.fillMaxWidth())
     }
 }
 

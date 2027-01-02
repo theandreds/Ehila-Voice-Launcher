@@ -16,8 +16,8 @@ android {
         applicationId = "io.github.theandreds.ehila"
         minSdk = 29
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.8.0"
+        versionCode = 13
+        versionName = "0.9.0"
 
         // Real phones only; keeps the APK small.
         ndk {
@@ -53,6 +53,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // For tests that open a screen.
+    testOptions { unitTests { isIncludeAndroidResources = true } }
 
     buildFeatures {
         compose = true

@@ -10,7 +10,7 @@ import kotlin.math.max
  * [leastVoiceMs] is how much voice a take needs before a pause of [pauseMs] can end it.
  * [longestMs] ends it in any case, for example if a fan was switched on. Pure Kotlin.
  */
-class SpeechTake(private val leastVoiceMs: Int, private val pauseMs: Int, private val longestMs: Int) {
+class SpeechTake(private val leastVoiceMs: Int, var pauseMs: Int, private val longestMs: Int) {
 
     private val held = ArrayDeque<ShortArray>()
     private var floor = Float.MAX_VALUE

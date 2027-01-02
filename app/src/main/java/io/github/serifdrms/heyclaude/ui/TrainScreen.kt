@@ -1,5 +1,6 @@
 package io.github.serifdrms.heyclaude.ui
 
+import android.os.Process
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -57,10 +58,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.serifdrms.heyclaude.R
 import io.github.serifdrms.heyclaude.audio.ClipRecorder
+import io.github.serifdrms.heyclaude.audio.ReadingGuide
 import io.github.serifdrms.heyclaude.audio.SpeechTake
 import io.github.serifdrms.heyclaude.audio.loudness
 import io.github.serifdrms.heyclaude.launch.VoiceCommand
@@ -76,18 +81,27 @@ import io.github.serifdrms.heyclaude.wakeword.TrainingQuality
 import io.github.serifdrms.heyclaude.wakeword.TrainingResult
 import io.github.serifdrms.heyclaude.wakeword.WakeWordEngine
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val SAMPLES = 5
 private const val LEAST_READING_MS = 6_000
+private const val READING_PAUSE_MS = 1_200
+
+/** In the first part of the text somebody who stops has more likely lost the line than finished. */
+private const val EARLY_PAUSE_MS = 2_500
+private const val EARLY = 0.6f
 private const val GIVE_UP_MS = 9_000
 
 /** One saying of the phrase, up to the pause after it. */
 private fun phraseTake() = SpeechTake(leastVoiceMs = 480, pauseMs = 640, longestMs = 4_000)
 
 /** A whole reading. The pauses between sentences are shorter than the one at the end. */
-private fun readingTake() = SpeechTake(leastVoiceMs = LEAST_READING_MS, pauseMs = 1_200, longestMs = 40_000)
+private fun readingTake() = SpeechTake(leastVoiceMs = LEAST_READING_MS, pauseMs = EARLY_PAUSE_MS, longestMs = 40_000)
 
 /** Goes through the texts in random order; none comes back before all the others had their turn. */
 private object Readings {
@@ -99,7 +113,15 @@ private object Readings {
     }
 }
 
-private enum class Step { PHRASE, SAMPLES, ORDINARY, RESULT }
+/** What is on the page. Learning follows the reading by itself, so both count as the same [number]. */
+private enum class Step(val number: Int) { PHRASE(1), SAMPLES(2), ORDINARY(3), LEARNING(3), RESULT(4) }
+/** Learning comes in steps; the picture of it takes its time and glides over them. */
+private const val GATHERING_STIFFNESS = 12f
+private const val GATHERED_MS = 1_100L
+
+/** Just above where Android would move the work to its slowest processor cores. */
+private const val LOW_PRIORITY = Process.THREAD_PRIORITY_BACKGROUND - 1
+
 private enum class Activity { IDLE, LISTENING, WORKING }
 
 /**
@@ -112,7 +134,8 @@ internal fun TrainScreen(
     command: VoiceCommand?, newApp: OwnApp?, startsListening: Boolean, onDone: (saved: Boolean) -> Unit,
 ) {
     val proposal = if (command != null) {
-        stringResource(command.texts.phrase, newApp?.name ?: command.appName())
+        val app = newApp ?: command.ownApp()
+        stringResource(command.textsFor(app).phrase, app?.subject.orEmpty())
     } else {
         "Hey Claude"
     }
@@ -125,6 +148,8 @@ internal fun TrainScreen(
     var activity by remember { mutableStateOf(Activity.IDLE) }
     var level by remember { mutableFloatStateOf(0f) }
     var progress by remember { mutableFloatStateOf(0f) }
+    var learnedPart by remember { mutableFloatStateOf(0f) }
+    var readUpTo by remember { mutableFloatStateOf(0f) }
     val smoothLevel = rememberFollowing(remember { snapshotFlow { level } }, dampingRatio = 0.8f, stiffness = Spring.StiffnessLow)
     var problem by remember { mutableStateOf<Int?>(null) }
 
@@ -136,8 +161,11 @@ internal fun TrainScreen(
         if (samples.isNotEmpty()) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
-    /** Feeds what is said to [take] and hands over what it cuts out, until [finish] returns false. */
-    fun listen(take: SpeechTake, finish: (ShortArray) -> Boolean) {
+    /**
+     * Feeds what is said to [take] and hands over what it cuts out, until [finish] returns false.
+     * [onChunk] is called all the while, and [after] once the microphone is closed.
+     */
+    fun listen(take: SpeechTake, onChunk: () -> Unit = {}, after: suspend () -> Unit = {}, finish: (ShortArray) -> Boolean) {
         if (activity != Activity.IDLE) return
         activity = Activity.LISTENING
         problem = null
@@ -146,7 +174,7 @@ internal fun TrainScreen(
                 ClipRecorder.listen(context) { chunk ->
                     val clip = take.add(chunk)
                     level = loudness(chunk)
-                    progress = take.voiceMs / LEAST_READING_MS.toFloat()
+                    onChunk()
                     when {
                         clip != null -> {
                             activity = Activity.WORKING
@@ -159,6 +187,7 @@ internal fun TrainScreen(
                         else -> true
                     }
                 }
+                after()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -167,6 +196,9 @@ internal fun TrainScreen(
                 activity = Activity.IDLE
                 level = 0f
                 progress = 0f
+                readUpTo = 0f
+                // Stopped while learning: the text has to be read again.
+                if (step == Step.LEARNING) step = Step.ORDINARY
             }
         }
     }
@@ -191,12 +223,40 @@ internal fun TrainScreen(
     fun recordReading() {
         val recorded = samples.toList()
         val name = phrase.trim()
-        listen(readingTake()) { clip ->
-            val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
-            if (step != Step.ORDINARY) return@listen false // Gone back in the meantime.
-            // The first second still contains the extractor's padding.
-            result = PersonalTrainer.train(name, recorded, features.copyOfRange(12, features.size))
+        val take = readingTake()
+        val guide = ReadingGuide(texts[reading])
+        fun follow() {
+            guide.follow(take.voiceMs, take.quietMs)
+            progress = guide.progress
+            readUpTo = guide.spot
+            take.pauseMs = if (progress < EARLY) EARLY_PAUSE_MS else READING_PAUSE_MS
+        }
+        var heard: ShortArray? = null
+        suspend fun learn() {
+            val clip = heard ?: return
+            activity = Activity.WORKING
+            level = 0f
+            progress = 1f
+            readUpTo = texts[reading].length.toFloat()
+            learnedPart = 0f
+            step = Step.LEARNING
+            val learned = withContext(Dispatchers.Default) { behindThePicture {
+                val features = WakeWordEngine.withExtractor(context) { it.embed(clip) }
+                // The first second still contains the extractor's padding.
+                val trained = PersonalTrainer.train(name, recorded, features.copyOfRange(12, features.size))
+                val model = WakeWordEngine.withMusic(context, trained.model, recorded, clip) {
+                    ensureActive() // Gone back in the meantime.
+                    learnedPart = it
+                }
+                TrainingResult(model, trained.quality)
+            } }
+            learnedPart = 1f
+            if (!withoutMotion()) delay(GATHERED_MS) // Until the picture has come to its end, too.
+            result = learned
             step = Step.RESULT
+        }
+        listen(take, ::follow, ::learn) { clip ->
+            heard = clip
             false
         }
     }
@@ -219,7 +279,7 @@ internal fun TrainScreen(
                 samples.clear()
                 step = if (step == Step.ORDINARY) Step.SAMPLES else Step.PHRASE
             }
-            Step.RESULT -> step = Step.ORDINARY
+            Step.LEARNING, Step.RESULT -> step = Step.ORDINARY
         }
     }
 
@@ -231,7 +291,8 @@ internal fun TrainScreen(
         if (if (leadsOut) newApp == null && phrase == proposal else samples.isEmpty()) {
             goBack()
         } else {
-            listening?.cancel()
+            // Learning goes on while the question is open.
+            if (step != Step.LEARNING) listening?.cancel()
             leaving = true
         }
     }
@@ -269,9 +330,9 @@ internal fun TrainScreen(
                 }
                 Text(stringResource(R.string.train_title), style = MaterialTheme.typography.titleLarge)
             }
-            MeterBar((step.ordinal + 1f) / Step.entries.size)
+            MeterBar(step.number.toFloat() / Step.RESULT.number)
             Text(
-                stringResource(R.string.train_step, step.ordinal + 1, Step.entries.size),
+                stringResource(R.string.train_step, step.number, Step.RESULT.number),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(horizontal = Space.small),
             )
@@ -342,10 +403,31 @@ internal fun TrainScreen(
                                 Modifier.appear(0),
                             )
                             Panel(Modifier.appear(1), color = MaterialTheme.colorScheme.secondaryContainer) {
-                                Text(texts[reading], style = MaterialTheme.typography.titleMedium)
+                                ReadAlong(texts[reading]) { readUpTo }
                             }
                             RecorderPanel(activity, { level }, stringResource(R.string.train_read_now), Modifier.appear(2)) { progress }
                             RecordButton(R.string.train_record_ordinary, activity, Modifier.appear(3), { listening?.cancel() }) { recordReading() }
+                        }
+
+                        Step.LEARNING -> {
+                            Heading(
+                                stringResource(R.string.train_learning_title), stringResource(R.string.train_learning),
+                                Modifier.appear(0),
+                            )
+                            val gathering = rememberFollowing(
+                                remember { snapshotFlow { learnedPart } }, dampingRatio = 1f, stiffness = GATHERING_STIFFNESS,
+                            )
+                            VoicePrint(
+                                phrase.trim(), smoothLevel,
+                                Modifier
+                                    .appear(1)
+                                    .padding(vertical = Space.large)
+                                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo(learnedPart, 0f..1f) },
+                            ) { gathering.value }
+                            PillButton(
+                                stringResource(R.string.action_stop), { listening?.cancel() },
+                                Modifier.appear(2).fillMaxWidth(),
+                            )
                         }
 
                         Step.RESULT -> result?.let { trained ->
@@ -399,6 +481,17 @@ internal fun TrainScreen(
                 )
             }
         }
+    }
+}
+
+/** Runs [work] so that it leaves the processor to the animations whenever they need it. */
+private inline fun <T> behindThePicture(work: () -> T): T {
+    val before = Process.getThreadPriority(Process.myTid())
+    Process.setThreadPriority(LOW_PRIORITY)
+    try {
+        return work()
+    } finally {
+        Process.setThreadPriority(before)
     }
 }
 

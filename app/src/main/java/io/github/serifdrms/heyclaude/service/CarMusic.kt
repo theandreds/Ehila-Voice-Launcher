@@ -60,11 +60,16 @@ object CarMusic {
 
     /** Whether [intent] says that the chosen car can play the phone's sound from now on. */
     fun isCarReady(context: Context, intent: Intent): Boolean {
-        if (intent.action != BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED) return false
-        if (intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1) != BluetoothProfile.STATE_CONNECTED) return false
+        val (address, state) = connection(intent) ?: return false
         val settings = AppSettings(context)
+        return settings.carMusic && state == BluetoothProfile.STATE_CONNECTED && address == settings.carAddress
+    }
+
+    /** The address of the device [intent] is about and its new state, or null if it is about something else. */
+    fun connection(intent: Intent): Pair<String, Int>? {
+        if (intent.action != BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED) return null
         val device = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
-        return settings.carMusic && device != null && device.address == settings.carAddress
+        return device?.let { it.address to intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1) }
     }
 
     /** Takes several seconds, so call it off the main thread. Null if this isn't the moment for music. */

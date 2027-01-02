@@ -102,6 +102,14 @@ internal fun PhraseHero(
                     .enter(Entrance.RISE, 2),
             )
         }
+        if (saved.any { it.id == active && !it.knowsMusic }) {
+            Text(
+                stringResource(R.string.phrase_dated),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+            )
+        }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally),
